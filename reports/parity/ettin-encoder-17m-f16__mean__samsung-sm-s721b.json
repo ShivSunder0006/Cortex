@@ -1,0 +1,23 @@
+{
+  "gguf": "ettin-encoder-17m-f16.gguf",
+  "pooling": "MEAN",
+  "threshold": 0.999,
+  "device": "samsung SM-S721B",
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | SVE = 1 | DOTPROD = 1 | SVE_CNT = 16 | REPACK = 1 |",
+  "ms_per_text": 100.571863675,
+  "memory_end": {
+    "peak_rss_mb": 229,
+    "rss_mb": 213,
+    "rss_anon_mb": 62,
+    "rss_file_mb": 137,
+    "pss_mb": 138
+  },
+  "texts": 200,
+  "token_mismatches": 0,
+  "mismatch_examples": [],
+  "vectors": 200,
+  "vectors_below_threshold": 0,
+  "cosine_min": 0.9999997615814209,
+  "cosine_mean": 1.000000022649765,
+  "passed": true
+}

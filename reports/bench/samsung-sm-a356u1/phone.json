@@ -1,0 +1,16 @@
+{
+  "device": "samsung SM-A356U1",
+  "chip": "Samsung s5e8835",
+  "api": 34,
+  "low_ram_device": false,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "armeabi"
+  ],
+  "ram_total_mb": 5427,
+  "cpu_features": [
+    "dotprod",
+    "fp16"
+  ]
+}

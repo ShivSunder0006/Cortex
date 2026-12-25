@@ -1,0 +1,39 @@
+{
+  "probed_at": "2026-12-25T08:07:36+00:00",
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "android": "17",
+  "api": 37,
+  "low_ram_device": false,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "supports_64_bit": true,
+  "ram": {
+    "total_mb": 7224,
+    "available_mb": 1850,
+    "swap_mb": 8191
+  },
+  "free_storage_mb": 86127,
+  "page_size": 4096,
+  "core_max_mhz": [
+    1959,
+    1959,
+    1959,
+    1959,
+    2592,
+    2592,
+    2592,
+    2900,
+    2900,
+    3110
+  ],
+  "cpu_features": [
+    "dotprod",
+    "fp16",
+    "i8mm",
+    "sve",
+    "sve2"
+  ],
+  "emulator": false
+}

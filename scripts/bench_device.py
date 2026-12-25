@@ -46,6 +46,21 @@ def summary_table(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def device_slug(manufacturer: str, model: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", f"{manufacturer} {model}".lower()).strip("-")
+
+
+def write_summary(folder: Path, runs: int) -> None:
+    """Rebuild the table from every saved result, so partial runs add to it instead of replacing it."""
+    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*__*.json"))]
+    (folder / "summary.md").write_text(
+        f"# Benchmark: {folder.name}\n\nMedian of {runs} runs per case. Raw data is in this folder.\n"
+        "Peak RSS includes model pages mapped from disk. Unreclaimable is private memory that Android\n"
+        f"cannot take back.\n\n{summary_table(saved)}\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -55,17 +70,14 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", help="model names")
     parser.add_argument("--cases", nargs="*", help="case names")
     parser.add_argument("--threads", nargs="*", type=int)
+    parser.add_argument("--cool", action="store_true", help="wait before each case until the phone is cool")
     parser.add_argument("--models", type=Path, default=Path("models"))
     parser.add_argument("--out", type=Path, default=Path("reports/bench"))
     args = parser.parse_args()
 
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     device = Device.pick(args.serial)
-    slug = re.sub(
-        r"[^a-z0-9]+",
-        "-",
-        f"{device.prop('ro.product.manufacturer')} {device.prop('ro.product.model')}".lower(),
-    ).strip("-")
+    slug = device_slug(device.prop("ro.product.manufacturer"), device.prop("ro.product.model"))
     folder = args.out / slug
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -78,6 +90,8 @@ def main() -> None:
             if args.cases and case["name"] not in args.cases:
                 continue
             for threads in args.threads or config["threads"]:
+                if args.cool and (heat := device.cool_down()) > 0:
+                    print(f"Still at heat level {heat} after 15 minutes, measuring anyway", flush=True)
                 extras = {k: case[k] for k in CASE_FIELDS if k in case}
                 try:
                     result = device.run_harness(
@@ -96,14 +110,7 @@ def main() -> None:
                 results.append(result)
                 print(summary_table([result]).splitlines()[-1], flush=True)
 
-    # Rebuild the table from every saved result, so partial runs add to it instead of replacing it.
-    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
-    (folder / "summary.md").write_text(
-        f"# Benchmark: {slug}\n\nMedian of {config['runs']} runs per case. Raw data is in this folder.\n"
-        "Peak RSS includes model pages mapped from disk. Unreclaimable is private memory that Android\n"
-        f"cannot take back.\n\n{summary_table(saved)}\n",
-        encoding="utf-8",
-    )
+    write_summary(folder, config["runs"])
     print(f"\nSaved {len(results)} results to {folder}")
 
 

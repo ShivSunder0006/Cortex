@@ -1,0 +1,23 @@
+{
+  "gguf": "granite-embedding-small-f16.gguf",
+  "pooling": "CLS",
+  "threshold": 0.999,
+  "device": "samsung SM-S721B",
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | SVE = 1 | DOTPROD = 1 | SVE_CNT = 16 | REPACK = 1 |",
+  "ms_per_text": 609.05061543,
+  "memory_end": {
+    "peak_rss_mb": 287,
+    "rss_mb": 263,
+    "rss_anon_mb": 70,
+    "rss_file_mb": 180,
+    "pss_mb": 192
+  },
+  "texts": 200,
+  "token_mismatches": 0,
+  "mismatch_examples": [],
+  "vectors": 200,
+  "vectors_below_threshold": 0,
+  "cosine_min": 0.9999998807907104,
+  "cosine_mean": 1.0000000077486038,
+  "passed": true
+}

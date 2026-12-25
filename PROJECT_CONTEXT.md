@@ -780,7 +780,8 @@ These are engineering objectives, not achieved results or guaranteed outcomes.
 - Zero cloud inference dependency during offline operation.
 - Source-grounded answers with verifiable citations.
 
-Performance targets must be revised after establishing actual device and model baselines.
+Performance targets must be revised after establishing actual device and model baselines. Measured baselines and the
+revised draft are in `docs/plans/phase-0.md`.
 
 Do not manipulate datasets or evaluation protocols to achieve predetermined numbers.
 

@@ -74,3 +74,5 @@ uv run python scripts/bench_device.py configs/bench_phase0.yaml
 ```
 
 Results are saved in `reports/devices/` and `reports/bench/`.
+
+No phone at hand? `scripts/bench_firebase.py` runs the same benchmark on a real phone in Firebase Test Lab.

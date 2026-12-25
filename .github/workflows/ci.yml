@@ -40,6 +40,6 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
       - name: Unit tests and release build
         working-directory: android
-        run: ./gradlew testDebugUnitTest :app:assembleRelease -Pcortex.abis=arm64-v8a
+        run: ./gradlew testDebugUnitTest :bench:assembleDebug :app:assembleRelease -Pcortex.abis=arm64-v8a
       - name: Size limit and 16 KB pages
         run: python3 -m scripts.check_apk android/app/build/outputs/apk/release/*.apk --max-mb 20

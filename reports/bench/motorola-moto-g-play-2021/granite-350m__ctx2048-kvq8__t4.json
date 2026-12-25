@@ -1,0 +1,79 @@
+{
+  "model": "granite-4.0-350m-Q4_0.gguf",
+  "model_description": "granite ?B Q4_0",
+  "model_bytes": 228470176,
+  "parameters": 352379904,
+  "vocabulary": 100352,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | REPACK = 1 |",
+  "device": "motorola moto g play (2021)",
+  "chip": "qcom",
+  "android_api": 30,
+  "total_ram_mb": 2726,
+  "available_ram_mb_end": 1064,
+  "core_max_mhz": [
+    1804,
+    1804,
+    1804,
+    1804,
+    1612,
+    1612,
+    1612,
+    1612
+  ],
+  "ctx": 2048,
+  "prompt_tokens": 1024,
+  "new_tokens": 64,
+  "threads": 4,
+  "mmap": true,
+  "repack": true,
+  "kv_q8": true,
+  "load_ms": 826.618155,
+  "context_ms": 98.216937,
+  "runs": [
+    {
+      "prompt_ms": 15251.482978,
+      "generate_ms": 4797.274957,
+      "prompt_tokens_per_s": 67.14101189222728,
+      "generate_tokens_per_s": 13.340907197035612
+    },
+    {
+      "prompt_ms": 15062.957595,
+      "generate_ms": 4754.120161,
+      "prompt_tokens_per_s": 67.98133723352622,
+      "generate_tokens_per_s": 13.46200723427613
+    },
+    {
+      "prompt_ms": 15056.992594,
+      "generate_ms": 4771.407246,
+      "prompt_tokens_per_s": 68.0082688230882,
+      "generate_tokens_per_s": 13.413233601816936
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 117,
+    "rss_mb": 117,
+    "rss_anon_mb": 26,
+    "rss_file_mb": 91,
+    "pss_mb": 50
+  },
+  "memory_loaded": {
+    "peak_rss_mb": 518,
+    "rss_mb": 509,
+    "rss_anon_mb": 190,
+    "rss_file_mb": 317,
+    "pss_mb": 433
+  },
+  "memory_end": {
+    "peak_rss_mb": 554,
+    "rss_mb": 554,
+    "rss_anon_mb": 235,
+    "rss_file_mb": 318,
+    "pss_mb": 478
+  },
+  "thermal_before": 0,
+  "thermal_after": 0,
+  "name": "granite-350m",
+  "case": "ctx2048-kvq8",
+  "measured_at": "2026-12-25T08:47:00+00:00",
+  "source": "Firebase Test Lab"
+}

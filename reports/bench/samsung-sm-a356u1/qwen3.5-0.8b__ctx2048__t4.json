@@ -1,0 +1,79 @@
+{
+  "model": "Qwen3.5-0.8B-Q4_0.gguf",
+  "model_description": "qwen35 0.8B Q4_0",
+  "model_bytes": 507154688,
+  "parameters": 752393024,
+  "vocabulary": 248320,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "device": "samsung SM-A356U1",
+  "chip": "Samsung s5e8835",
+  "android_api": 34,
+  "total_ram_mb": 5427,
+  "available_ram_mb_end": 2340,
+  "core_max_mhz": [
+    2002,
+    2002,
+    2002,
+    2002,
+    2400,
+    2400,
+    2400,
+    2400
+  ],
+  "ctx": 2048,
+  "prompt_tokens": 1024,
+  "new_tokens": 64,
+  "threads": 4,
+  "mmap": true,
+  "repack": true,
+  "kv_q8": false,
+  "load_ms": 1163.882922,
+  "context_ms": 26.247423,
+  "runs": [
+    {
+      "prompt_ms": 6360.269495,
+      "generate_ms": 3031.229421,
+      "prompt_tokens_per_s": 160.99946720889696,
+      "generate_tokens_per_s": 21.113545400627068
+    },
+    {
+      "prompt_ms": 6378.946957,
+      "generate_ms": 2997.329305,
+      "prompt_tokens_per_s": 160.5280631588108,
+      "generate_tokens_per_s": 21.352341864218353
+    },
+    {
+      "prompt_ms": 6632.442572,
+      "generate_ms": 3060.164229,
+      "prompt_tokens_per_s": 154.39259200267978,
+      "generate_tokens_per_s": 20.913910238377603
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 132,
+    "rss_mb": 132,
+    "rss_anon_mb": 52,
+    "rss_file_mb": 78,
+    "pss_mb": 69
+  },
+  "memory_loaded": {
+    "peak_rss_mb": 1189,
+    "rss_mb": 1159,
+    "rss_anon_mb": 592,
+    "rss_file_mb": 566,
+    "pss_mb": 1121
+  },
+  "memory_end": {
+    "peak_rss_mb": 1239,
+    "rss_mb": 1238,
+    "rss_anon_mb": 669,
+    "rss_file_mb": 568,
+    "pss_mb": 1200
+  },
+  "thermal_before": 0,
+  "thermal_after": 0,
+  "name": "qwen3.5-0.8b",
+  "case": "ctx2048",
+  "measured_at": "2026-12-25T09:31:37+00:00",
+  "source": "Firebase Test Lab"
+}
