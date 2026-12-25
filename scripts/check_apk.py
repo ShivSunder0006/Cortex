@@ -42,6 +42,15 @@ def missing_cpu_libraries(names: list[str]) -> list[str]:
     ]
 
 
+def slow_cpu_libraries(names: list[str]) -> list[str]:
+    """ggml would choose these on newer phones, where they are slower. See docs/adr/0007."""
+    return [
+        f"{n} must be left out, it is slower than the armv8.6 library"
+        for n in names
+        if "cpu-android_armv9" in n
+    ]
+
+
 def check(path: Path, max_mb: float) -> list[str]:
     problems = []
     size_mb = path.stat().st_size / 1e6
@@ -70,7 +79,7 @@ def check(path: Path, max_mb: float) -> list[str]:
                 problems.append(
                     f"{info.filename} is aligned to {alignment} bytes, 16 KB pages need {PAGE_16K}"
                 )
-        problems += missing_cpu_libraries(apk.namelist())
+        problems += missing_cpu_libraries(apk.namelist()) + slow_cpu_libraries(apk.namelist())
     for kind, size in sorted(groups.items(), key=lambda g: -g[1]):
         print(f"  {kind:55} {size / 1e6:6.2f} MB packed")
     return problems

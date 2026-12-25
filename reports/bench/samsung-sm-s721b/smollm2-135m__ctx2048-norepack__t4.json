@@ -1,0 +1,80 @@
+{
+  "model": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+  "model_description": "llama 256M Q4_K - Medium",
+  "model_bytes": 105454144,
+  "parameters": 134515008,
+  "vocabulary": 49152,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "android_api": 37,
+  "total_ram_mb": 7224,
+  "available_ram_mb_end": 2225,
+  "core_max_mhz": [
+    1959,
+    1959,
+    1959,
+    1959,
+    2592,
+    2592,
+    2592,
+    2900,
+    2900,
+    3110
+  ],
+  "ctx": 2048,
+  "prompt_tokens": 1024,
+  "new_tokens": 64,
+  "threads": 4,
+  "mmap": true,
+  "repack": false,
+  "kv_q8": false,
+  "load_ms": 74.434257,
+  "context_ms": 18.081875,
+  "runs": [
+    {
+      "prompt_ms": 3562.154492,
+      "generate_ms": 776.51664,
+      "prompt_tokens_per_s": 287.46647634170046,
+      "generate_tokens_per_s": 82.41935420727107
+    },
+    {
+      "prompt_ms": 3850.771445,
+      "generate_ms": 943.862265,
+      "prompt_tokens_per_s": 265.920742019006,
+      "generate_tokens_per_s": 67.80650352623219
+    },
+    {
+      "prompt_ms": 3955.287461,
+      "generate_ms": 1070.30332,
+      "prompt_tokens_per_s": 258.8939514755537,
+      "generate_tokens_per_s": 59.79613330546335
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 145,
+    "rss_mb": 145,
+    "rss_anon_mb": 47,
+    "rss_file_mb": 92,
+    "pss_mb": 85
+  },
+  "memory_loaded": {
+    "peak_rss_mb": 276,
+    "rss_mb": 275,
+    "rss_anon_mb": 68,
+    "rss_file_mb": 200,
+    "pss_mb": 207
+  },
+  "memory_end": {
+    "peak_rss_mb": 343,
+    "rss_mb": 337,
+    "rss_anon_mb": 122,
+    "rss_file_mb": 202,
+    "pss_mb": 266
+  },
+  "thermal_before": 0,
+  "thermal_after": 1,
+  "name": "smollm2-135m",
+  "case": "ctx2048-norepack",
+  "measured_at": "2026-12-25T10:14:59+00:00"
+}

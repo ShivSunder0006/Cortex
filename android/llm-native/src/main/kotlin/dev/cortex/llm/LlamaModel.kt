@@ -37,10 +37,15 @@ data class ModelInfo(
 object LlamaRuntime {
     private var loadedBackends = 0
 
+    /**
+     * [cpuLibrary] forces one CPU library, for example `android_armv8.2_2`, to compare them in benchmarks.
+     * A library that needs instructions the phone lacks crashes the process.
+     */
     @Synchronized
-    fun ensureLoaded(context: Context) {
+    fun ensureLoaded(context: Context, cpuLibrary: String? = null) {
         if (loadedBackends > 0) return
-        val libDir = context.applicationInfo.nativeLibraryDir
+        val folder = context.applicationInfo.nativeLibraryDir
+        val libDir = if (cpuLibrary == null) folder else "$folder/libggml-cpu-$cpuLibrary.so"
         loadedBackends = LlamaNative.nativeInit(libDir.toByteArray())
         check(loadedBackends > 0) { "No CPU backend found in $libDir" }
     }

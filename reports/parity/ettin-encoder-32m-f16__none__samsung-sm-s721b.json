@@ -3,21 +3,21 @@
   "pooling": "NONE",
   "threshold": 0.999,
   "device": "samsung SM-S721B",
-  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | SVE = 1 | DOTPROD = 1 | SVE_CNT = 16 | REPACK = 1 |",
-  "ms_per_text": 107.953302725,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "ms_per_text": 59.919575175,
   "memory_end": {
     "peak_rss_mb": 274,
     "rss_mb": 274,
-    "rss_anon_mb": 96,
-    "rss_file_mb": 164,
-    "pss_mb": 199
+    "rss_anon_mb": 95,
+    "rss_file_mb": 166,
+    "pss_mb": 203
   },
   "texts": 40,
   "token_mismatches": 0,
   "mismatch_examples": [],
   "vectors": 2867,
   "vectors_below_threshold": 1,
-  "cosine_min": 0.995739758014679,
-  "cosine_mean": 0.9999978767482504,
+  "cosine_min": 0.9968925714492798,
+  "cosine_mean": 0.9999984396555966,
   "passed": false
 }

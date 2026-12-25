@@ -47,3 +47,13 @@ def test_an_apk_that_cannot_run_models_is_a_problem(tmp_path):
     with zipfile.ZipFile(apk, "a") as z:
         z.writestr("lib/arm64-v8a/libggml-cpu-android_armv8.0_1.so", elf(16384))
     assert check(apk, max_mb=20) == []
+
+
+def test_slow_cpu_libraries_must_stay_out(tmp_path):
+    apk = tmp_path / "app.apk"
+    with zipfile.ZipFile(apk, "w") as z:
+        z.writestr("lib/arm64-v8a/libggml-cpu-android_armv8.6_1.so", elf(16384))
+        z.writestr("lib/arm64-v8a/libggml-cpu-android_armv9.0_1.so", elf(16384))
+    problems = check(apk, max_mb=20)
+    assert len(problems) == 1
+    assert "armv9.0_1" in problems[0]

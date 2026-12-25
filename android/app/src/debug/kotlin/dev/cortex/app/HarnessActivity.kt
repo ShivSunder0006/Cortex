@@ -36,6 +36,7 @@ class HarnessActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.Default) {
                 runCatching {
+                    LlamaRuntime.ensureLoaded(this@HarnessActivity, intent.getStringExtra("cpu"))
                     when (val mode = intent.getStringExtra("mode")) {
                         "generate" -> generate()
                         "embed" -> embed()

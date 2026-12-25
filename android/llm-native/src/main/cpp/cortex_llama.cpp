@@ -104,8 +104,13 @@ void normalize(float * v, int n) {
 
 JNI_FN(jint, nativeInit)(JNIEnv * env, jobject, jbyteArray lib_dir) {
     llama_log_set(log_callback, nullptr);
-    // Picks the CPU library that best fits this phone's instruction set.
-    ggml_backend_load_all_from_path(to_string(env, lib_dir).c_str());
+    const std::string path = to_string(env, lib_dir);
+    if (path.size() > 3 && path.compare(path.size() - 3, 3, ".so") == 0) {
+        ggml_backend_load(path.c_str());  // one chosen CPU library
+    } else {
+        // Picks the CPU library that best fits this phone's instruction set.
+        ggml_backend_load_all_from_path(path.c_str());
+    }
     llama_backend_init();
     return static_cast<jint>(ggml_backend_reg_count());
 }

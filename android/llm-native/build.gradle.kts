@@ -38,7 +38,12 @@ android {
         }
     }
     // Only affects the test APK. ggml looks for its CPU libraries in a real folder.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += "**/libggml-cpu-android_armv9*.so" // Same choice as in the app, see ADR 0007.
+        }
+    }
 }
 
 dependencies {

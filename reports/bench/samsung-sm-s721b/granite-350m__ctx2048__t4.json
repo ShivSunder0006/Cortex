@@ -1,0 +1,80 @@
+{
+  "model": "granite-4.0-350m-Q4_0.gguf",
+  "model_description": "granite ?B Q4_0",
+  "model_bytes": 228470176,
+  "parameters": 352379904,
+  "vocabulary": 100352,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "android_api": 37,
+  "total_ram_mb": 7224,
+  "available_ram_mb_end": 2131,
+  "core_max_mhz": [
+    1959,
+    1959,
+    1959,
+    1959,
+    2592,
+    2592,
+    2592,
+    2900,
+    2900,
+    3110
+  ],
+  "ctx": 2048,
+  "prompt_tokens": 1024,
+  "new_tokens": 64,
+  "threads": 4,
+  "mmap": true,
+  "repack": true,
+  "kv_q8": false,
+  "load_ms": 305.821172,
+  "context_ms": 31.056914,
+  "runs": [
+    {
+      "prompt_ms": 2189.839492,
+      "generate_ms": 1306.176016,
+      "prompt_tokens_per_s": 467.6141807383205,
+      "generate_tokens_per_s": 48.99799048216485
+    },
+    {
+      "prompt_ms": 2590.571836,
+      "generate_ms": 1601.455391,
+      "prompt_tokens_per_s": 395.2795231423183,
+      "generate_tokens_per_s": 39.963648291218625
+    },
+    {
+      "prompt_ms": 2971.786367,
+      "generate_ms": 1669.98539,
+      "prompt_tokens_per_s": 344.57389379362473,
+      "generate_tokens_per_s": 38.32368856831735
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 143,
+    "rss_mb": 143,
+    "rss_anon_mb": 47,
+    "rss_file_mb": 91,
+    "pss_mb": 84
+  },
+  "memory_loaded": {
+    "peak_rss_mb": 633,
+    "rss_mb": 629,
+    "rss_anon_mb": 304,
+    "rss_file_mb": 314,
+    "pss_mb": 560
+  },
+  "memory_end": {
+    "peak_rss_mb": 699,
+    "rss_mb": 694,
+    "rss_anon_mb": 365,
+    "rss_file_mb": 315,
+    "pss_mb": 624
+  },
+  "thermal_before": 0,
+  "thermal_after": 1,
+  "name": "granite-350m",
+  "case": "ctx2048",
+  "measured_at": "2026-12-25T10:17:04+00:00"
+}
