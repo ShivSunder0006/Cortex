@@ -1,6 +1,7 @@
 # 0006: Trim the generators' vocabulary, and use a 4-bit word table only where needed
 
-**Status:** accepted, 2026-12-25. To be confirmed by the answer test in gate G1.
+**Status:** accepted, 2026-12-25. The answer test in gate G1 confirmed it for Qwen3 only. SmolLM2 lost 1.4 points and keeps its
+original vocabulary, and Granite was dropped, see [0008](0008-generators.md).
 
 **Decision.** Every generator loses the word pieces that English text and code do not need, before any fine-tuning.
 The chosen pieces are saved in `configs/vocab/` and never chosen again silently, because training, export and the

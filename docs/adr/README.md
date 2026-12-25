@@ -10,5 +10,6 @@ A decision changes by adding a new file that replaces the old one, never by edit
 | [0003](0003-models-outside-the-apk.md) | Models are downloads with hard size limits | Accepted |
 | [0004](0004-sqlite-for-everything.md) | One SQLite file for text, keywords, vectors and graph | Accepted |
 | [0005](0005-separate-processes.md) | Text generation and file parsing run in their own processes | Accepted |
-| [0006](0006-trimmed-vocabulary.md) | Trim the generators' vocabulary | Accepted, waiting for the answer test |
+| [0006](0006-trimmed-vocabulary.md) | Trim the generators' vocabulary | Accepted for Qwen3, replaced for the others by 0008 |
 | [0007](0007-no-armv9-cpu-libraries.md) | Leave llama.cpp's armv9 CPU libraries out of the app | Accepted |
+| [0008](0008-generators.md) | Qwen3-0.6B for Standard, SmolLM2-135M for Lite | Accepted, Lite depends on Phase 4 |
