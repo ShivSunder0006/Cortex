@@ -1,0 +1,12 @@
+# Architecture decisions
+
+One short file per decision: what we chose, why, what it costs, and what would make us change it.
+A decision changes by adding a new file that replaces the old one, never by editing history.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-permissive-licenses-only.md) | Train only on permissively licensed data and models | Accepted |
+| [0002](0002-one-inference-engine.md) | llama.cpp runs every model, including encoders | Accepted, waiting for the parity check |
+| [0003](0003-models-outside-the-apk.md) | Models are downloads with hard size limits | Accepted |
+| [0004](0004-sqlite-for-everything.md) | One SQLite file for text, keywords, vectors and graph | Accepted |
+| [0005](0005-separate-processes.md) | Text generation and file parsing run in their own processes | Accepted |

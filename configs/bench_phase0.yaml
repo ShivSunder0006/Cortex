@@ -1,0 +1,28 @@
+# Stock generators for the Phase 0 bake-off (roadmap section 3.3).
+# Files are downloaded to models/ by scripts/fetch_models.py and checked against these hashes.
+models:
+  smollm2-135m:
+    repo: unsloth/SmolLM2-135M-Instruct-GGUF
+    file: SmolLM2-135M-Instruct-Q4_K_M.gguf
+    tier: lite
+  granite-350m:
+    repo: ibm-granite/granite-4.0-350m-GGUF
+    file: granite-4.0-350m-Q4_0.gguf
+    tier: lite
+  qwen3-0.6b:
+    repo: unsloth/Qwen3-0.6B-GGUF
+    file: Qwen3-0.6B-Q4_0.gguf
+    tier: standard
+  qwen3.5-0.8b:
+    repo: unsloth/Qwen3.5-0.8B-GGUF
+    file: Qwen3.5-0.8B-Q4_0.gguf
+    tier: standard
+
+# Every model runs with every case. Each case starts a fresh app process.
+cases:
+  - {name: ctx512, ctx: 512, prompt: 448, gen: 32}
+  - {name: ctx2048, ctx: 2048, prompt: 1024, gen: 64}
+  - {name: ctx2048-norepack, ctx: 2048, prompt: 1024, gen: 64, repack: false}
+  - {name: ctx2048-kvq8, ctx: 2048, prompt: 1024, gen: 64, kvq8: true}
+threads: [4]
+runs: 3

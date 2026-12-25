@@ -1,0 +1,54 @@
+# Data and model license ledger
+
+Checked against each source on 2026-12-25. A dataset is added here **before** any code downloads it.
+"Declared" is what the publisher states. It is not legal advice.
+
+## Training data
+
+| Dataset | Used for | Declared license | Source |
+|---|---|---|---|
+| Natural Questions | Search | CC-BY-SA-3.0 | `google-research-datasets/natural_questions` |
+| SQuAD 2.0 | Answers, search | CC-BY-SA-4.0 | `rajpurkar/squad_v2` |
+| HotpotQA (train split) | Search, answers | CC-BY-SA-4.0 | `hotpotqa/hotpot_qa` |
+| MuSiQue | Multi-step answers | CC-BY-4.0 | `StonyBrookNLP/musique` on GitHub |
+| 2WikiMultihopQA | Multi-step answers | Apache-2.0 | `xanhho/2WikiMultihopQA` |
+| FEVER | Search, contradiction | CC-BY-SA-3.0 and GPL-3.0 | `fever/fever` |
+| Few-NERD | Entities | CC-BY-SA-4.0 | `DFKI-SLT/few-nerd` |
+| DocRED | Relations | MIT | `thunlp/docred` |
+| REBEL, SREDFM | Relations | CC-BY-SA-4.0 | `Babelscape/rebel-dataset`, `Babelscape/SREDFM` |
+| MultiNLI | Contradiction | Mixed: CC-BY-3.0, CC-BY-SA-3.0, MIT, other | `nyu-mll/multi_nli` |
+| WANLI | Contradiction | CC-BY-4.0 | `alisawuffles/WANLI` |
+| VitaminC | Contradiction, changed facts | CC-BY-SA-3.0 | `tals/vitaminc` |
+| DBpedia-14 | Document type | CC-BY-SA-3.0 | `fancyzhx/dbpedia_14` |
+| BillSum | Summaries | CC0-1.0 | `FiscalNote/billsum` |
+
+**Open question:** MultiNLI's "other" part and FEVER's GPL-3.0 part need a closer look before Phase 2 uses
+them. If either is unclear, that part is left out.
+
+## Evaluation only, never trained on
+
+| Dataset | Declared license |
+|---|---|
+| BEIR SciFact, NFCorpus, FiQA, HotpotQA (test) | CC-BY-SA-4.0 |
+| LongMemEval | MIT |
+| LoCoMo (optional) | CC-BY-NC-4.0 |
+
+## Rejected for training
+
+| Dataset | Reason |
+|---|---|
+| MS MARCO, ANLI, DialogSum | Non-commercial |
+| MultiNERD, WikiNEuRal | Non-commercial |
+| TACRED, CoNLL-2003 | Restricted or paid access |
+| AG News | License not stated |
+
+## Models
+
+| Model | Role | License |
+|---|---|---|
+| `ibm-granite/granite-embedding-small-english-r2` | Search teacher, not shipped | Apache-2.0 |
+| `jhu-clsp/ettin-encoder-17m`, `-32m` | Shipped search model and encoder | MIT |
+| `HuggingFaceTB/SmolLM2-135M-Instruct` | Lite candidate | Apache-2.0 |
+| `ibm-granite/granite-4.0-350m` | Lite candidate | Apache-2.0 |
+| `Qwen/Qwen3-0.6B`, `Qwen/Qwen3.5-0.8B` | Standard candidates | Apache-2.0 |
+| `Qwen/Qwen3-14B-AWQ` | Writes synthetic training data | Apache-2.0 |

@@ -1,0 +1,41 @@
+[project]
+name = "cortex-ml"
+version = "0.1.0"
+description = "Data, training, export and evaluation code for the Cortex on-device models"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy>=2.1", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+# Needed for training and for comparing exported models with PyTorch.
+train = ["torch>=2.8", "transformers>=5.0", "accelerate>=1.10", "huggingface-hub>=1.0", "sentencepiece>=0.2"]
+
+[dependency-groups]
+dev = ["pytest>=8.4", "ruff>=0.13"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cortex_ml"]
+
+[tool.uv]
+# Kaggle brings its own CUDA build of PyTorch. Locally the CPU build saves several GB of disk.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["third_party", "android", "*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

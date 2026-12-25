@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run python -m ruff check .
+      - run: uv run python -m ruff format --check .
+      - run: uv run python -m pytest
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install the pinned SDK platform, NDK and CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+      - name: Unit tests and release build
+        working-directory: android
+        run: ./gradlew testDebugUnitTest :app:assembleRelease -Pcortex.abis=arm64-v8a
+      - name: Size limit and 16 KB pages
+        run: python3 -m scripts.check_apk android/app/build/outputs/apk/release/*.apk --max-mb 20

@@ -1,0 +1,11 @@
+# Phase 0 Kaggle smoke test. Run it twice: the second run must print "Resumed from step ...".
+model: jhu-clsp/ettin-encoder-17m
+seed: 13
+batch_per_gpu: 128
+max_tokens: 128
+learning_rate: 2.0e-5
+max_steps: 100000     # the time limit ends the run first
+max_minutes: 10
+save_every: 200
+output: runs/smoke_ddp
+hub_repo: null        # set to "<your-username>/cortex-checkpoints" to resume in a new session

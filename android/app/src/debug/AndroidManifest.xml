@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: lets scripts/bench_device.py run measurements through adb. -->
+        <activity
+            android:name=".HarnessActivity"
+            android:exported="true"
+            android:launchMode="singleInstance" />
+    </application>
+</manifest>
