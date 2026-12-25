@@ -202,7 +202,7 @@ These are spending limits, not predictions. Your document estimated 26-50 hours;
 
 ## 6. Phases
 
-Each phase starts with a short plan in `docs/plans/phase-N.md` and ends with a report in `reports/`. A failed gate stops the phases that depend on it.
+Each phase starts with a short plan in `docs/plans/phase-N.md`, with the model reminder from section 9 at the top, and ends with a report in `reports/`. A failed gate stops the phases that depend on it.
 
 ### Phase 0: Foundations and feasibility (week 1)
 
@@ -377,7 +377,51 @@ The metric, test split and decision rule are committed **before** each run. Nega
 
 ## 9. How we work through it
 
-**Per phase:** plan -> implement -> verify -> review -> document -> commit. Use a stronger model for planning, evaluation design and reviews, and a cheaper one for routine implementation.
+**Per phase:** plan -> implement -> verify -> review -> document -> commit. Use a stronger model for planning, evaluation design and reviews, and a cheaper one for routine implementation. The guide below says which one, per phase.
+
+### Model guide per phase
+
+This is about the coding assistant. It does not change the models inside Cortex (section 3) or the one that writes synthetic data (section 5). The choices follow Anthropic's published guidance and where a mistake would cost this project most. They are not measured on Cortex. Names and prices are from 2026-12-25, so check them again when a new model comes out.
+
+**Default: Opus 5.6 at medium effort.** Change it only where the tables say so.
+
+| Model | API price against Opus | Use it for |
+|---|---|---|
+| Fable 5.2 | 2x | A problem Opus at high effort could not solve, or a design that is expensive to redo. On a subscription it may be billed as extra usage credits. |
+| Opus 5.6 | 1x ($4 in, $20 out per million tokens) | Planning, evaluation, training code, native code, reviews |
+| Sonnet 5.6 | 1/2 | Well-described tasks that tests can check: screens, loaders, configs, scripts |
+| Haiku 5.5 | 1/40 (1/8 for prompts over 100k tokens) | Small mechanical jobs: summarizing logs, renaming, finding files |
+
+| Phase | Most of the work | Opus at high effort for | Sonnet at medium effort for |
+|---|---|---|---|
+| 0 Foundations | Opus, medium | Native crashes, encoder output that differs from PyTorch, rewriting the performance targets | Device probe, running benchmarks, CI, license ledger |
+| 1 Data and evaluation | **Opus, high** | Metrics, statistics, leakage checks, CortexBench, vocabulary trimming, generator choice. A wrong number here misleads every later phase. | Dataset loaders, configs, report tables |
+| 2 Retrieval models | Opus, medium | Hard-negative mining, distillation loss, two-GPU or NaN failures, the ship-or-not decision | Run configs, export commands, model cards |
+| 3 Android core | **Sonnet, medium** | Database schema, pack signing and activation, complete deletion, resumable indexing | Screens, design system, Kotlin ports covered by golden files |
+| 4 Grounded generation | Opus, medium | Prompt and citation format, abstention threshold, judge setup, a check before each full training run | Quantization runs, streaming screen, README |
+| 5 Shared encoder study | Opus, medium | Study design, multi-task loss, reading the results. Consider Fable for the design: a flaw costs up to 12 GPU hours. | Run configs, seeds, result tables |
+| 6 Graph, time, contradictions | Opus, medium | Entity merging, contradiction logic, the on-by-default decision | Date phrase rules with tests, Graph and Timeline screens |
+| 7 Orchestration and Model Lab | Opus, medium | Load and unload races, memory pressure, the security pass | Model Lab screens, JSON export, P50/P95 tables |
+| 8 Release | **Sonnet, medium** | Checking every published number against `reports/`, reviewing the article's claims | Model cards, README, notebooks, portfolio page, demo Space |
+
+**Rules for every phase**
+- **Plan and review with Opus at high effort**, also in phases where Sonnet does most of the work. Review in a new session, not the one that wrote the code.
+- **Step up after two failed attempts** at the same problem: Sonnet -> Opus -> Opus at high effort -> Fable.
+- **Switch between tasks, not in the middle of one.** A switch loses the prompt cache, so the next reply is slower and costs more. A new session per task is cleaner.
+- **The gate does not change with the model.** Same tests, same evidence.
+
+**How to switch in Claude Code:** `/model opus` and `/effort high` also change your default for new sessions. To change only the current session, open `/model` or `/effort` without a name and press `s` on your choice. `/model opusplan` plans with Opus and implements with Sonnet, which suits phases 3 and 8.
+
+**In Codex** the names differ but the roles are the same: its strongest model at high reasoning where the table says Opus at high effort, and its cheaper coding model where it says Sonnet.
+
+**Reminder for each phase plan.** Every `docs/plans/phase-N.md` starts with this, directly under the title, filled in from the phase's row:
+
+```text
+> **Model reminder:** <model and effort> for most of this phase. Opus 5.6 at high effort for <tasks>.
+> Sonnet 5.6 at medium effort for <tasks>. Why, and how to switch: [model guide](roadmap.md#model-guide-per-phase).
+```
+
+### Kickoff and first steps
 
 **Reusable kickoff prompt** (works in Claude Code or Codex):
 

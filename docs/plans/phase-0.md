@@ -1,5 +1,10 @@
 # Phase 0: Foundations and feasibility
 
+> **Model reminder:** Opus 5.6 at medium effort for most of this phase. Opus 5.6 at high effort for native crashes,
+> encoder output that differs from PyTorch, and rewriting the performance targets. Sonnet 5.6 at medium effort for the
+> device probe, running benchmarks, CI and the license ledger.
+> Why, and how to switch: [model guide](roadmap.md#model-guide-per-phase).
+
 Goal: find out in week 1 whether the approach works on real phones, before training anything.
 Gate G0 comes from the [roadmap](roadmap.md). A box is ticked only when the evidence exists.
 
