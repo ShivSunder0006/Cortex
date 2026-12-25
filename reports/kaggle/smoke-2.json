@@ -1,0 +1,30 @@
+{
+  "finished_at": "2026-12-25T10:55:37+00:00",
+  "git_commit": "316c07ab01267cf62da8d7b50cda57594df5f64f",
+  "config": {
+    "batch_per_gpu": 128,
+    "hub_repo": "shivsunder0006/cortex-checkpoints",
+    "learning_rate": 2e-05,
+    "max_minutes": 10,
+    "max_steps": 100000,
+    "max_tokens": 128,
+    "model": "jhu-clsp/ettin-encoder-17m",
+    "output": "runs/smoke_ddp",
+    "save_every": 200,
+    "seed": 13
+  },
+  "processes": 2,
+  "device": "Tesla T4",
+  "precision": "fp16",
+  "resumed_from": 3000,
+  "final_step": 5875,
+  "first_loss": 0.0004563704424072057,
+  "last_loss": 0.00024481950094923377,
+  "steps_per_second": 4.862232730224361,
+  "examples_per_second": 1244.7315789374363,
+  "peak_gpu_memory_gb": [
+    2.620497465133667,
+    2.620497465133667
+  ],
+  "minutes": 10.055275838166665
+}

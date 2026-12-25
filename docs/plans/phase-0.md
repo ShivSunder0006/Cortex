@@ -8,6 +8,8 @@
 Goal: find out in week 1 whether the approach works on real phones, before training anything.
 Gate G0 comes from the [roadmap](roadmap.md). A box is ticked only when the evidence exists.
 
+**Closed on 2026-12-25.** Every check passes, with one gap noted in the table.
+
 ## Gate G0
 
 | Check | Status | Evidence |
@@ -20,7 +22,7 @@ Gate G0 comes from the [roadmap](roadmap.md). A box is ticked only when the evid
 | Release APK is 20 MB or less | **Pass** | 6.85 MB unsigned, 2026-12-25: 4.85 MB native libraries, 1.86 MB code, 0.12 MB other (`scripts/check_apk.py`) |
 | Every native library supports 16 KB pages | **Pass** | All 12 libraries in the release APK are aligned to 16 KB |
 | Speed, load time and memory recorded per model and phone | **Pass** | [Results](#results), raw data in `reports/bench/` |
-| 10-minute two-GPU Kaggle run, and it resumes in a new session | First half **done** | Two T4s, 3,000 steps in 10 minutes, 5.1 steps/s, 2.6 GB per GPU (`reports/kaggle/smoke-1.json`). A second session still has to resume it |
+| 10-minute two-GPU Kaggle run, and it resumes in a new session | **Pass** | Two T4s, 10 minutes per session, about 5 steps/s, 2.6 GB per GPU. The second session resumed at step 3,000 with a loss of 0.0005, against 6.19 for a fresh start, and ended at step 5,875 (`reports/kaggle/`) |
 | Performance targets rewritten from these numbers | **Pass** | [Targets](#performance-targets). Checked again when the generators are chosen in Phase 1 |
 
 The arm64 release build was also started on the emulator through ARM translation. Search and text generation work
@@ -103,7 +105,6 @@ below what a stock model already reached, so a later change that makes things sl
 
 - Six threads against four under a long load (Phase 7).
 - Whether other armv9 phones also prefer the `armv8.6` library, see [ADR 0007](../adr/0007-no-armv9-cpu-libraries.md).
-- Second Kaggle session.
 
 ## Found while testing
 
