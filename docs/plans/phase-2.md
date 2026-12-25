@@ -1,0 +1,137 @@
+# Phase 2: Search and short answers
+
+> **Model reminder:** Opus 5.6 at medium effort for most of this phase. Opus 5.6 at high effort for hard-negative mining,
+> the distillation loss, two-GPU or NaN failures, and the ship-or-not decision. Sonnet 5.6 at medium effort for run
+> configs, export commands and model cards. Why, and how to switch: [model guide](roadmap.md#model-guide-per-phase).
+
+Goal: a Core pack of at most 40 MB that finds the right passage by meaning and gives a short answer with its source, on a
+3 GB phone. Gate G2 comes from the [roadmap](roadmap.md). The rules below were fixed on 2026-12-25, before any training.
+
+## What gets built
+
+| Model | Starts from | Job | Ships |
+|---|---|---|---|
+| Teacher | Granite-embedding-small-r2, 48M | Learns our kind of search, then teaches the small model | No |
+| **CortexEmbed** | Ettin-17M | Turns text into a vector of 256 numbers for search | Yes |
+| **CortexAnswer** | Ettin-32M | Marks the answer in a passage, or says there is none | Yes |
+| CortexRerank | Ettin-17M | Reads question and passage together and sorts the best 20 again | Only if it earns it, as a separate download |
+
+## Size: it fits only with a 4-bit word table
+
+Measured on the untrained models with `llama-quantize`, 2026-12-25. Training does not change file sizes.
+
+| File | 8-bit | 8-bit, 4-bit word table | 4-bit |
+|---|---:|---:|---:|
+| Ettin-17M | 19.6 MB | **13.2 MB** | 11.2 MB |
+| Ettin-32M | 35.7 MB | **26.0 MB** | 19.7 MB |
+| Both | 55.3 MB | **39.2 MB** | 31.0 MB |
+
+- Plain 8-bit files miss the 40 MB limit, so the 4-bit table is the starting choice. If it costs more than 1 point, the
+  vocabulary is trimmed as in [decision 0006](../adr/0006-trimmed-vocabulary.md).
+- **The reranker cannot be part of Core.** It would add another 13 MB.
+
+## Gate G2
+
+| Check | Passes if |
+|---|---|
+| Teacher | On CortexBench test, nDCG@10 beats stock Granite (0.722) with the 95% interval above zero, and it loses at most 1 point on SciFact, NFCorpus and FiQA |
+| CortexEmbed | Together with keywords it beats keywords alone (0.739) on CortexBench test with the interval above zero, and is at most 1 point worse than keywords alone on each public set |
+| CortexAnswer | More correct answers on CortexBench test than untrained SmolLM2-135M (45.5%), same questions and passages, interval above zero. F1 on SQuAD 2.0 validation is reported too |
+| Reranker, optional | At least 2 points nDCG@10 over CortexEmbed with keywords, and 20 passages take 2 s or less on the 3 GB phone |
+| Smaller files | The shipped file loses at most 1 point against PyTorch |
+| Size | Core pack is 40 MB or less |
+| Same results on the phone | Vectors from llama.cpp match PyTorch at F16 (cosine 0.999 or better, 200 texts) |
+| Published | Weights and model cards on Hugging Face, after a separate approval |
+
+- **Two checks are stricter than in the roadmap.** Untrained Ettin scores 0.031, so "beats its baseline" would prove nothing.
+  CortexEmbed has to improve on search without any model, and CortexAnswer has to beat a real small model.
+- **If CortexEmbed fails,** Core ships with keyword search and CortexAnswer, and the result is published. Stock Granite is
+  reconsidered, but it is about three times as large and needs a new decision on the limit.
+- Differences below about 2 points cannot be seen on 364 questions. They count as "no difference".
+
+## Training data
+
+| Source | Pairs | Used for | State |
+|---|---:|---|---|
+| SQuAD 2.0 train | 86,660 | Search, answers | Ready. Its unanswerable questions still have to be added for CortexAnswer |
+| HotpotQA train | 177,434 | Search over two documents | Ready |
+| Synthetic personal notes | 15,000 questions, target | Names, codes, dates, changed facts, two documents | To build |
+
+- **Natural Questions is left out.** The license is fine (CC-BY-SA-3.0), but the dataset is 58 GB. It is added only if the
+  teacher misses its gate on the public sets.
+- **FEVER is left out,** because part of it is under GPL-3.0.
+
+**Synthetic notes** use the CortexBench method: a program invents the facts, Qwen3-14B only writes the text, so the right
+passage and the exact answer are known. Topics and names are new. The mix follows the weak spots found in Phase 1: 35%
+several documents, 20% changed facts, 15% earlier times, 15% single facts, 15% unanswerable. Half of the questions avoid
+the words used in the document, because keyword search already handles the others.
+
+**Leakage.** The existing check runs on every new file. It also gets a new rule: no project, person or code name
+from CortexBench may appear in the synthetic notes.
+
+## Recipes
+
+These are starting points. All tuning happens on CortexBench dev. The test split is scored once per finished model.
+
+**1. Hard negatives.** For each question, keywords and stock Granite each return 50 passages. Up to 4 wrong ones are kept.
+Every known right passage is excluded first, which matters for HotpotQA with its two right articles. A passage is also
+dropped when Granite scores it almost as high as the right one, since it may be a correct answer nobody labelled.
+
+**2. Teacher.** Contrastive training with a cached loss, so 128 questions per GPU fit in memory. Negatives are shared between
+both GPUs. FP16, learning rate 2e-5, passages up to 320 tokens, 1 to 2 epochs.
+
+**3. CortexEmbed.** Granite's vectors have 384 numbers and Ettin-17M's have 256, so they cannot simply be copied.
+
+- *Stage A:* a temporary layer maps 256 to 384 and the model learns to match the teacher's vectors on all passages and
+  questions. The layer is then thrown away.
+- *Stage B:* the model learns to rank passages like the teacher, together with the contrastive loss from step 2.
+- *Comparison:* stage B without stage A, to see whether A is worth its time.
+
+**4. CortexAnswer.** Two small outputs mark the start and end of the answer, and a third says "no answer". It reads question
+plus passage in 384 tokens. The "no answer" limit is chosen on dev. It gives one span per passage, so questions that need two
+facts show two passages. Results are reported per question type because of this.
+
+**5. Reranker.** Trained last, on the same negatives, and only if hours are left.
+
+**6. Keyword weight.** Equal parts are not always best (Phase 1, FiQA). The weight is chosen on dev and stored in the pack.
+
+## GPU hours
+
+| Work | Limit |
+|---|---:|
+| Synthetic notes | 10 |
+| Hard negatives and teacher | 4 |
+| CortexEmbed, stages A and B, and the comparison | 3 |
+| CortexAnswer | 2 |
+| Reranker | 2 |
+| Repeats | 2 |
+| **Total** | **23** |
+
+These are limits, not forecasts. The Phase 0 test trained Ettin-17M on about 1,300 pairs of short texts per second, so an
+epoch should take minutes for the small models and under an hour for the teacher [estimate]. Every notebook first runs 10
+minutes, prints the expected total, and stops if it is over the limit. Export and scoring run on the laptop.
+
+## Tasks
+
+| # | Task | Where | Done when |
+|---|---|---|---|
+| 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | 50 steps run, stop and resume |
+| 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | 50 examples read by hand, leakage test passes |
+| 3 | Hard negatives | Kaggle | 100 read by hand, at most 5 are really correct answers |
+| 4 | Teacher | Kaggle | Gate row 1 |
+| 5 | CortexEmbed | Kaggle | Gate row 2 |
+| 6 | CortexAnswer | Kaggle | Gate row 3 |
+| 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
+| 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
+| 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
+
+**You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
+
+## Risks
+
+| Risk | Response |
+|---|---|
+| Ettin-17M stays far behind the teacher | Try Ettin-32M as one shared model for search and answers. That is Experiment C, moved forward |
+| Better on our notes, worse on public sets | Lower the share of synthetic data |
+| Synthetic notes look too much like CortexBench, since the method is the same | New topics, names and layouts, and public sets always shown next to it |
+| FP16 gives NaN | The run stops at once. Lower the learning rate, then try FP32 |

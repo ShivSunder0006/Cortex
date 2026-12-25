@@ -22,12 +22,12 @@ Checked against each source on 2026-12-25. A dataset is added here **before** an
 | DBpedia-14 | Document type | CC-BY-SA-3.0 | `fancyzhx/dbpedia_14` |
 | BillSum | Summaries | CC0-1.0 | `FiscalNote/billsum` |
 
-**Open question:** MultiNLI's "other" part and FEVER's GPL-3.0 part need a closer look before Phase 2 uses
+**Open question:** MultiNLI's "other" part and FEVER's GPL-3.0 part need a closer look before any phase uses
 them. If either is unclear, that part is left out.
 
 **Natural Questions:** the ready-made question and passage pairs on Hugging Face
-(`sentence-transformers/natural-questions`) do not state a license, so they are not used. Phase 2 either builds pairs
-from Google's original release or leaves Natural Questions out.
+(`sentence-transformers/natural-questions`) do not state a license, so they are not used. Google's original
+release is 58 GB, so [Phase 2](plans/phase-2.md) starts without it.
 
 **In use now** (`configs/training_pairs.yaml`): SQuAD 2.0 and HotpotQA, train splits only. What was removed because it
 also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json).

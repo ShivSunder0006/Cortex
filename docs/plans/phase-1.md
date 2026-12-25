@@ -8,6 +8,8 @@ Goal: be able to say, with numbers we trust, how good search and answers are **b
 Gate G1 comes from the [roadmap](roadmap.md). Metrics and decision rules below were fixed on 2026-12-25, before
 the first result.
 
+**Closed on 2026-12-25.** Every check has a result. Next: [Phase 2](phase-2.md).
+
 ## Gate G1
 
 | Check | Status | Evidence |

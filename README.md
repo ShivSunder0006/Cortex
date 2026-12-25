@@ -3,7 +3,7 @@
 An offline "second brain" for Android. Import documents, search them by meaning, and get short answers with
 citations. Every model runs on the phone. Nothing is sent to a server.
 
-> **Status: Phase 1, data and baselines.** There is no usable app yet and no trained model.
+> **Status: Phase 2, training the search models.** There is no usable app yet and no trained model.
 > Results so far cover existing models only: [search baselines](reports/retrieval/) and the effect of
 > [smaller vocabularies](docs/adr/0006-trimmed-vocabulary.md).
 
@@ -19,7 +19,7 @@ citations. Every model runs on the phone. Nothing is sent to a server.
 | | |
 |---|---|
 | [docs/plans/roadmap.md](docs/plans/roadmap.md) | The plan: phases, experiments, and the gate each phase must pass |
-| [docs/plans/phase-0.md](docs/plans/phase-0.md), [phase-1.md](docs/plans/phase-1.md) | What is done right now, and what is not |
+| [docs/plans/phase-0.md](docs/plans/phase-0.md), [phase-1.md](docs/plans/phase-1.md), [phase-2.md](docs/plans/phase-2.md) | What is done right now, and what is not |
 | [docs/adr/](docs/adr/) | Why things are built this way |
 | [docs/data_licenses.md](docs/data_licenses.md) | Every dataset and model, with its license |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | The original project brief |
