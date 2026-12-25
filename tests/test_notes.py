@@ -206,7 +206,9 @@ def test_whole_run_with_a_fake_model(tmp_path, monkeypatch):
     test.add("bench", ["Who runs the harbour?"], ["Nothing in here is shared with the notes at all."])
     monkeypatch.setattr("cortex_ml.data.leakage.load_test_content", lambda: test)
     model = FakeModel()
-    build.make_topics(config, model, tmp_path)
+    build.make_topics(config, model, tmp_path, "0/2")
+    build.make_topics(config, model, tmp_path, "1/2")
+    build.join_topics(tmp_path)
     build.write_shard(config, model, tmp_path, "0/2", None)
     build.write_shard(config, model, tmp_path, "1/2", None)
     before = (tmp_path / "libraries-0.jsonl").read_text(encoding="utf-8")
@@ -220,6 +222,48 @@ def test_whole_run_with_a_fake_model(tmp_path, monkeypatch):
     assert set(report["by_type"]) == {"unanswerable"}
     notes = [json.loads(x) for x in (tmp_path / "notes.jsonl").read_text(encoding="utf-8").splitlines()]
     assert all(n["title"] == "Notes of the day" and "**" not in n["text"] for n in notes)
+
+
+def test_topics_are_saved_early_and_continued(tmp_path):
+    config = yaml.safe_load(build.CONFIG.read_text(encoding="utf-8"))
+    config |= {"libraries": 6, "areas": 40, "topics_at_once": 2}
+    model, calls = FakeModel(), []
+
+    def stops(batch, schema, longest):
+        if batch[0][-1]["content"].startswith("Invent "):
+            calls.append(batch)
+            if len(calls) == 2:
+                raise KeyboardInterrupt
+        return model(batch, schema, longest)
+
+    with pytest.raises(KeyboardInterrupt):
+        build.make_topics(config, stops, tmp_path, "0/1")
+    first = (tmp_path / "topics-0.jsonl").read_text(encoding="utf-8")
+    assert len(first.splitlines()) == 2
+    build.make_topics(config, model, tmp_path, "0/1")
+    build.join_topics(tmp_path)
+    assert (tmp_path / "topics-0.jsonl").read_text(encoding="utf-8").startswith(first)
+    topics = json.loads((tmp_path / "topics.json").read_text(encoding="utf-8"))["topics"]
+    assert len({t["area"] for t in topics}) == len(topics) == 6  # and not all 40
+
+
+def test_refused_topics_are_tried_three_times_with_the_reason(tmp_path):
+    config = yaml.safe_load(build.CONFIG.read_text(encoding="utf-8")) | {"libraries": 1, "areas": 1}
+    model, asked = FakeModel(), []
+
+    def cut_off(batch, schema, longest):
+        if batch[0][-1]["content"].startswith("Invent "):
+            asked.extend(b[-1]["content"] for b in batch)
+            return ["{" for _ in batch]
+        return model(batch, schema, longest)
+
+    build.make_topics(config, cut_off, tmp_path, "0/1")
+    assert ["too long" in text for text in asked] == [False, True, True]
+
+
+def test_the_second_gpu_does_not_wait_forever(tmp_path):
+    with pytest.raises(SystemExit, match="first GPU"):
+        build.make_topics({}, FakeModel(), tmp_path, "1/2", patience=0)
 
 
 def test_notes_about_the_task_are_refused(planned):

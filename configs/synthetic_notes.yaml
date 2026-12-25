@@ -3,6 +3,7 @@ writer: Qwen/Qwen3-14B-AWQ     # Apache-2.0
 seed: 20261226                 # not the seed of CortexBench
 libraries: 125                 # 6 threads each, so 5,250 notes and 15,000 planned questions
 areas: 260                     # more than needed, because some topics are unusable
+topics_at_once: 32             # per GPU. Topics are saved after every batch
 note_attempts: 6
 at_once: 4                     # libraries per batch. More keeps the GPU busier, but loses more when interrupted
 # Areas of life that CortexBench uses. A topic area with one of these word beginnings is dropped.

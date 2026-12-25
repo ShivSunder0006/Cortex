@@ -1,6 +1,7 @@
 """Builds the synthetic notes that search and answer models are trained on.
 
-    python -m cortex_ml.data.notes.build topics --out data/notes                   once
+    python -m cortex_ml.data.notes.build topics --out data/notes --shard 0/2       once per GPU, together
+    python -m cortex_ml.data.notes.build join --out data/notes                     once
     python -m cortex_ml.data.notes.build write --out data/notes --shard 0/2        once per GPU
     python -m cortex_ml.data.notes.build finish --out data/notes                   once
 
@@ -55,7 +56,10 @@ def vllm_writer(name: str) -> Writer:
     from vllm import LLM, SamplingParams
     from vllm.sampling_params import StructuredOutputsParams
 
-    llm = LLM(model=name, max_model_len=6144, gpu_memory_utilization=0.92, dtype="half")
+    # JSON without spaces and line breaks takes about half the tokens.
+    compact = {"backend": "xgrammar", "disable_any_whitespace": True}
+    llm = LLM(model=name, max_model_len=6144, gpu_memory_utilization=0.92, dtype="half",
+              structured_outputs_config=compact)  # fmt: skip
 
     def write(batch, schema, longest):
         shape = StructuredOutputsParams(json=schema) if schema else None
@@ -89,11 +93,8 @@ def _items(reply: str) -> list[str]:
         return []  # A reply that was cut off.
 
 
-def make_topics(config: dict, writer: Writer, folder: Path) -> None:
-    file = folder / "topics.json"
-    if file.exists():
-        print(f"{file} exists")
-        return
+def make_names(config: dict, writer: Writer, file: Path) -> None:
+    """Names of people and companies, and the areas of life that topics are invented for."""
     banned = {n.lower() for n in bench_names()}
     names = {}
     for key, what in NAME_LISTS.items():
@@ -120,34 +121,80 @@ def make_topics(config: dict, writer: Writer, folder: Path) -> None:
     print(
         f"{len(allowed)} areas, {len(areas) - len(allowed)} dropped as too close to CortexBench", flush=True
     )
-
-    topics: dict[str, dict] = {}
-    threads: set[str] = set()
-    pattern, wanted = bench_name_pattern(), allowed[: config["areas"]]
-    refused: dict[str, str] = {}
-    for attempt in range(1, 4):  # A topic the checks refuse is invented again.
-        missing = [a for a in wanted if a not in topics]
-        if len(topics) >= config["libraries"] or not missing:
-            break
-        replies = writer([topic_prompt(a, refused.get(a, "")) for a in missing], TOPIC, 2200)
-        for area, reply in zip(missing, replies, strict=True):
-            try:
-                topic, refused[area] = check_topic(json.loads(reply))
-            except json.JSONDecodeError:
-                refused[area] = "It was too long"
-                continue
-            if topic is None or pattern.search(json.dumps(topic, ensure_ascii=False)):
-                continue
-            own = {name.lower() for name, _ in topic["threads"]}
-            if not own & threads:
-                threads |= own
-                topics[area] = {"area": area, **topic}
-        print(f"attempt {attempt}: {len(topics)} of {len(wanted)} topics are usable", flush=True)
-    kinds = Counter(part.split(":")[0] for a in refused if a not in topics for part in refused[a].split("; "))
-    print(f"why the others were refused: {dict(kinds)}", flush=True)
-    file.write_text(
-        json.dumps({"names": names, "topics": list(topics.values())}, indent=1, ensure_ascii=False), "utf-8"
+    # Renamed when complete, because the other GPU waits for this file.
+    unfinished = file.with_suffix(".tmp")
+    unfinished.write_text(
+        json.dumps({"names": names, "areas": allowed[: config["areas"]]}, indent=1, ensure_ascii=False),
+        "utf-8",
     )
+    unfinished.replace(file)
+
+
+def make_topics(config: dict, writer: Writer, folder: Path, shard: str, patience: float = 1800) -> None:
+    """One GPU's share of the topics. The first GPU also makes the names, and the others wait for them."""
+    part, of = map(int, shard.split("/"))
+    names_file = folder / "names.json"
+    if part == 0 and not names_file.exists():
+        make_names(config, writer, names_file)
+    deadline = time.monotonic() + patience
+    while not names_file.exists():
+        if time.monotonic() >= deadline:
+            raise SystemExit("The first GPU did not finish the names.")
+        time.sleep(min(5, patience))
+    areas = json.loads(names_file.read_text(encoding="utf-8"))["areas"][part::of]
+
+    file = folder / f"topics-{part}.jsonl"
+    done = saved_rows(file)
+    threads = {name.lower() for t in done for name, _ in t["threads"]}
+    finished = {t["area"] for t in done}
+    # A few extra, because two GPUs may invent the same project name.
+    enough = -(-config["libraries"] // of) + (4 if of > 1 else 0)
+    pattern, kinds, usable = bench_name_pattern(), Counter(), len(done)
+    # A topic the checks refuse is invented again with the reason, after all other areas.
+    queue = [(area, "", 1) for area in areas if area not in finished]
+    with file.open("a", encoding="utf-8", newline="\n") as f:
+        while queue and usable < enough:
+            batch, queue = queue[: config["topics_at_once"]], queue[config["topics_at_once"] :]
+            replies = writer([topic_prompt(area, why) for area, why, _ in batch], TOPIC, 2200)
+            for (area, _, attempt), reply in zip(batch, replies, strict=True):
+                try:
+                    topic, why = check_topic(json.loads(reply))
+                except json.JSONDecodeError:
+                    topic, why = None, "It was too long"
+                if topic is not None:
+                    own = {name.lower() for name, _ in topic["threads"]}
+                    if pattern.search(json.dumps(topic, ensure_ascii=False)):
+                        topic, why = None, "Use other names"
+                    elif own & threads:
+                        topic, why = None, "Use more unusual project names"
+                if topic is None:
+                    kinds.update(reason.split(":")[0] for reason in why.split("; "))
+                    if attempt < 3:
+                        queue.append((area, why, attempt + 1))
+                    continue
+                threads |= own
+                usable += 1
+                f.write(json.dumps({"area": area, **topic}, ensure_ascii=False) + "\n")
+            f.flush()
+            print(f"{usable} of {enough} topics are usable", flush=True)
+    print(f"why topics were refused: {dict(kinds)}", flush=True)
+
+
+def join_topics(folder: Path) -> None:
+    """Puts the shares of all GPUs into topics.json. A project name that is used twice is dropped."""
+    file = folder / "topics.json"
+    if file.exists():  # Libraries already written depend on its order.
+        print(f"{file} exists")
+        return
+    names = json.loads((folder / "names.json").read_text(encoding="utf-8"))["names"]
+    topics, threads = [], set()
+    for topic in (t for part in sorted(folder.glob("topics-*.jsonl")) for t in saved_rows(part)):
+        own = {name.lower() for name, _ in topic["threads"]}
+        if not own & threads:
+            threads |= own
+            topics.append(topic)
+    file.write_text(json.dumps({"names": names, "topics": topics}, indent=1, ensure_ascii=False), "utf-8")
+    print(f"{len(topics)} topics")
 
 
 def write_libraries(group: list[tuple[str, dict]], names: Names, config: dict, writer: Writer) -> list[dict]:
@@ -206,7 +253,7 @@ def write_libraries(group: list[tuple[str, dict]], names: Names, config: dict, w
     return rows
 
 
-def finished_libraries(file: Path) -> list[dict]:
+def saved_rows(file: Path) -> list[dict]:
     """What is saved so far. A last line that was cut off when the session ended is removed."""
     if not file.exists():
         return []
@@ -223,7 +270,7 @@ def write_shard(config: dict, writer: Writer, folder: Path, shard: str, limit: i
     names = Names(**saved["names"], towns=[])
     libraries = [(f"n{i:03d}", t) for i, t in enumerate(saved["topics"][: config["libraries"]])]
     file = folder / f"libraries-{part}.jsonl"
-    done = {r["library"] for r in finished_libraries(file)}
+    done = {r["library"] for r in saved_rows(file)}
     todo = [item for item in libraries[part::of][:limit] if item[0] not in done]
     started, size = time.monotonic(), config["at_once"]
     with file.open("a", encoding="utf-8", newline="\n") as f:
@@ -247,7 +294,7 @@ def write_lines(file: Path, rows: Iterable[dict]) -> str:
 def finish(config: dict, folder: Path, report: Path) -> None:
     from cortex_ml.data.leakage import load_test_content
 
-    rows = [r for file in sorted(folder.glob("libraries-*.jsonl")) for r in finished_libraries(file)]
+    rows = [r for file in sorted(folder.glob("libraries-*.jsonl")) for r in saved_rows(file)]
     pattern, test = bench_name_pattern(), load_test_content()
     dropped: Counter[str] = Counter()
     notes: dict[str, dict] = {}
@@ -302,7 +349,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("step", choices=["topics", "write", "finish"])
+    parser.add_argument("step", choices=["topics", "join", "write", "finish"])
     parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--out", type=Path, default=Path("data/notes"))
     parser.add_argument("--shard", default="0/1", help="which part to write, for example 0/2 and 1/2")
@@ -314,9 +361,15 @@ def main() -> None:
     if args.step == "finish":
         finish(config, args.out, args.report)
         return
+    if args.step == "join":
+        join_topics(args.out)
+        return
+    if args.step == "topics" and (args.out / "topics.json").exists():
+        print("topics.json exists")
+        return
     writer = vllm_writer(config["writer"])
     if args.step == "topics":
-        make_topics(config, writer, args.out)
+        make_topics(config, writer, args.out, args.shard)
     else:
         write_shard(config, writer, args.out, args.shard, args.limit)
 
