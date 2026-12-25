@@ -60,7 +60,7 @@ class HarnessActivity : ComponentActivity() {
         val contextSize = intent.getIntExtra("ctx", 512)
         val promptTokens = intent.getIntExtra("prompt", 256)
         val newTokens = intent.getIntExtra("gen", 32)
-        val threads = intent.getIntExtra("threads", 4)
+        val threads = intent.getIntExtra("threads", LlamaRuntime.suggestedThreads)
         val mmap = intent.getBooleanExtra("mmap", true)
         val repack = intent.getBooleanExtra("repack", true)
         val quantizedCache = intent.getBooleanExtra("kvq8", false)
@@ -111,7 +111,7 @@ class HarnessActivity : ComponentActivity() {
     private fun embed(): JSONObject {
         val texts = JSONArray(File(requireNotNull(intent.getStringExtra("texts"))).readText())
         val pooling = Pooling.valueOf(intent.getStringExtra("pooling") ?: "MODEL_DEFAULT")
-        val threads = intent.getIntExtra("threads", 4)
+        val threads = intent.getIntExtra("threads", LlamaRuntime.suggestedThreads)
         val maxTokens = intent.getIntExtra("ctx", 512)
         return LlamaModel.load(this, modelFile()).use { model ->
             model.newEncoderSession(maxTokens, threads, pooling).use { session ->

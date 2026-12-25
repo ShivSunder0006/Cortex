@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.cortex.data.ChunkIndex
 import dev.cortex.llm.LlamaModel
+import dev.cortex.llm.LlamaRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -107,7 +108,7 @@ private fun ModelTrial(folder: File) {
                 try {
                     withContext(Dispatchers.Default) {
                         LlamaModel.load(context, model).use { llm ->
-                            llm.newTextSession(contextSize = 512, threads = 4).use { session ->
+                            llm.newTextSession(contextSize = 512, threads = LlamaRuntime.suggestedThreads).use { session ->
                                 session.generate(llm.tokenize(prompt), maxNewTokens = 64).collect { answer += it }
                             }
                         }

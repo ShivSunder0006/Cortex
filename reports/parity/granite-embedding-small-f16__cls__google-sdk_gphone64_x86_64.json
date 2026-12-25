@@ -1,0 +1,21 @@
+{
+  "gguf": "granite-embedding-small-f16.gguf",
+  "pooling": "CLS",
+  "threshold": 0.999,
+  "device": "Google sdk_gphone64_x86_64",
+  "cpu_features": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | REPACK = 1 |",
+  "ms_per_text": 148.36144099999999,
+  "memory_end": {
+    "peak_rss_mb": 290,
+    "rss_mb": 286,
+    "rss_anon_mb": 73,
+    "rss_file_mb": 202,
+    "pss_mb": 195
+  },
+  "texts": 200,
+  "token_mismatches": 0,
+  "mismatch_examples": [],
+  "cosine_min": 0.9999997615814209,
+  "cosine_mean": 1.0000000125169755,
+  "passed": true
+}

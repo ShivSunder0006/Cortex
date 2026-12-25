@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import java.io.File
+import java.text.Normalizer
 
 /** How an encoder turns token vectors into its output. Values match `llama_pooling_type`. */
 enum class Pooling(internal val id: Int) {
@@ -44,6 +45,12 @@ object LlamaRuntime {
         check(loadedBackends > 0) { "No CPU backend found in $libDir" }
     }
 
+    /**
+     * Leaves one core free. A thread on every core is much slower, because all threads wait for
+     * the one that Android interrupts.
+     */
+    val suggestedThreads: Int = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
+
     /** CPU features the selected backend is using, for example `DOTPROD = 1`. */
     fun systemInfo(): String = String(LlamaNative.nativeSystemInfo(), Charsets.UTF_8).trim()
 }
@@ -71,9 +78,16 @@ class LlamaModel private constructor(private val handle: Long) : AutoCloseable {
         )
     }
 
-    /** @param parseSpecial only true for prompt templates we wrote. Never for user documents. */
-    fun tokenize(text: String, addSpecial: Boolean = true, parseSpecial: Boolean = false): IntArray =
-        LlamaNative.nativeTokenize(open(), text.toByteArray(), addSpecial, parseSpecial)
+    /**
+     * Accents stored as separate characters, common in PDF text, are joined first (Unicode NFC).
+     * The encoders were trained on joined characters and llama.cpp does not do this itself.
+     *
+     * @param parseSpecial only true for prompt templates we wrote. Never for user documents.
+     */
+    fun tokenize(text: String, addSpecial: Boolean = true, parseSpecial: Boolean = false): IntArray {
+        val joined = Normalizer.normalize(text, Normalizer.Form.NFC)
+        return LlamaNative.nativeTokenize(open(), joined.toByteArray(), addSpecial, parseSpecial)
+    }
 
     fun detokenize(tokens: IntArray): String {
         val stream = Utf8Stream()

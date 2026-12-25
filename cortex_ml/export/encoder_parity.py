@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -57,25 +58,39 @@ def sample_texts(sources: list[Path], count: int) -> list[str]:
     return texts[:count]
 
 
+def shorten(text: str, count_tokens: Callable[[str], int], limit: int) -> str:
+    """Drop words from the end until the text fits. The app rejects text that is too long."""
+    while count_tokens(text) > limit:
+        words = text.split(" ")
+        if len(words) == 1:
+            raise ValueError("a single word is over the token limit")
+        text = " ".join(words[: len(words) * 3 // 4])
+    return text
+
+
 def torch_vectors(
     folder: Path, texts: list[str], pooling: str, max_tokens: int
-) -> list[tuple[list[int], np.ndarray]]:
+) -> tuple[list[str], list[tuple[list[int], np.ndarray]]]:
+    """Returns the texts that were really used, and their token IDs and vectors."""
     import torch
     from transformers import AutoModel, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(folder)
+
+    def tokenize(text: str) -> list[int]:
+        # Documents are data: text that looks like a special token must stay plain text.
+        return tokenizer(text, split_special_tokens=True, verbose=False)["input_ids"]
+
+    texts = [shorten(text, lambda t: len(tokenize(t)), max_tokens) for text in texts]
     model = AutoModel.from_pretrained(folder, dtype=torch.float32).eval()
     out = []
     with torch.inference_mode():
         for text in texts:
-            # Documents are data: text that looks like a special token must stay plain text.
-            ids = tokenizer(text, truncation=True, max_length=max_tokens, split_special_tokens=True)[
-                "input_ids"
-            ]
+            ids = tokenize(text)
             hidden = model(input_ids=torch.tensor([ids])).last_hidden_state[0]
             vector = {"CLS": hidden[0], "MEAN": hidden.mean(0), "NONE": hidden.flatten()}[pooling]
             out.append((ids, vector.numpy()))
-    return out
+    return texts, out
 
 
 def cosine(a: np.ndarray, b: np.ndarray) -> float:
@@ -92,15 +107,16 @@ def compare(
             continue
         other = np.asarray(item["vector"], dtype=np.float32)
         if pooling == "NONE":
-            # Every token vector has to match, so the worst token counts.
             rows, others = vector.reshape(len(ids), -1), other.reshape(len(ids), -1)
-            similarities.append(min(cosine(a, b) for a, b in zip(rows, others, strict=True)))
+            similarities += [cosine(a, b) for a, b in zip(rows, others, strict=True)]
         else:
             similarities.append(cosine(vector, other))
     return {
         "texts": len(texts),
         "token_mismatches": len(token_mismatches),
         "mismatch_examples": token_mismatches[:5],
+        "vectors": len(similarities),
+        "vectors_below_threshold": sum(s < THRESHOLD for s in similarities),
         "cosine_min": min(similarities, default=0.0),
         "cosine_mean": float(np.mean(similarities)) if similarities else 0.0,
         "passed": not token_mismatches and min(similarities, default=0.0) >= THRESHOLD,
@@ -121,7 +137,7 @@ def main() -> None:
     args = parser.parse_args()
 
     texts = sample_texts([Path("PROJECT_CONTEXT.md"), Path("docs/plans/roadmap.md")], args.texts)
-    expected = torch_vectors(args.hf, texts, args.pooling, args.max_tokens)
+    texts, expected = torch_vectors(args.hf, texts, args.pooling, args.max_tokens)
 
     device = Device.pick(args.serial)
     with tempfile.TemporaryDirectory() as tmp:

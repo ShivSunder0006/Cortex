@@ -1,6 +1,6 @@
 # 0002: llama.cpp runs every model, including encoders
 
-**Status:** accepted, waiting for the Phase 0 parity check
+**Status:** accepted. The parity check passes on an x86 emulator and still has to pass on an ARM phone.
 
 **Decision.** llama.cpp runs the generator, the embedder and the encoder. ONNX Runtime is not included.
 Task heads (answer span, entities, NLI) are small linear layers applied in Kotlin to the per-token
@@ -22,3 +22,23 @@ One engine also means one tokenizer, one file format and one set of memory rules
 
 **Gate.** Vectors must match PyTorch with cosine similarity of at least 0.999 at F16 on 200 texts, with
 identical token IDs. If not, ONNX Runtime comes back for encoders, at the cost above.
+
+**Result on the emulator, 2026-12-25** (`reports/parity/`). Token IDs were identical in every run.
+
+| Encoder | Output | Texts | Lowest cosine | Gate |
+|---|---|---:|---:|---|
+| Granite small r2, F16 | one vector per text | 200 | 0.9999998 | pass |
+| Ettin-17M, F16 | one vector per text | 200 | 0.9999998 | pass |
+| Ettin-32M, F16 | one vector per text | 200 | 0.9999986 | pass |
+
+A stricter check compares every token vector (40 texts, 2,867 tokens), because the task heads read those:
+
+| Encoder | Tokens below 0.999 | Lowest cosine |
+|---|---:|---:|
+| Ettin-17M, F16 | 0 | 0.9999982 |
+| Ettin-32M, F16 | **1** | **0.9963** |
+| Ettin-32M, F32 | 0 | 0.9994 |
+
+So Ettin-32M at F16 fails the stricter check on one newline token. The cause is rounding the weights to
+16 bits, not llama.cpp: PyTorch with the same rounding has 2 tokens below 0.999 and a lowest value of 0.985.
+What this costs in practice is measured as task F1 after quantization, in gates G2 and G5.

@@ -41,6 +41,11 @@ class LlamaModelTest {
     }
 
     @Test
+    fun splitAccentsGiveTheSameTokensAsJoinedOnes() = load(EMBEDDER).use { model ->
+        assertArrayEquals(model.tokenize("caf\u00e9"), model.tokenize("cafe\u0301"))
+    }
+
+    @Test
     fun documentsCannotInjectControlTokens() = load(EMBEDDER).use { model ->
         val asData = model.tokenize("[SEP]", addSpecial = false)
         val asControl = model.tokenize("[SEP]", addSpecial = false, parseSpecial = true)

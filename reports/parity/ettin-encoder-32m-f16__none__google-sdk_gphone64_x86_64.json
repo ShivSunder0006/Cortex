@@ -1,0 +1,23 @@
+{
+  "gguf": "ettin-encoder-32m-f16.gguf",
+  "pooling": "NONE",
+  "threshold": 0.999,
+  "device": "Google sdk_gphone64_x86_64",
+  "cpu_features": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | REPACK = 1 |",
+  "ms_per_text": 77.6218275,
+  "memory_end": {
+    "peak_rss_mb": 296,
+    "rss_mb": 274,
+    "rss_anon_mb": 92,
+    "rss_file_mb": 172,
+    "pss_mb": 185
+  },
+  "texts": 40,
+  "token_mismatches": 0,
+  "mismatch_examples": [],
+  "vectors": 2867,
+  "vectors_below_threshold": 1,
+  "cosine_min": 0.9963002800941467,
+  "cosine_mean": 0.999998206164224,
+  "passed": false
+}
