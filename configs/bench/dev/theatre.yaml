@@ -25,7 +25,7 @@ disputed:
 missing:
   - {ask: ["Who composed the music for {t}?"], signals: [compos]}
   - {ask: ["Which company insures the props of {t}?", "Who is our insurer for {t}?"], signals: [insur]}
-  - {ask: ["What did the local newspaper write about {t}?"], signals: [newspaper, review]}
+  - {ask: ["What did the local newspaper write about {t}?"], signals: [newspaper, local paper, reviews, reviewer, critics, theatre critic]}
   - {ask: ["Which sign language interpreter did we book for {t}?"], signals: [interpret, sign lang]}
 roles:
   person: {say: "{e} directs {t}.", refer: "the director of {t}"}

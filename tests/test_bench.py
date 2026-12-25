@@ -154,6 +154,15 @@ def test_missing_facts_and_values_from_elsewhere_are_rejected(document):
     assert any(name in p for p in problems(planned, f"{text} Ask {name}."))
 
 
+def test_a_number_written_as_words_is_sent_back_with_a_clear_reason():
+    documents, _, _ = load_plan("dev")
+    planned = next(d for d in documents if d.id == "theatre-30")
+    text = plain_model([planned])([[{"content": _prompt(planned)}]])[0]
+    assert problems(planned, f"{text} We reviewed the plan.") == []
+    found = problems(planned, text.replace("18 euros", "eighteen euros"))
+    assert len(found) == 1 and 'Copy "18 euros" exactly, with numbers in digits.' in found[0]
+
+
 def test_its_own_date_is_allowed(document):
     planned, text = document
     day = date.fromisoformat(planned.day)

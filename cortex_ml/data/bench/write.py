@@ -41,8 +41,10 @@ def problems(document: PlannedDocument, text: str) -> list[str]:
     if len(last_line.split()) > 8 and not re.search(r"[.!?)\"'\u201d\u2019]$", last_line):
         out.append("It stops in the middle of a sentence. Write a shorter text and finish it.")
     for statement in document.statements:
-        if not all(any(contains(text, s) for s in value.spellings) for value in statement.values):
-            out.append(f"It must clearly say: {statement.text}")
+        missing = [v.text for v in statement.values if not any(contains(text, s) for s in v.spellings)]
+        if missing:
+            exact = " and ".join(f'"{m}"' for m in missing)
+            out.append(f"It must clearly say: {statement.text} Copy {exact} exactly, with numbers in digits.")
     out += [f'It must contain the exact words "{m}".' for m in document.mentions if not contains(text, m)]
 
     year, month, day = document.day.split("-")
@@ -79,7 +81,7 @@ def document_prompt(document: PlannedDocument, feedback: Sequence[str] = ()) -> 
         "Include every fact above. Keep all names, numbers, dates and codes exactly as written.",
         "Say the facts in your own words, spread over the text, not as a list of the same sentences.",
         "Do not add any other number, date, price, or name of a person, company or place.",
-        "Write small amounts as words.",
+        "Write numbers from the facts in digits. Write any other small amount as a word.",
         "Fill the rest with believable everyday detail, but no further facts about plans, costs or people.",
         f"Write 100 to 250 words. It was written on {document.day}. Do not add a title.",
     ]
@@ -121,6 +123,8 @@ def write_documents(
             text = strip_wrapping(reply)
             if found := problems(document, text):
                 todo[document.id] = found
+                if attempt == attempts:
+                    print(f"--- rejected {document.id}: {found}\n{text}\n", flush=True)
             else:
                 accept(document, text)
                 del todo[document.id]
