@@ -1,6 +1,6 @@
 """Choosing sources and scoring answers, without running a model."""
 
-from cortex_ml.evaluate.answer_baselines import choose, summarize, table
+from cortex_ml.evaluate.answer_baselines import choose, sample, summarize, table
 from cortex_ml.evaluate.answers import NOT_FOUND
 from cortex_ml.generation.prompt import Source, messages
 
@@ -45,3 +45,23 @@ def test_scores_and_table():
     text = table({"sources": 2}, results, questions)
     assert "| big | 200 MB | 100.0 [100.0, 100.0] |" in text
     assert "| small | -100.0 [-100.0, -100.0] | 0% | no |" in text
+
+
+def test_a_short_check_covers_every_type_and_can_be_scored():
+    # Real files repeat the types in a fixed order, so taking every n-th question can miss one completely.
+    kinds = ["single", "updated", "unanswerable", "single"] * 5
+    rows = [
+        question(
+            ["a"] * (k != "unanswerable"),
+            [["40"]] * (k != "unanswerable"),
+            type=k,
+            id=f"q{i}",
+            other_times=["30"] * (k == "updated"),
+        )
+        for i, k in enumerate(kinds)
+    ]
+    chosen = {q["id"]: q for q in sample(rows, 6)}
+    assert len(chosen) == 6
+    assert {q["type"] for q in chosen.values()} == {"single", "updated", "unanswerable"}
+    sources = {q: [{"document": "a"}] for q in chosen}
+    assert summarize(dict.fromkeys(chosen, NOT_FOUND), chosen, sources)["false_answer"]["mean"] == 0

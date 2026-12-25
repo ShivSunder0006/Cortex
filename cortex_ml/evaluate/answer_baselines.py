@@ -15,6 +15,7 @@ import json
 import time
 from collections import Counter
 from dataclasses import asdict
+from itertools import zip_longest
 from pathlib import Path
 
 import yaml
@@ -49,6 +50,15 @@ def choose(ranked: list[int], owners: list[str], texts: list[str], question: dic
     others = [i for i in ranked if i not in needed][: max(0, count - len(needed))]
     position = {passage: place for place, passage in enumerate(ranked)}
     return sorted([*needed, *others], key=lambda i: position.get(i, len(ranked)))
+
+
+def sample(rows: list[dict], count: int) -> list[dict]:
+    """A few questions of every type in turn, so a short check exercises all of the scoring."""
+    kinds: dict[str, list[dict]] = {}
+    for row in rows:
+        kinds.setdefault(row["type"], []).append(row)
+    turns = [row for turn in zip_longest(*kinds.values()) for row in turn if row]
+    return turns[:count]
 
 
 def find_sources(config: dict) -> None:
@@ -164,8 +174,7 @@ def table(config: dict, results: dict[str, dict], questions: dict[str, dict]) ->
 def answer(config: dict, only: list[str] | None, limit: int | None, out: Path) -> None:
     folder = Path(config["bench"])
     rows = read_jsonl(folder / "questions.jsonl")
-    # Evenly spread, so a short check still covers every type.
-    questions = {q["id"]: q for q in (rows[:: max(1, len(rows) // limit)][:limit] if limit else rows)}
+    questions = {q["id"]: q for q in (sample(rows, limit) if limit else rows)}
     sources = {r["id"]: r["sources"] for r in read_jsonl(folder / "sources.jsonl")}
     prompts = {
         name: messages(q["text"], q["asked_on"], [Source(**s) for s in sources[name]])
@@ -217,6 +226,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="ask only this many questions, without writing a report")
     parser.add_argument("--out", type=Path, default=Path("reports/answers/baselines"))
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 6:
+        parser.error("--limit must be at least 6, one question of each type")
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if args.bench:
         config["bench"] = str(args.bench)
