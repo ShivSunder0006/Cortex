@@ -1,0 +1,32 @@
+persona: a parent who plans trips for a large, scattered family
+threads:
+  - [the Azores week, the island holiday with the grandparents]
+  - [the Bergen weekend, the short trip for the cousin's wedding]
+  - [the Kerala journey, the long trip with the houseboat]
+  - [the Dolomites hike, the hut-to-hut walk with the teenagers]
+  - [the Kyoto visit, the spring trip to see my brother]
+  - [the Tallinn stopover, the two nights on the way to the reunion]
+  - [the Galway road trip, the drive along the coast in the van]
+fixed:
+  - {key: hotel, value: "choice the Blue Heron Inn|Casa Miralva|the Copper Kettle|Pension Adler|the Salt House|Villa Oriole|the Juniper Rooms", say: "For {t} we are staying at {v}.", ask: ["Where are we sleeping on {t}?", "What is the name of our accommodation for {t}?"]}
+  - {key: booking, value: code, say: "The booking reference for {t} is {v}.", ask: ["What is our booking reference for {t}?", "Which reference do I need to check in for {t}?"]}
+  - {key: meeting, value: "choice the east ticket hall|the flower stall|the taxi rank|the car park kiosk|the information desk|the north staircase|the bakery by platform two", say: "The meeting point for {t} is {v}.", ask: ["Where do we all meet before {t}?", "What is the meeting point for {t}?"]}
+  - {key: departure_time, value: time, say: "We leave for {t} at {v}.", ask: ["What time do we set off for {t}?", "At what time does {t} start?"]}
+  - {key: food, value: "choice no shellfish|no peanuts|only vegetarian food|no dairy|no gluten|no sesame|only halal food", say: "The food rule for the group on {t} is: {v}.", ask: ["Which dietary rule applies to {t}?", "What do we have to watch out for with food on {t}?"]}
+  - {key: distance, value: "number 115 1900 kilometres", say: "We will cover {v} on {t}.", ask: ["How far are we travelling on {t}?", "What distance will we cover on {t}?"]}
+  - {key: gift, value: "choice a smoked cheese|a jar of plum jam|a linen tablecloth|a board game|a potted fern|a tin of loose tea|a hand-knitted scarf", say: "The gift we are bringing on {t} is {v}.", ask: ["What present are we taking along on {t}?", "Which gift did we get for {t}?"]}
+changing:
+  - {key: departure, value: date, say: "The departure date for {t} is {v}.", ask_now: ["On which date do we leave for {t}?", "When does {t} begin?"], ask_then: "what was the departure date for {t}?", ask_when: "When did I note that the departure date for {t} is {v}?"}
+  - {key: total, value: "money 480 9600 20", say: "The total cost of {t} is {v}.", ask_now: ["What does {t} cost altogether?", "How much are we spending on {t}?"], ask_then: "what was the total cost of {t}?", ask_when: "When did I write down a total cost of {v} for {t}?"}
+  - {key: group, value: "number 13 39 travellers", say: "The group for {t} is {v}.", ask_now: ["How many of us are going on {t}?", "How big is the group for {t}?"], ask_then: "how many people were in the group for {t}?", ask_when: "When did I note a group of {v} for {t}?"}
+disputed:
+  - {key: luggage, value: "number 13 34 kilograms of luggage", say: "Each person may bring {v} on {t}.", ask: ["How much luggage may each person bring on {t}?"]}
+  - {key: transfer, value: "number 25 190 minutes", say: "The transfer on the first day of {t} takes {v}.", ask: ["How long does the transfer on the first day of {t} take?"]}
+missing:
+  - {ask: ["Which travel insurance did we take out for {t}?"], signals: [insur]}
+  - {ask: ["What did the doctor say about vaccinations for {t}?"], signals: [vaccin, doctor]}
+  - {ask: ["Who is looking after the dog during {t}?"], signals: [dog, kennel, pet]}
+  - {ask: ["Which museum did we book tickets for on {t}?"], signals: [museum]}
+roles:
+  person: {say: "{e} is organising {t}.", refer: "the person organising {t}"}
+  company: {say: "We booked the transport for {t} with {e}.", refer: "the company we booked the transport for {t} with"}

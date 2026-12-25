@@ -1,0 +1,13 @@
+# Training pairs for search. Every source must be listed in docs/data_licenses.md.
+sources:
+  squad:
+    repo: rajpurkar/squad_v2
+    commit: 3ffb306f725f7d2ce8394bc1873b24868140c412
+    files:
+      - squad_v2/train-00000-of-00001.parquet
+  hotpot:
+    repo: hotpotqa/hotpot_qa
+    commit: 1908d6afbbead072334abe2965f91bd2709910ab
+    files:
+      - distractor/train-00000-of-00002.parquet
+      - distractor/train-00001-of-00002.parquet

@@ -1,0 +1,32 @@
+# Experiment I: remove word pieces that English and code do not need.
+# A piece is kept if it appears at least this often in the counting texts.
+min_count: 1
+# Plain-ASCII pieces with a number below this are kept too, because low numbers are common pieces.
+# Chosen on Qwen3 and Granite, 2026-12-25: below about 65,000 pieces, unseen notes need 3.5% more pieces or worse.
+plain_below: 30000
+squad_commit: 3ffb306f725f7d2ce8394bc1873b24868140c412
+
+# Counting texts besides SQuAD train and Python's standard library. llama.cpp is MIT licensed. Only piece counts are used.
+count_code:
+  - third_party/llama.cpp/src/*.cpp
+  - third_party/llama.cpp/common/*.cpp
+  - third_party/llama.cpp/conversion/*.py
+  - third_party/llama.cpp/docs/**/*.md
+
+# Texts that are never counted, to measure what trimming does to unseen text.
+check_code: [cortex_ml/**/*.py, android/**/src/**/*.kt, third_party/sqlite-vec/*.c]
+check_notes: [PROJECT_CONTEXT.md, docs/**/*.md]
+
+models:
+  smollm2-135m:
+    tokenizer: models/tokenizers/smollm2-135m/tokenizer.json
+    gguf: models/SmolLM2-135M-Instruct-Q4_K_M.gguf
+  granite-350m:
+    tokenizer: models/tokenizers/granite-350m/tokenizer.json
+    gguf: models/granite-4.0-350m-Q4_0.gguf
+  qwen3-0.6b:
+    tokenizer: models/tokenizers/qwen3-0.6b/tokenizer.json
+    gguf: models/Qwen3-0.6B-Q4_0.gguf
+  qwen3.5-0.8b:
+    tokenizer: models/tokenizers/qwen3.5-0.8b/tokenizer.json
+    gguf: models/Qwen3.5-0.8B-Q4_0.gguf

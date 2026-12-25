@@ -1,0 +1,55 @@
+# Experiment A and B baselines: search quality before any training.
+# Models marked `comparison: true` are never shipped or used for training (docs/data_licenses.md).
+datasets:
+  scifact:
+    repo: BeIR/scifact
+    commit: b3b5335604bf5ee3c4447671af975ea25143d4f5
+    qrels_commit: 2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029
+  nfcorpus:
+    repo: BeIR/nfcorpus
+    commit: b5026a0e96e8a7ac4f95f482a596389289d46269
+    qrels_commit: a451b3b26d3ae1358f259c1a3a4dd61fcea35a65
+  fiqa:
+    repo: BeIR/fiqa
+    commit: 979c07a7cb5ccc6ca009792241fa1250b98055dd
+    qrels_commit: 252958f2d646e22cab6d0c72dd3f0d5de6d0655a
+  # Our own test set, built by cortex_ml/data/bench/build.py. Settings are chosen on dev only.
+  cortexbench-dev:
+    folder: runs/bench/dev
+  cortexbench-test:
+    folder: runs/bench/test
+
+# Chunk sizes are counted with the tokenizer of the model that ships.
+chunk_tokenizer:
+  name: ettin-encoder-17m
+  repo: jhu-clsp/ettin-encoder-17m
+  commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+
+models:
+  granite-embedding-small:
+    repo: ibm-granite/granite-embedding-small-english-r2
+    commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+    pooling: CLS
+    max_tokens: 512
+  bge-small:
+    repo: BAAI/bge-small-en-v1.5
+    commit: 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+    pooling: CLS
+    max_tokens: 512
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    comparison: true
+  minilm-l6:
+    repo: sentence-transformers/all-MiniLM-L6-v2
+    commit: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+    pooling: MEAN
+    max_tokens: 256
+    comparison: true
+  # Not a search model yet. It shows where the shipped 17M model starts before training.
+  ettin-encoder-17m:
+    repo: jhu-clsp/ettin-encoder-17m
+    commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+    pooling: MEAN
+    max_tokens: 512
+
+# Every other system is compared with this one, question by question.
+reference: bm25

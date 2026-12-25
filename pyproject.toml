@@ -8,6 +8,9 @@ dependencies = ["numpy>=2.1", "pyyaml>=6.0"]
 [project.optional-dependencies]
 # Needed for training and for comparing exported models with PyTorch.
 train = ["torch>=2.8", "transformers>=5.0", "accelerate>=1.10", "huggingface-hub>=1.0", "sentencepiece>=0.2"]
+# Needed to download and read the public datasets.
+# pyarrow is held back because Windows Smart App Control blocks releases it does not know yet.
+data = ["pyarrow>=21,<22", "huggingface-hub>=1.0"]
 
 [dependency-groups]
 dev = ["pytest>=8.4", "ruff>=0.13"]

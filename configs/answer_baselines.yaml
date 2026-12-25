@@ -1,0 +1,26 @@
+# Which small generator answers best before any training, and what trimming its vocabulary costs.
+bench: runs/bench/test
+# How many passages each prompt holds. The low-end budget in the roadmap is 3, so 4 is the upper end for Lite.
+sources: 4
+context: 2048
+max_answer_tokens: 96
+slots: 4
+threads: 8
+
+# Finds the passages. The same ones go to every generator.
+search_model:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+  max_tokens: 512
+chunk_tokenizer:
+  name: ettin-encoder-17m
+  repo: jhu-clsp/ettin-encoder-17m
+  commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+
+models:
+  smollm2-135m: models/SmolLM2-135M-Instruct-Q4_K_M.gguf
+  granite-350m: models/granite-4.0-350m-Q4_0.gguf
+  qwen3-0.6b: models/Qwen3-0.6B-Q4_0.gguf
+  qwen3.5-0.8b: models/Qwen3.5-0.8B-Q4_0.gguf

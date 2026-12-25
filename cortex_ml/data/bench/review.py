@@ -1,0 +1,97 @@
+"""Makes one HTML page for checking test questions by hand, and turns the verdicts into a report.
+
+    uv run python -m cortex_ml.data.bench.review page   --bench runs/bench/test --out runs/review.html
+    uv run python -m cortex_ml.data.bench.review report --bench runs/bench/test --verdicts verdicts.json
+
+The page works offline and keeps verdicts in the browser until they are saved to a file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+from collections import Counter
+from pathlib import Path
+
+from cortex_ml.data.retrieval_sets import read_jsonl
+
+TEMPLATE = Path(__file__).with_name("review.html")
+SEED = 0
+
+
+def sample(questions: list[dict], count: int) -> list[dict]:
+    """Takes the same share of every question type, in a mixed order that never changes."""
+    rng = random.Random(SEED)
+    by_type: dict[str, list[dict]] = {}
+    for q in questions:
+        by_type.setdefault(q["type"], []).append(q)
+    chosen = []
+    for group in by_type.values():
+        rng.shuffle(group)
+        chosen += group[: round(count * len(group) / len(questions))]
+    rng.shuffle(chosen)
+    return chosen
+
+
+def bench_hash(folder: Path) -> str:
+    return hashlib.sha256((folder / "questions.jsonl").read_bytes()).hexdigest()[:16]
+
+
+def make_page(folder: Path, count: int) -> str:
+    documents = {d["id"]: d for d in read_jsonl(folder / "documents.jsonl")}
+    items = []
+    for q in sample(read_jsonl(folder / "questions.jsonl"), count):
+        # Without an answer there is no document to show, so show everything written about the topic.
+        shown = q["documents"] + q["other_time_documents"]
+        if not shown:
+            library = [d for d in documents.values() if d["origin"] == "written"]
+            shown = [d["id"] for d in library if q["thread"].lower() in f"{d['title']} {d['text']}".lower()]
+        fields = ("id", "type", "text", "asked_on", "required", "other_times", "documents")
+        texts = [{k: documents[i][k] for k in ("id", "title", "day", "text")} for i in shown]
+        items.append({k: q[k] for k in fields} | {"shown": texts})
+    data = json.dumps({"bench": bench_hash(folder), "items": items}, ensure_ascii=False)
+    # "</script>" inside a document would end the script early.
+    return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data.replace("</", "<\\/"))
+
+
+def make_report(folder: Path, verdicts: dict) -> dict:
+    if verdicts["bench"] != bench_hash(folder):
+        raise SystemExit("These verdicts belong to another version of the questions.")
+    known = {q["id"]: q for q in read_jsonl(folder / "questions.jsonl")}
+    checked = {i: v for i, v in verdicts["verdicts"].items() if i in known}
+    return {
+        "bench": verdicts["bench"],
+        "reviewed": len(checked),
+        "good": sum(v["verdict"] == "good" for v in checked.values()),
+        "by_type": dict(Counter(known[i]["type"] for i in checked)),
+        "problems": [{"id": i, "note": v["note"]} for i, v in checked.items() if v["verdict"] == "bad"],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("action", choices=["page", "report"])
+    parser.add_argument("--bench", type=Path, required=True)
+    parser.add_argument("--count", type=int, default=200)
+    parser.add_argument("--verdicts", type=Path)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.action == "page":
+        out = args.out or Path("runs/review.html")
+        out.write_text(make_page(args.bench, args.count), encoding="utf-8", newline="\n")
+    else:
+        if not args.verdicts:
+            parser.error("report needs --verdicts")
+        out = args.out or Path("reports/bench_review.json")
+        report = make_report(args.bench, json.loads(args.verdicts.read_text(encoding="utf-8")))
+        out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"{report['good']} of {report['reviewed']} questions are good")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

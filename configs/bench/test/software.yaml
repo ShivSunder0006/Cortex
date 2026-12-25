@@ -1,0 +1,32 @@
+persona: a backend developer at a young software company
+threads:
+  - [Lantern, the service that sends invoices]
+  - [Bramble, the service that resizes uploaded images]
+  - [Quillpost, the service that sends email digests]
+  - [Tidemark, the service that keeps the audit trail]
+  - [Copperhead, the service that checks sign-ins]
+  - [Dovetail, the service that syncs calendars]
+  - [Saltmarsh, the service that builds search indexes]
+fixed:
+  - {key: language, value: "choice Rust|Elixir|Kotlin|Golang|OCaml|TypeScript|Haskell", say: "{t} is written in {v}.", ask: ["What programming language is {t} written in?", "Which language did we use to build {t}?"]}
+  - {key: port, value: "plain 3100 9800 1", say: "{t} listens on port {v}.", ask: ["Which port does {t} use?", "On what port can I reach {t}?"]}
+  - {key: storage, value: "choice PostgreSQL|SQLite|Redis|DynamoDB|MariaDB|FoundationDB|ClickHouse", say: "{t} stores its data in {v}.", ask: ["Where does {t} keep its data?", "Which database is behind {t}?"]}
+  - {key: region, value: "choice Frankfurt|Mumbai|Oregon|Dublin|Osaka|São Paulo|Montreal", say: "{t} is hosted in {v}.", ask: ["Where in the world does {t} run?", "In which region is {t} hosted?"]}
+  - {key: flag, value: code, say: "The runbook for {t} is filed as {v}.", ask: ["Where is the runbook for {t} filed?", "What is the document number of the {t} runbook?"]}
+  - {key: deploy_day, value: weekday, say: "The regular deploy day for {t} is {v}.", ask: ["On which weekday do we ship {t}?", "What is the regular release day of {t}?"]}
+  - {key: memory, value: "number 192 7600 megabytes", say: "Each instance of {t} is limited to {v} of memory.", ask: ["How much RAM may one instance of {t} use?", "What is the memory limit of {t}?"]}
+changing:
+  - {key: version, value: version, say: "The version of {t} in production is {v}.", ask_now: ["Which release of {t} is live?", "What version of {t} runs in production?"], ask_then: "which version of {t} was in production?", ask_when: "When did I note that version {v} of {t} is in production?"}
+  - {key: timeout, value: "number 210 9400 milliseconds", say: "The request timeout of {t} is {v}.", ask_now: ["How long does {t} wait before giving up on a request?", "What is the timeout setting of {t}?"], ask_then: "what was the request timeout of {t}?", ask_when: "When did I write down a request timeout of {v} for {t}?"}
+  - {key: shutdown, value: date, say: "The old API of {t} will be switched off on {v}.", ask_now: ["When does the old API of {t} go away?", "What is the switch-off date for the old API of {t}?"], ask_then: "what was the switch-off date for the old API of {t}?", ask_when: "When did I note that the old API of {t} will be switched off on {v}?"}
+disputed:
+  - {key: rate, value: "number 130 980 requests per second", say: "{t} can handle {v}.", ask: ["How many requests per second can {t} handle?"]}
+  - {key: retry, value: "number 14 95 retries", say: "{t} gives up after {v}.", ask: ["After how many retries does {t} give up?"]}
+missing:
+  - {ask: ["Who found the last security hole in {t}?"], signals: [vulnerab, security hole, exploit]}
+  - {ask: ["What does {t} cost us per month?"], signals: [per month, monthly, invoice from]}
+  - {ask: ["Which open source license does {t} have?"], signals: [licen]}
+  - {ask: ["Which customer uses {t} the most?"], signals: [biggest customer, largest customer]}
+roles:
+  person: {say: "{e} is the maintainer of {t}.", refer: "the maintainer of {t}"}
+  company: {say: "Monitoring for {t} is provided by {e}.", refer: "the company that provides monitoring for {t}"}

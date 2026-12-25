@@ -1,0 +1,32 @@
+persona: a field ecologist who runs several long-term surveys
+threads:
+  - [the Dunmarrow newt survey, the pond amphibian count]
+  - [the Skelling moth transect, the night insect monitoring on the heath]
+  - [the Orrin mussel study, the freshwater shellfish work in the river]
+  - [the Calder bat count, the roost monitoring in the tunnel]
+  - [the Wexcombe orchid plots, the flower monitoring on the chalk slope]
+  - [the Tarn vole trial, the small mammal work by the lake]
+  - [the Ravensea dune study, the plant cover work on the coast]
+fixed:
+  - {key: transect, value: "number 120 2400 metres", say: "The survey route of {t} is {v} long.", ask: ["How long is the route we walk for {t}?", "What is the length of the survey route of {t}?"]}
+  - {key: instrument, value: "choice a thermal camera|dip nets|a heated actinic trap|an ultrasonic recorder|a pin frame|Longworth traps|a bathyscope", say: "The main equipment for {t} is {v}.", ask: ["What do we mainly use to collect data in {t}?", "Which equipment does {t} rely on?"]}
+  - {key: plots, value: "number 15 88 sampling points", say: "{t} covers {v}.", ask: ["How many places do we sample in {t}?", "How many sampling points does {t} have?"]}
+  - {key: permit, value: code, say: "The access permit for {t} is {v}.", ask: ["What is the access permit number for {t}?", "Which permit covers {t}?"]}
+  - {key: parking, value: "choice the forestry gate|the pumping station|the chapel lay-by|the quarry entrance|the golf club|the sluice bridge|the old signal box", say: "For {t} we park at {v}.", ask: ["Where do we leave the van for {t}?", "What is the parking spot for {t}?"]}
+  - {key: format, value: "choice waterproof notebooks|a tablet form|printed grid sheets|voice memos|punch cards|a shared spreadsheet|colour-coded slips", say: "Field data for {t} is recorded on {v}.", ask: ["How do we write down the field data in {t}?", "What do we record observations on for {t}?"]}
+  - {key: salinity, value: "decimal 1 9 grams per litre", say: "The baseline water sample for {t} contained {v} of dissolved solids.", ask: ["What was the baseline level of dissolved solids for {t}?", "How much dissolved material was in the first water sample of {t}?"]}
+changing:
+  - {key: end, value: date, say: "Fieldwork for {t} ends on {v}.", ask_now: ["When do we finish fieldwork for {t}?", "What is the last field day of {t}?"], ask_then: "what was the planned end of fieldwork for {t}?", ask_when: "When did I note that fieldwork for {t} ends on {v}?"}
+  - {key: grant, value: "money 2600 48000 100", say: "The funding for {t} is {v}.", ask_now: ["How much funding does {t} have?", "What is the size of the grant for {t}?"], ask_then: "what was the funding for {t}?", ask_when: "When did I write down funding of {v} for {t}?"}
+  - {key: volunteers, value: "number 13 64 volunteers", say: "{t} has {v}.", ask_now: ["How many people help out with {t}?", "How many volunteers does {t} have?"], ask_then: "how many volunteers did {t} have?", ask_when: "When did I note that {t} has {v}?"}
+disputed:
+  - {key: threshold, value: "number 105 940 lux", say: "Counts for {t} are only valid below {v} of light.", ask: ["Below which light level are counts for {t} valid?"]}
+  - {key: population, value: "number 230 4800 individuals", say: "The population studied in {t} is about {v}.", ask: ["How large is the population studied in {t}?"]}
+missing:
+  - {ask: ["Which journal accepted the paper about {t}?"], signals: [journal, publish]}
+  - {ask: ["What did the genetic analysis for {t} show?"], signals: [genetic, dna]}
+  - {ask: ["Which drone did we fly for {t}?"], signals: [drone]}
+  - {ask: ["What was the outcome of the safety audit of {t}?"], signals: [audit]}
+roles:
+  person: {say: "{e} coordinates {t}.", refer: "the coordinator of {t}"}
+  company: {say: "Samples from {t} are analysed by {e}.", refer: "the laboratory that analyses samples from {t}"}

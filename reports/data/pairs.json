@@ -1,0 +1,61 @@
+{
+  "finished_at": "2026-12-25T06:51:12+00:00",
+  "git_commit": "e4609bf33fcad9af86e7bb8ff8cd3c0ae6a29222",
+  "config": {
+    "sources": {
+      "squad": {
+        "repo": "rajpurkar/squad_v2",
+        "commit": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+        "files": [
+          "squad_v2/train-00000-of-00001.parquet"
+        ]
+      },
+      "hotpot": {
+        "repo": "hotpotqa/hotpot_qa",
+        "commit": "1908d6afbbead072334abe2965f91bd2709910ab",
+        "files": [
+          "distractor/train-00000-of-00002.parquet",
+          "distractor/train-00001-of-00002.parquet"
+        ]
+      }
+    }
+  },
+  "pairs": 264094,
+  "sha256": "e2855154e97225e735902eda4b6e1d1aef6ae639bf26d8451a6687379d65a874",
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "remaining_leaks": 0,
+  "sources": {
+    "squad": {
+      "kept": 86660,
+      "dropped": {
+        "duplicate": 67,
+        "too short": 4
+      },
+      "found in a test set": {
+        "squad-validation, question": 43,
+        "fiqa, passage": 30,
+        "squad-validation, passage": 15,
+        "nfcorpus, question": 2
+      }
+    },
+    "hotpot": {
+      "kept": 177434,
+      "dropped": {
+        "too short": 3400,
+        "duplicate": 24
+      },
+      "found in a test set": {
+        "fiqa, passage": 25,
+        "squad-validation, passage": 7,
+        "squad-validation, question": 4
+      }
+    }
+  }
+}

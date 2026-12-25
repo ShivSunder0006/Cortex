@@ -50,7 +50,7 @@ not single questions.
 
 ## CortexBench v0.1
 
-About 300 documents and 600 questions: 2 dev libraries and 4 test libraries.
+Two dev libraries and four test libraries: 336 written documents and 630 questions, of which 224 and 420 are test.
 
 **Facts first, text second.** A program invents each library's facts with dates: people, projects, budgets, suppliers,
 decisions, and how they change. A language model then only writes the documents that state those facts. The
@@ -58,18 +58,18 @@ correct answer, the documents that hold it and the outdated values are therefore
 
 | Question type | Tests | Share |
 |---|---|---:|
-| Single document | Finding one fact | 30% |
+| Single document | Finding one fact | 33% |
 | Several documents | Combining facts from two documents | 20% |
-| Temporal | What was true at a given time | 15% |
-| Updated fact | The current value after a change | 15% |
-| Contradiction | Two sources disagree, and both are reported | 8% |
-| Unanswerable | A plausible question with no answer | 12% |
+| Temporal | What was true at a given time | 13% |
+| Updated fact | The current value after a change | 13% |
+| Contradiction | Two sources disagree, and both are reported | 7% |
+| Unanswerable | A plausible question with no answer | 13% |
 
 **Checks on every document.** It must state its facts literally, and must not state any other value of a tracked fact.
 Documents that fail are written again.
 
-**Making search realistic.** Fifty documents are too easy to search. Each split is mixed with real encyclopedia
-articles as distractors, which stand for saved web pages.
+**Making search realistic.** A few dozen documents are too easy to search. Each split is mixed with real encyclopedia
+articles as distractors, 105 for dev and 309 for test, which stand for saved web pages.
 
 **Known limits.** One model writes all documents, so style varies less than in a real library. English only. Results are
 always shown next to public test sets.

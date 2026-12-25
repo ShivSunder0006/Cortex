@@ -1,0 +1,88 @@
+{
+  "finished_at": "2026-12-25T06:53:22+00:00",
+  "git_commit": "e4609bf33fcad9af86e7bb8ff8cd3c0ae6a29222",
+  "config": {
+    "min_count": 1,
+    "plain_below": 30000,
+    "squad_commit": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+    "count_code": [
+      "third_party/llama.cpp/src/*.cpp",
+      "third_party/llama.cpp/common/*.cpp",
+      "third_party/llama.cpp/conversion/*.py",
+      "third_party/llama.cpp/docs/**/*.md"
+    ],
+    "check_code": [
+      "cortex_ml/**/*.py",
+      "android/**/src/**/*.kt",
+      "third_party/sqlite-vec/*.c"
+    ],
+    "check_notes": [
+      "PROJECT_CONTEXT.md",
+      "docs/**/*.md"
+    ],
+    "models": {
+      "smollm2-135m": {
+        "tokenizer": "models/tokenizers/smollm2-135m/tokenizer.json",
+        "gguf": "models/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+      },
+      "granite-350m": {
+        "tokenizer": "models/tokenizers/granite-350m/tokenizer.json",
+        "gguf": "models/granite-4.0-350m-Q4_0.gguf"
+      },
+      "qwen3-0.6b": {
+        "tokenizer": "models/tokenizers/qwen3-0.6b/tokenizer.json",
+        "gguf": "models/Qwen3-0.6B-Q4_0.gguf"
+      },
+      "qwen3.5-0.8b": {
+        "tokenizer": "models/tokenizers/qwen3.5-0.8b/tokenizer.json",
+        "gguf": "models/Qwen3.5-0.8B-Q4_0.gguf"
+      }
+    }
+  },
+  "results": {
+    "smollm2-135m": {
+      "pieces_before": 49152,
+      "pieces_after": 47036,
+      "extra_pieces": {
+        "encyclopedia": 0.000841350239657368,
+        "code": 0.0018367372525420755,
+        "notes": 0.0036948950989552642
+      },
+      "bytes_before": 105454144,
+      "bytes_after": 104078816
+    },
+    "granite-350m": {
+      "pieces_before": 100352,
+      "pieces_after": 71075,
+      "extra_pieces": {
+        "encyclopedia": 0.001981713922551309,
+        "code": 0.026752031056775705,
+        "notes": 0.017077517077517035
+      },
+      "bytes_before": 228470176,
+      "bytes_after": 202791264
+    },
+    "qwen3-0.6b": {
+      "pieces_before": 151669,
+      "pieces_after": 71409,
+      "extra_pieces": {
+        "encyclopedia": 0.0020780909836297656,
+        "code": 0.026062379823470705,
+        "notes": 0.017662062659415723
+      },
+      "bytes_before": 382156480,
+      "bytes_after": 311062912
+    },
+    "qwen3.5-0.8b": {
+      "pieces_before": 248070,
+      "pieces_after": 76433,
+      "extra_pieces": {
+        "encyclopedia": 0.003037458195880527,
+        "code": 0.023851891922671786,
+        "notes": 0.015986919792896792
+      },
+      "bytes_before": 507154688,
+      "bytes_after": 354488096
+    }
+  }
+}

@@ -1,0 +1,32 @@
+persona: someone renovating an old farmhouse room by room
+threads:
+  - [the scullery, the small room behind the kitchen]
+  - [the hayloft, the big space under the barn roof]
+  - [the east bedroom, the room with the damp wall]
+  - [the boot porch, the entrance where we leave wet shoes]
+  - [the root cellar, the cold storage under the house]
+  - [the wash house, the outbuilding with the stone sink]
+  - [the long gallery, the corridor with the seven windows]
+fixed:
+  - {key: floor, value: "choice slate tiles|wide pine boards|polished concrete|cork tiles|terracotta tiles|linoleum|limestone flags", say: "The new floor in {t} is {v}.", ask: ["What is the flooring in {t}?", "What are we putting on the floor of {t}?"]}
+  - {key: paint, value: "choice Chalk Heron|Quiet Moss|Burnt Fig|Pale Thistle|Harbour Ink|Dry Clover|Old Linen", say: "The wall colour for {t} is {v}.", ask: ["Which paint did we pick for {t}?", "What colour are the walls of {t} going to be?"]}
+  - {key: area, value: "number 13 96 square metres", say: "{t} measures {v}.", ask: ["How big is {t}?", "What is the floor area of {t}?"]}
+  - {key: sockets, value: "number 13 29 sockets", say: "The electrical plan for {t} has {v}.", ask: ["How many power outlets are planned in {t}?", "How many sockets will {t} get?"]}
+  - {key: permit, value: code, say: "The building permit for {t} has the number {v}.", ask: ["What is the permit number for {t}?", "Under which number was the work on {t} approved?"]}
+  - {key: insulation, value: "choice hemp batts|wood fibre boards|sheep's wool|cellulose flakes|cork granules|flax rolls|mineral wool", say: "The insulation in {t} is {v}.", ask: ["What are we insulating {t} with?", "Which insulation goes into {t}?"]}
+  - {key: beam, value: "number 1450 6900 millimetres", say: "The main beam in {t} is {v} long.", ask: ["How long is the main beam in {t}?", "What length of beam did we measure in {t}?"]}
+changing:
+  - {key: finish, value: date, say: "The work on {t} should be finished on {v}.", ask_now: ["When will {t} be done?", "What is the finishing date for {t}?"], ask_then: "what was the finishing date for {t}?", ask_when: "When did I note that {t} should be finished on {v}?"}
+  - {key: cost, value: "money 1300 24000 50", say: "The cost estimate for {t} is {v}.", ask_now: ["What will {t} cost us?", "What is the cost estimate for {t}?"], ask_then: "what was the cost estimate for {t}?", ask_when: "When did I write down a cost estimate of {v} for {t}?"}
+  - {key: heating, value: "choice a pellet stove|underfloor pipes|a cast-iron radiator|an infrared panel|a masonry heater|a towel radiator|a heat pump unit|skirting heaters", say: "We are heating {t} with {v}.", ask_now: ["How are we going to heat {t}?", "Which heating did we settle on for {t}?"], ask_then: "what was the heating plan for {t}?", ask_when: "When did I decide to heat {t} with {v}?"}
+disputed:
+  - {key: drying, value: "number 13 60 days", say: "The lime plaster in {t} has to dry for {v}.", ask: ["How long does the lime plaster in {t} have to dry?"]}
+  - {key: load, value: "number 155 490 kilograms per square metre", say: "The floor of {t} can carry {v}.", ask: ["How much weight can the floor of {t} carry?"]}
+missing:
+  - {ask: ["Who is the architect for {t}?"], signals: [architect]}
+  - {ask: ["What did the asbestos test in {t} show?"], signals: [asbestos]}
+  - {ask: ["Which curtains did we order for {t}?"], signals: [curtain, drape]}
+  - {ask: ["How long is the warranty on the windows in {t}?"], signals: [warrant, guarantee]}
+roles:
+  person: {say: "{e} is the builder in charge of {t}.", refer: "the builder in charge of {t}"}
+  company: {say: "The timber for {t} comes from {e}.", refer: "the company that supplies the timber for {t}"}

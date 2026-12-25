@@ -1,0 +1,32 @@
+persona: the volunteer producer of a small community theatre
+threads:
+  - [The Salt Orchard, the play about the fishing village]
+  - [Paper Lanterns, the family show with the shadow puppets]
+  - [Midnight at Corrow, the murder mystery in the hotel]
+  - [Nine Quiet Rooms, the one-act drama about the lighthouse keeper]
+  - [The Tin Parade, the musical with the brass band]
+  - [Winter Accounts, the comedy about the tax office]
+  - [Hollow Crown Lane, the outdoor promenade piece]
+fixed:
+  - {key: length, value: "number 65 175 minutes", say: "{t} runs for {v}.", ask: ["How long does {t} last?", "What is the running time of {t}?"]}
+  - {key: cast, value: "number 14 48 performers", say: "The cast of {t} has {v}.", ask: ["How many people act in {t}?", "What is the size of the cast for {t}?"]}
+  - {key: rehearsal_room, value: "choice Alder Hall|the Mill Loft|Chapel Room|the Old Dairy|Quay Studio|the Scout Hut|Bell Annex", say: "Rehearsals for {t} take place in {v}.", ask: ["Where do we rehearse {t}?", "Which space do we practise {t} in?"]}
+  - {key: set_material, value: "choice birch plywood|canvas flats|corrugated card|reclaimed oak|painted muslin|steel mesh|cork panels", say: "The set for {t} is built from {v}.", ask: ["What is the scenery for {t} made of?", "Which material did we choose to build the set of {t}?"]}
+  - {key: script_code, value: code, say: "The licence reference for the script of {t} is {v}.", ask: ["What is the script licence reference for {t}?", "Which reference number does the licence for {t} have?"]}
+  - {key: light_cues, value: "number 51 190 lighting cues", say: "{t} needs {v}.", ask: ["How many times do the lights change in {t}?", "How many lighting cues are there in {t}?"]}
+  - {key: rehearsal_day, value: weekday, say: "The regular rehearsal day for {t} is {v}.", ask: ["On which day of the week do we rehearse {t}?", "What is the usual practice day for {t}?"]}
+changing:
+  - {key: opening, value: date, say: "Opening night of {t} is {v}.", ask_now: ["When does {t} open?", "What is the date of the first performance of {t}?"], ask_then: "what was the planned opening night of {t}?", ask_when: "When did I note that the opening night of {t} is {v}?"}
+  - {key: ticket, value: "money 9 38 1", say: "A ticket for {t} costs {v}.", ask_now: ["How much is a ticket for {t}?", "What do we charge people to see {t}?"], ask_then: "what was the ticket price for {t}?", ask_when: "When did I write down that a ticket for {t} costs {v}?"}
+  - {key: budget, value: "money 1200 9800 50", say: "The production budget of {t} is {v}.", ask_now: ["How much money can we spend on {t}?", "What is the production budget of {t}?"], ask_then: "what was the production budget of {t}?", ask_when: "When did I note a production budget of {v} for {t}?"}
+disputed:
+  - {key: haze, value: "number 13 95 grams of haze fluid", say: "Each performance of {t} needs {v}.", ask: ["How much haze fluid does each performance of {t} need?"]}
+  - {key: seats, value: "number 110 390 seats", say: "The venue for {t} has {v}.", ask: ["How many seats does the venue for {t} have?"]}
+missing:
+  - {ask: ["Who composed the music for {t}?"], signals: [compos]}
+  - {ask: ["Which company insures the props of {t}?", "Who is our insurer for {t}?"], signals: [insur]}
+  - {ask: ["What did the local newspaper write about {t}?"], signals: [newspaper, review]}
+  - {ask: ["Which sign language interpreter did we book for {t}?"], signals: [interpret, sign lang]}
+roles:
+  person: {say: "{e} directs {t}.", refer: "the director of {t}"}
+  company: {say: "The costumes for {t} are rented from {e}.", refer: "the company that rents us the costumes for {t}"}

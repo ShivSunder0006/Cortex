@@ -1,0 +1,32 @@
+persona: a potter who runs a small shared studio and takes commissions
+threads:
+  - [the Linden tea set, the pieces for the botanical garden's café]
+  - [the Harrow tiles, the wall covering for the swimming pool]
+  - [the Osprey bowls, the wide dishes for the seafood restaurant]
+  - [the Meridian vases, the tall vessels for the hotel lobby]
+  - [the Fennel plates, the dinnerware for the cooking school]
+  - [the Larkspur lamps, the porcelain lights for the library]
+  - [the Tessel fountain, the water feature for the courtyard]
+fixed:
+  - {key: clay, value: "choice grogged stoneware|bone china|red earthenware|black stoneware|translucent porcelain|paper clay|speckled buff", say: "The clay body for {t} is {v}.", ask: ["Which clay are we using for {t}?", "What is the clay body of {t}?"]}
+  - {key: pieces, value: "number 24 480 pieces", say: "The order for {t} is {v}.", ask: ["How many items were ordered for {t}?", "What is the quantity for {t}?"]}
+  - {key: glaze, value: "choice celadon wash|iron tenmoku|matte dolomite|tin white|copper reduction|ash runny|cobalt slip", say: "The glaze on {t} is {v}.", ask: ["How are we glazing {t}?", "Which glaze goes on {t}?"]}
+  - {key: shrinkage, value: "decimal 6 14 percent", say: "The clay for {t} shrinks by {v}.", ask: ["How much does the clay for {t} shrink?", "What shrinkage did I measure for {t}?"]}
+  - {key: mould, value: code, say: "The plaster mould for {t} is stored under {v}.", ask: ["Under which label is the mould for {t} stored?", "What is the storage code of the plaster mould for {t}?"]}
+  - {key: weight, value: "number 210 1900 grams", say: "One finished piece of {t} weighs {v}.", ask: ["How heavy is a single finished piece of {t}?", "What does one piece of {t} weigh?"]}
+  - {key: packing, value: "choice wood shavings|honeycomb paper|moulded pulp|corn starch chips|wool felt|shredded card|air pillows", say: "We pack {t} in {v}.", ask: ["What do we wrap {t} in for transport?", "Which packing material do we use for {t}?"]}
+changing:
+  - {key: delivery, value: date, say: "The delivery date for {t} is {v}.", ask_now: ["When do we have to deliver {t}?", "What is the deadline for {t}?"], ask_then: "what was the delivery date for {t}?", ask_when: "When did I note that the delivery date for {t} is {v}?"}
+  - {key: price, value: "money 850 14500 50", say: "The agreed price for {t} is {v}.", ask_now: ["How much are we getting paid for {t}?", "What price did we agree on for {t}?"], ask_then: "what was the agreed price for {t}?", ask_when: "When did I write down an agreed price of {v} for {t}?"}
+  - {key: kiln, value: "choice the big gas kiln|the front-loading electric kiln|the raku kiln|the test kiln|the wood kiln|the borrowed top-loader|the tunnel kiln|the soda kiln", say: "We are firing {t} in {v}.", ask_now: ["Which kiln is {t} going into?", "Where are we firing {t}?"], ask_then: "which kiln was planned for {t}?", ask_when: "When did I decide to fire {t} in {v}?"}
+disputed:
+  - {key: temperature, value: "number 1010 1310 degrees Celsius", say: "The right peak temperature for {t} is {v}.", ask: ["What peak temperature is right for {t}?"]}
+  - {key: cooling, value: "number 14 72 hours", say: "The kiln has to cool for {v} after firing {t}.", ask: ["How long does the kiln have to cool after firing {t}?"]}
+missing:
+  - {ask: ["Which photographer is taking pictures of {t}?"], signals: [photograph]}
+  - {ask: ["What did the lead test on {t} show?", "Did the lead test for {t} pass?"], signals: [lead test, leach]}
+  - {ask: ["Which shipping insurance do we have for {t}?"], signals: [insur]}
+  - {ask: ["Which competition did we enter {t} in?"], signals: [competition, contest, award]}
+roles:
+  person: {say: "{e} ordered {t} and is our contact for it.", refer: "the client who ordered {t}"}
+  company: {say: "The raw materials for {t} come from {e}.", refer: "the company that supplies the raw materials for {t}"}

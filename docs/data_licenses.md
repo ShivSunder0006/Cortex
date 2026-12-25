@@ -25,13 +25,32 @@ Checked against each source on 2026-12-25. A dataset is added here **before** an
 **Open question:** MultiNLI's "other" part and FEVER's GPL-3.0 part need a closer look before Phase 2 uses
 them. If either is unclear, that part is left out.
 
+**Natural Questions:** the ready-made question and passage pairs on Hugging Face
+(`sentence-transformers/natural-questions`) do not state a license, so they are not used. Phase 2 either builds pairs
+from Google's original release or leaves Natural Questions out.
+
+**In use now** (`configs/training_pairs.yaml`): SQuAD 2.0 and HotpotQA, train splits only. What was removed because it
+also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json).
+
 ## Evaluation only, never trained on
 
 | Dataset | Declared license |
 |---|---|
 | BEIR SciFact, NFCorpus, FiQA, HotpotQA (test) | CC-BY-SA-4.0 |
+| SQuAD 2.0 validation: answer tests, and as "saved web pages" that make CortexBench harder to search | CC-BY-SA-4.0 |
+| CortexBench, our own. Written by `Qwen/Qwen3-14B-AWQ` from facts a program invents, plus the SQuAD articles above | CC-BY-SA-4.0 |
 | LongMemEval | MIT |
 | LoCoMo (optional) | CC-BY-NC-4.0 |
+
+## Only used to count word pieces
+
+Vocabulary trimming counts which pieces occur in these texts. No text or model weight is taken from them.
+
+| Source | License |
+|---|---|
+| SQuAD 2.0 train | CC-BY-SA-4.0 |
+| llama.cpp source code and docs | MIT |
+| Python standard library source code | PSF-2.0 |
 
 ## Rejected for training
 
@@ -51,4 +70,6 @@ them. If either is unclear, that part is left out.
 | `HuggingFaceTB/SmolLM2-135M-Instruct` | Lite candidate | Apache-2.0 |
 | `ibm-granite/granite-4.0-350m` | Lite candidate | Apache-2.0 |
 | `Qwen/Qwen3-0.6B`, `Qwen/Qwen3.5-0.8B` | Standard candidates | Apache-2.0 |
-| `Qwen/Qwen3-14B-AWQ` | Writes synthetic training data | Apache-2.0 |
+| `Qwen/Qwen3-14B-AWQ` | Writes CortexBench documents and synthetic training data | Apache-2.0 |
+| `BAAI/bge-small-en-v1.5` | Comparison in the search baselines only | MIT |
+| `sentence-transformers/all-MiniLM-L6-v2` | Comparison only. Trained on MS MARCO, which is non-commercial | Apache-2.0 |

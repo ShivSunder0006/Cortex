@@ -1,0 +1,27 @@
+# Invented names for CortexBench. Every name in a library is used once.
+first_names: [Ada, Bram, Celia, Dorian, Edda, Farid, Greta, Hollis, Imke, Jarek, Kaya, Lorcan, Mirela,
+  Nadir, Odette, Piers, Quilla, Rosalind, Stellan, Tamsin, Ulric, Vesna, Wilf, Xanthe, Yusuf, Zelda, Anouk,
+  Bastian, Corin, Delphine, Emre, Fenna, Gideon, Halina, Isolde, Joost, Keziah, Linus, Maren, Nestor, Orla,
+  Petra, Rafe, Sunniva, Tobiah, Ursel, Viggo, Wanda, Ysolde, Zoltan, Alban, Britta, Caspian, Dagny, Eskil,
+  Florian, Gudrun, Henrike, Idris, Jorinde, Kester, Leopold, Merete, Nils, Ottoline, Phaedra, Rurik, Signe,
+  Thaddeus, Una, Valentin, Winifred, Aurelio, Brannagh, Cosima, Dietmar, Elowen, Fergus, Ghislaine, Hamza,
+  Inigo, Jacinta]
+last_names: [Quill, Marrow, Tarrant, Oakhurst, Vandermeer, Pellworth, Ashdown, Kestrel, Lindqvist, Morrow,
+  Hartigan, Sable, Whitlock, Brandt, Coppersmith, Delacroix, Everhart, Fenwick, Garrick, Holloway, Ibarra,
+  Jessop, Kovalenko, Larkin, Montague, Norling, Osterman, Pemberton, Quennell, Ravenscroft, Silverton,
+  Thorne, Underhill, Vasquez, Wetherby, Yarrow, Zimmer, Abernathy, Blackwood, Carraway, Dunmore, Ellery,
+  Falkner, Grimshaw, Hawksley, Ingleby, Juniper, Kilbride, Lockhart, Merriweather, Nightingale, Overbeck,
+  Pickering, Rookwood, Stanhope, Tremaine, Upton, Varga, Winterbourne, Yelland, Birchall, Culpepper,
+  Drummond, Eastwick, Farnsworth, Goodfellow, Hathaway, Ironside, Jankowski, Kingsley, Lovelock, Mossman,
+  Nethercott, Oldroyd, Prendergast]
+company_words: [Tarrow, Brindle, Foxglove, Greywater, Hazelrigg, Ironvale, Jackdaw, Kelpworth, Longacre,
+  Mossgate, Northwick, Ottershaw, Pinecrest, Quarrystone, Redfern, Stonebridge, Thistledown, Umberfield,
+  Vexley, Windrush, Yewtree, Zephyrine, Applegarth, Bellweather, Cinderford, Dapplemere, Emberley,
+  Fernhollow, Gallowglass, Highmoor, Inkwell, Knapweed, Lowther, Millrace, Netherby, Oxbow, Peverell,
+  Rushmere, Silverbeck, Tanglewood, Uppermill, Vantage, Wolfstone, Cobblestone, Dunlin, Elderwick,
+  Fallowfield, Goldcrest, Harebell, Kittiwake, Lapwing]
+company_kinds: [Supplies, Partners, Works, Trading, Services, Collective, Brothers]
+towns: [Aldermere, Brackenfield, Copley Marsh, Dunsworth, Eastlow, Farrowby, Gorsehill, Hexley Bridge,
+  Inverleith, Kirkhollow, Lambourne Magna, Netherton Quay, Otterford, Pennywell, Ramsdale, Stowbeck,
+  Thornaby Vale, Uffington, Wychford, Yarnbrook, Ashcombe, Bexhollow, Cranmere, Dovercourt, Elmstead,
+  Frostley, Glanvale, Harrowgate, Isleworth, Knottingley, Lythmere, Marlowe]
