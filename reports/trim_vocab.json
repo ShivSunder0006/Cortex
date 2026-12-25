@@ -1,6 +1,6 @@
 {
-  "finished_at": "2026-12-25T06:53:22+00:00",
-  "git_commit": "e4609bf33fcad9af86e7bb8ff8cd3c0ae6a29222",
+  "finished_at": "2026-12-25T07:38:14+00:00",
+  "git_commit": "58bd292f656570d382a4f8fe4f5bd28cca17c923",
   "config": {
     "min_count": 1,
     "plain_below": 30000,
@@ -22,19 +22,23 @@
     ],
     "models": {
       "smollm2-135m": {
-        "tokenizer": "models/tokenizers/smollm2-135m/tokenizer.json",
+        "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "commit": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
         "gguf": "models/SmolLM2-135M-Instruct-Q4_K_M.gguf"
       },
       "granite-350m": {
-        "tokenizer": "models/tokenizers/granite-350m/tokenizer.json",
+        "repo": "ibm-granite/granite-4.0-350m",
+        "commit": "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2",
         "gguf": "models/granite-4.0-350m-Q4_0.gguf"
       },
       "qwen3-0.6b": {
-        "tokenizer": "models/tokenizers/qwen3-0.6b/tokenizer.json",
+        "repo": "Qwen/Qwen3-0.6B",
+        "commit": "c1899de289a04d12100db370d81485cdf75e47ca",
         "gguf": "models/Qwen3-0.6B-Q4_0.gguf"
       },
       "qwen3.5-0.8b": {
-        "tokenizer": "models/tokenizers/qwen3.5-0.8b/tokenizer.json",
+        "repo": "Qwen/Qwen3.5-0.8B",
+        "commit": "2fc06364715b967f1860aea9cf38778875588b17",
         "gguf": "models/Qwen3.5-0.8B-Q4_0.gguf"
       }
     }
@@ -45,44 +49,48 @@
       "pieces_after": 47036,
       "extra_pieces": {
         "encyclopedia": 0.000841350239657368,
-        "code": 0.0018367372525420755,
-        "notes": 0.0036948950989552642
+        "code": 0.0018616801219843992,
+        "notes": 0.003630142702161443
       },
       "bytes_before": 105454144,
-      "bytes_after": 104078816
+      "bytes_after": 104078816,
+      "bytes_with_4_bit_table": 90532448
     },
     "granite-350m": {
       "pieces_before": 100352,
       "pieces_after": 71075,
       "extra_pieces": {
         "encyclopedia": 0.001981713922551309,
-        "code": 0.026752031056775705,
-        "notes": 0.017077517077517035
+        "code": 0.025906583518800153,
+        "notes": 0.01711396343835081
       },
       "bytes_before": 228470176,
-      "bytes_after": 202791264
+      "bytes_after": 202791264,
+      "bytes_with_4_bit_table": 184027456
     },
     "qwen3-0.6b": {
       "pieces_before": 151669,
       "pieces_after": 71409,
       "extra_pieces": {
         "encyclopedia": 0.0020780909836297656,
-        "code": 0.026062379823470705,
-        "notes": 0.017662062659415723
+        "code": 0.025224519973035875,
+        "notes": 0.017679871419116866
       },
       "bytes_before": 382156480,
-      "bytes_after": 311062912
+      "bytes_after": 311062912,
+      "bytes_with_4_bit_table": 292210912
     },
     "qwen3.5-0.8b": {
       "pieces_before": 248070,
       "pieces_after": 76433,
       "extra_pieces": {
         "encyclopedia": 0.003037458195880527,
-        "code": 0.023851891922671786,
-        "notes": 0.015986919792896792
+        "code": 0.023119956102196193,
+        "notes": 0.01602320910511046
       },
       "bytes_before": 507154688,
-      "bytes_after": 354488096
+      "bytes_after": 354488096,
+      "bytes_with_4_bit_table": 334309760
     }
   }
 }

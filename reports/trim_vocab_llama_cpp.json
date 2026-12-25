@@ -1,0 +1,140 @@
+{
+  "finished_at": "2026-12-25T07:35:21+00:00",
+  "git_commit": "58bd292f656570d382a4f8fe4f5bd28cca17c923",
+  "config": {
+    "min_count": 1,
+    "plain_below": 30000,
+    "squad_commit": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+    "count_code": [
+      "third_party/llama.cpp/src/*.cpp",
+      "third_party/llama.cpp/common/*.cpp",
+      "third_party/llama.cpp/conversion/*.py",
+      "third_party/llama.cpp/docs/**/*.md"
+    ],
+    "check_code": [
+      "cortex_ml/**/*.py",
+      "android/**/src/**/*.kt",
+      "third_party/sqlite-vec/*.c"
+    ],
+    "check_notes": [
+      "PROJECT_CONTEXT.md",
+      "docs/**/*.md"
+    ],
+    "models": {
+      "smollm2-135m": {
+        "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "commit": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+        "gguf": "models/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+      },
+      "granite-350m": {
+        "repo": "ibm-granite/granite-4.0-350m",
+        "commit": "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2",
+        "gguf": "models/granite-4.0-350m-Q4_0.gguf"
+      },
+      "qwen3-0.6b": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "commit": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "gguf": "models/Qwen3-0.6B-Q4_0.gguf"
+      },
+      "qwen3.5-0.8b": {
+        "repo": "Qwen/Qwen3.5-0.8B",
+        "commit": "2fc06364715b967f1860aea9cf38778875588b17",
+        "gguf": "models/Qwen3.5-0.8B-Q4_0.gguf"
+      }
+    }
+  },
+  "results": {
+    "smollm2-135m": {
+      "original": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": []
+      },
+      "answers": 24,
+      "trimmed": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 24
+      },
+      "with_4_bit_table": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 1
+      }
+    },
+    "granite-350m": {
+      "original": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": []
+      },
+      "answers": 24,
+      "trimmed": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 22
+      },
+      "with_4_bit_table": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 2
+      }
+    },
+    "qwen3-0.6b": {
+      "original": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": []
+      },
+      "answers": 24,
+      "trimmed": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 23
+      },
+      "with_4_bit_table": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 7
+      }
+    },
+    "qwen3.5-0.8b": {
+      "original": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": []
+      },
+      "answers": 24,
+      "trimmed": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 22
+      },
+      "with_4_bit_table": {
+        "texts": 458,
+        "different_pieces": 0,
+        "not_restored": 0,
+        "examples": [],
+        "same_answers": 0
+      }
+    }
+  }
+}

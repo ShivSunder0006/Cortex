@@ -1,7 +1,7 @@
 """Scores keyword, vector and hybrid search on the test sets, and writes one table per set.
 
     uv run --extra train --extra data python -m cortex_ml.evaluate.retrieval_baselines \\
-        --config configs/retrieval_baselines.yaml --datasets scifact nfcorpus
+        --config configs/retrieval_baselines.yaml
 
 CortexBench has to be built first, see cortex_ml/data/bench/build.py. Vectors are cached in
 runs/embeddings, so a repeated run only recomputes the scores.
@@ -31,6 +31,9 @@ DEPTH = 100
 CACHE = Path("runs/embeddings")
 # A document can fill several places with its chunks, so more chunks are fetched than documents needed.
 CHUNK_DEPTH = 5 * DEPTH
+
+
+HYBRID = " + bm25"
 
 
 def full_text(title: str, text: str) -> str:
@@ -95,6 +98,10 @@ def summarize(runs: dict[str, Run], data: RetrievalSet, reference: str) -> dict[
         if name != reference:
             gain = paired_difference(by_metric["ndcg@10"], scores[reference]["ndcg@10"], groups)
             out[name]["ndcg@10_gain"] = vars(gain) | {"above_zero": gain.above_zero}
+        vectors_only = name.removesuffix(HYBRID)
+        if vectors_only != name:
+            gain = paired_difference(by_metric["ndcg@10"], scores[vectors_only]["ndcg@10"], groups)
+            out[name]["ndcg@10_gain_over_vectors"] = vars(gain) | {"above_zero": gain.above_zero}
         if data.types:
             of_type: dict[str, dict[str, float]] = {}
             for q, value in by_metric["ndcg@10"].items():
@@ -108,17 +115,18 @@ def table(name: str, data: RetrievalSet, results: dict[str, dict], reference: st
         f"# Search baselines: {name}",
         "",
         f"{len(data.documents):,} documents, {len(data.qrels):,} questions. Brackets are 95% intervals. "
-        f"The last column is the paired difference to `{reference}` in nDCG@10.",
+        f"The last two columns are paired differences in nDCG@10: to `{reference}`, and for hybrid search "
+        "to the same model without keywords.",
         "",
-        f"| System | {' | '.join(METRICS)} | Gain |",
-        f"|---|{'---:|' * (len(METRICS) + 1)}",
+        f"| System | {' | '.join(METRICS)} | Against {reference} | Against vectors alone |",
+        f"|---|{'---:|' * (len(METRICS) + 2)}",
     ]
     for system, r in sorted(results.items(), key=lambda item: -item[1]["ndcg@10"]["mean"]):
         main = r["ndcg@10"]
         cells = [f"{main['mean']:.3f} [{main['low']:.3f}, {main['high']:.3f}]"]
         cells += [f"{r[m]['mean']:.3f}" for m in METRICS if m != "ndcg@10"]
-        gain = r.get("ndcg@10_gain")
-        cells.append(f"{gain['mean']:+.3f} [{gain['low']:+.3f}, {gain['high']:+.3f}]" if gain else "")
+        for gain in (r.get("ndcg@10_gain"), r.get("ndcg@10_gain_over_vectors")):
+            cells.append(f"{gain['mean']:+.3f} [{gain['low']:+.3f}, {gain['high']:+.3f}]" if gain else "")
         lines.append(f"| {system} | {' | '.join(cells)} |")
     if data.types:
         types = sorted(set(data.types.values()))
@@ -158,11 +166,14 @@ def main() -> None:
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     reference = config["reference"]
 
-    sets = {
-        name: load_set(name, d)
-        for name, d in config["datasets"].items()
-        if not args.datasets or name in args.datasets
-    }
+    sets = {}
+    for name, source in config["datasets"].items():
+        if args.datasets and name not in args.datasets:
+            continue
+        if not args.datasets and "folder" in source and not Path(source["folder"]).exists():
+            print(f"{name}: skipped, {source['folder']} is not built yet")
+            continue
+        sets[name] = load_set(name, source)
     count = token_counter(config["chunk_tokenizer"])
     searched = {name: passages(data, count) for name, data in sets.items()}
     found = {name: {"bm25": keyword_run(data, searched[name])} for name, data in sets.items()}
@@ -176,7 +187,7 @@ def main() -> None:
             started = time.monotonic()
             dense = vector_run(data, searched[set_name], embedder)
             found[set_name][name] = dense
-            found[set_name][f"{name} + bm25"] = hybrid_run(found[set_name]["bm25"], dense)
+            found[set_name][name + HYBRID] = hybrid_run(found[set_name]["bm25"], dense)
             print(f"{set_name}: {name} in {time.monotonic() - started:.0f} s", flush=True)
 
     for name, data in sets.items():

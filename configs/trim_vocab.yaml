@@ -17,16 +17,21 @@ count_code:
 check_code: [cortex_ml/**/*.py, android/**/src/**/*.kt, third_party/sqlite-vec/*.c]
 check_notes: [PROJECT_CONTEXT.md, docs/**/*.md]
 
+# The GGUF files come from scripts/fetch_models.py configs/bench_phase0.yaml.
 models:
   smollm2-135m:
-    tokenizer: models/tokenizers/smollm2-135m/tokenizer.json
+    repo: HuggingFaceTB/SmolLM2-135M-Instruct
+    commit: 12fd25f77366fa6b3b4b768ec3050bf629380bac
     gguf: models/SmolLM2-135M-Instruct-Q4_K_M.gguf
   granite-350m:
-    tokenizer: models/tokenizers/granite-350m/tokenizer.json
+    repo: ibm-granite/granite-4.0-350m
+    commit: bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2
     gguf: models/granite-4.0-350m-Q4_0.gguf
   qwen3-0.6b:
-    tokenizer: models/tokenizers/qwen3-0.6b/tokenizer.json
+    repo: Qwen/Qwen3-0.6B
+    commit: c1899de289a04d12100db370d81485cdf75e47ca
     gguf: models/Qwen3-0.6B-Q4_0.gguf
   qwen3.5-0.8b:
-    tokenizer: models/tokenizers/qwen3.5-0.8b/tokenizer.json
+    repo: Qwen/Qwen3.5-0.8B
+    commit: 2fc06364715b967f1860aea9cf38778875588b17
     gguf: models/Qwen3.5-0.8B-Q4_0.gguf

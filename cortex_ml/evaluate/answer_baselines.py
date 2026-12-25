@@ -1,4 +1,4 @@
-"""Asks every generator the CortexBench questions, and compares each trimmed model with its original.
+"""Asks every generator the CortexBench questions, and compares each smaller file with its original.
 
     python -m cortex_ml.evaluate.answer_baselines sources --config configs/answer_baselines.yaml
     python -m cortex_ml.evaluate.answer_baselines answer --config configs/answer_baselines.yaml
@@ -14,7 +14,6 @@ import hashlib
 import json
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
@@ -29,6 +28,8 @@ from cortex_ml.generation.server import llama_server
 from cortex_ml.retrieval.text import chunk, clean, embedding_text
 from cortex_ml.train.common import write_report
 
+# The variants written by cortex_ml/export/trim_vocab.py, and the end of their file names.
+SMALLER = {"trimmed": "trimmed", "4-bit table": "trimmed-table4"}
 METRICS = ["correct", "false_answer", "false_refusal", "citation_precision", "citation_recall", "wrong_time"]
 
 
@@ -90,24 +91,22 @@ def answer_all(gguf: Path, prompts: dict[str, list], saved: Path, config: dict) 
     todo = [i for i in prompts if i not in done]
     if not todo:
         return done
-    slots = config["slots"]
-    options = ["-c", str(config["context"] * slots), "-np", str(slots), "-t", str(config["threads"])]
+    # One request at a time and no reuse of earlier prompts. Otherwise rounding differs from run to run,
+    # and a small effect of trimming could not be told from noise.
+    options = ["-c", str(config["context"]), "-np", "1", "-t", str(config["threads"])]
     started = time.monotonic()
     with llama_server(gguf, [*options, "--reasoning", "off", "--no-ui"]) as server:
-
-        def ask(name: str) -> tuple[str, str]:
-            reply = server.post(
-                "/v1/chat/completions",
-                messages=prompts[name],
-                temperature=0,
-                max_tokens=config["max_answer_tokens"],
-            )
-            return name, reply["choices"][0]["message"]["content"] or ""
-
         saved.parent.mkdir(parents=True, exist_ok=True)
-        with saved.open("a", encoding="utf-8", newline="\n") as f, ThreadPoolExecutor(slots) as pool:
-            for name, answer in pool.map(ask, todo):
-                done[name] = answer
+        with saved.open("a", encoding="utf-8", newline="\n") as f:
+            for name in todo:
+                reply = server.post(
+                    "/v1/chat/completions",
+                    messages=prompts[name],
+                    temperature=0,
+                    max_tokens=config["max_answer_tokens"],
+                    cache_prompt=False,
+                )
+                done[name] = answer = reply["choices"][0]["message"]["content"] or ""
                 f.write(json.dumps({"id": name, "answer": answer}, ensure_ascii=False) + "\n")
                 f.flush()
     print(f"{gguf.name}: {len(todo)} answers in {time.monotonic() - started:.0f} s", flush=True)
@@ -152,19 +151,21 @@ def table(config: dict, results: dict[str, dict], questions: dict[str, dict]) ->
     for name, r in results.items():
         shares = [f"{v['mean'] * 100:.1f}" for v in r["correct_by_type"].values()]
         lines.append(f"| {name} | {' | '.join(shares)} |")
-    trimmed = {n: r["change"] for n, r in results.items() if "change" in r}
-    if trimmed:
-        lines += ["", "Effect of trimming, in points of correct answers:", ""]
+    smaller = {n: r["change"] for n, r in results.items() if "change" in r}
+    if smaller:
+        lines += ["", "Effect of the smaller files, in points of correct answers against the original:", ""]
         lines += ["| Model | Change | Same answer text | Within 1 point |", "|---|---:|---:|---|"]
-        for name, c in trimmed.items():
+        for name, c in smaller.items():
             span = f"{c['mean'] * 100:+.1f} [{c['low'] * 100:+.1f}, {c['high'] * 100:+.1f}]"
             lines.append(f"| {name} | {span} | {c['same_text']:.0%} | {'yes' if c['passes'] else 'no'} |")
     return "\n".join(lines) + "\n"
 
 
-def answer(config: dict, only: list[str] | None, out: Path) -> None:
+def answer(config: dict, only: list[str] | None, limit: int | None, out: Path) -> None:
     folder = Path(config["bench"])
-    questions = {q["id"]: q for q in read_jsonl(folder / "questions.jsonl")}
+    rows = read_jsonl(folder / "questions.jsonl")
+    # Evenly spread, so a short check still covers every type.
+    questions = {q["id"]: q for q in (rows[:: max(1, len(rows) // limit)][:limit] if limit else rows)}
     sources = {r["id"]: r["sources"] for r in read_jsonl(folder / "sources.jsonl")}
     prompts = {
         name: messages(q["text"], q["asked_on"], [Source(**s) for s in sources[name]])
@@ -179,24 +180,26 @@ def answer(config: dict, only: list[str] | None, out: Path) -> None:
             continue
         original = Path(gguf)
         texts = {}
-        for label, file in {
-            name: original,
-            f"{name} trimmed": original.with_name(original.stem + "-trimmed.gguf"),
-        }.items():
+        files = {name: original} | {
+            f"{name}, {what}": original.with_name(f"{original.stem}-{suffix}.gguf")
+            for what, suffix in SMALLER.items()
+        }
+        for label, file in files.items():
             texts[label] = answer_all(
                 file, prompts, Path("runs/answers") / key / f"{file.stem}.jsonl", config
             )
             results[label] = summarize(texts[label], questions, sources) | {"bytes": file.stat().st_size}
-        full, small = texts.values()
         groups = {n: q["thread"] for n, q in questions.items()}
-        change = paired_difference(results[f"{name} trimmed"]["scores"], results[name]["scores"], groups)
-        results[f"{name} trimmed"]["change"] = vars(change) | {
-            "same_text": sum(full[q] == small[q] for q in questions) / len(questions),
-            "passes": change.mean >= -0.01,
-        }
+        for label in list(files)[1:]:
+            change = paired_difference(results[label]["scores"], results[name]["scores"], groups)
+            same = sum(texts[label][q] == texts[name][q] for q in questions)
+            results[label]["change"] = vars(change) | {
+                "same_text": same / len(questions),
+                "passes": change.mean >= -0.01,
+            }
     text = table(config, results, questions)
     print("\n" + text)
-    if not only:
+    if not only and not limit:
         for r in results.values():
             del r["scores"]
         write_report(out.with_suffix(".json"), config | {"prompt": SYSTEM}, results=results)
@@ -211,6 +214,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--bench", type=Path, help="another folder than the config names, for dry runs")
     parser.add_argument("--only", nargs="*", help="only these models, without writing a report")
+    parser.add_argument("--limit", type=int, help="ask only this many questions, without writing a report")
     parser.add_argument("--out", type=Path, default=Path("reports/answers/baselines"))
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -219,7 +223,7 @@ def main() -> None:
     if args.action == "sources":
         find_sources(config)
     else:
-        answer(config, args.only, args.out)
+        answer(config, args.only, args.limit, args.out)
 
 
 if __name__ == "__main__":

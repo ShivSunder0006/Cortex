@@ -12,13 +12,35 @@ the first result.
 
 | Check | Status | Evidence |
 |---|---|---|
-| One command reproduces the baseline table | | |
-| Metric code matches a reference library on a fixture | | |
-| Leakage test passes | | |
-| 200 test questions reviewed by hand | Needs the project owner | |
-| Trimmed models lose at most 1 point of answer correctness | Needs CortexBench and a GPU | |
-| Trimmed models round-trip Hindi, emoji and code exactly | | |
-| Lite and Standard generators chosen, in an ADR | Needs phone speeds too | |
+| One command reproduces the baseline table | Done for the public sets. CortexBench joins once it is built | `python -m cortex_ml.evaluate.retrieval_baselines --config configs/retrieval_baselines.yaml`, tables in `reports/retrieval/` |
+| Metric code matches a reference library on a fixture | Done | 5 metrics on 40 questions equal `trec_eval` (`fixtures/trec_eval_golden.json`) |
+| Leakage test passes | Done for the current training data | 264,094 pairs, 126 dropped because they were also in a test set, 0 left (`reports/data/pairs.json`, `tests/test_leakage.py`) |
+| 200 test questions reviewed by hand | Needs the project owner, after the Kaggle run | `python -m cortex_ml.data.bench.review page` makes the review page |
+| Trimmed models lose at most 1 point of answer correctness | Needs a Kaggle run | `kaggle/01_build_bench.ipynb`, then `kaggle/02_answer_baselines.ipynb` |
+| Trimmed models round-trip Hindi, emoji and code exactly | Done | 458 texts per model come back unchanged inside llama.cpp (`reports/trim_vocab_llama_cpp.json`) |
+| Lite and Standard generators chosen, in an ADR | Needs the Kaggle run and phone speeds | |
+
+## First results
+
+**Search with existing models** (nDCG@10):
+
+| System | SciFact | NFCorpus | FiQA |
+|---|---:|---:|---:|
+| Keywords (BM25) | 0.687 | 0.322 | 0.250 |
+| Granite, the planned teacher | 0.743 | 0.368 | 0.405 |
+| Granite + keywords | 0.745 | 0.374 | 0.374 |
+| BGE-small (comparison only) | 0.710 | 0.343 | 0.401 |
+| MiniLM (comparison only) | 0.646 | 0.316 | 0.366 |
+| Ettin-17M before training | 0.001 | 0.016 | 0.003 |
+
+- Granite beats keywords on all three sets, so it is a sound teacher.
+- **Adding keywords does not always help.** With Granite it changes nothing measurable on two sets and costs 0.031
+  on FiQA [0.014, 0.048]. With the weaker MiniLM it helps on two sets. Our shipped model is small, so hybrid search stays,
+  but Phase 2 tunes the weight of the keywords on the dev split instead of assuming equal parts.
+- Ettin-17M cannot search before training: one or two dimensions dominate every vector. This is expected, and it means
+  the shipped model depends completely on Phase 2.
+
+**Smaller generators:** see [decision 0006](../adr/0006-trimmed-vocabulary.md).
 
 ## Metrics
 
@@ -83,3 +105,9 @@ always shown next to public test sets.
 5. CortexBench: fact generator, document writer, checks, review tool.
 6. Vocabulary trimming, with exact round-trip tests.
 7. Answer baselines for the four stock generators, trimmed and untrimmed (Kaggle).
+
+## Notes for later phases
+
+- **Phase 2:** Natural Questions needs a source with a clear license, see `docs/data_licenses.md`.
+- **Phase 2:** topics for synthetic training data come from Qwen3-14B, not from the files in `configs/bench`.
+- **Phase 4:** fine-tuning uses the vocabulary saved in `configs/vocab`, and final files are made from 16-bit weights.

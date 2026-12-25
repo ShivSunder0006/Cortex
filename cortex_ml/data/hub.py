@@ -17,6 +17,14 @@ def dataset_file(repo: str, commit: str, file: str) -> Path:
     return Path(hf_hub_download(repo, file, repo_type="dataset", revision=commit, local_dir=folder))
 
 
+def tokenizer_file(name: str, repo: str, commit: str) -> Path:
+    from huggingface_hub import hf_hub_download
+
+    _require_commit(commit)
+    folder = MODELS.parent / "tokenizers" / name
+    return Path(hf_hub_download(repo, "tokenizer.json", revision=commit, local_dir=folder))
+
+
 def model_folder(name: str, repo: str, commit: str) -> Path:
     from huggingface_hub import snapshot_download
 

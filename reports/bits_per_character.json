@@ -1,0 +1,75 @@
+{
+  "finished_at": "2026-12-25T07:47:42+00:00",
+  "git_commit": "58bd292f656570d382a4f8fe4f5bd28cca17c923",
+  "config": {
+    "unit": "bits per character",
+    "characters": 40000,
+    "context": 512
+  },
+  "results": {
+    "smollm2-135m": {
+      "encyclopedia": {
+        "original": 0.9359596830931738,
+        "trimmed": 0.9383719637868492,
+        "4-bit table": 0.9676596329530004,
+        "change_from_trimming": 0.002577333978428742,
+        "change_from_4_bit_table": 0.031211151117472857
+      },
+      "notes": {
+        "original": 1.585900286301402,
+        "trimmed": 1.584219798788343,
+        "4-bit table": 1.622521230805516,
+        "change_from_trimming": -0.0010596426065210274,
+        "change_from_4_bit_table": 0.02417684215691973
+      }
+    },
+    "granite-350m": {
+      "encyclopedia": {
+        "original": 0.9534613276831533,
+        "trimmed": 0.9630419225931737,
+        "4-bit table": 0.9764304223313942,
+        "change_from_trimming": 0.010048226007551397,
+        "change_from_4_bit_table": 0.013902302095187613
+      },
+      "notes": {
+        "original": 1.530584202829813,
+        "trimmed": 1.5324600271768143,
+        "4-bit table": 1.5425936406949776,
+        "change_from_trimming": 0.001225561026654498,
+        "change_from_4_bit_table": 0.00661264459656552
+      }
+    },
+    "qwen3-0.6b": {
+      "encyclopedia": {
+        "original": 1.009062634995683,
+        "trimmed": 1.0231625917707559,
+        "4-bit table": 1.0277017604643603,
+        "change_from_trimming": 0.01397332166118015,
+        "change_from_4_bit_table": 0.004436409941208641
+      },
+      "notes": {
+        "original": 1.4765096323575557,
+        "trimmed": 1.552235504236924,
+        "4-bit table": 1.5560945111254751,
+        "change_from_trimming": 0.0512870828742622,
+        "change_from_4_bit_table": 0.002486096264399107
+      }
+    },
+    "qwen3.5-0.8b": {
+      "encyclopedia": {
+        "original": 0.9049993037816834,
+        "trimmed": 0.9122641754992031,
+        "4-bit table": 0.9204957768500459,
+        "change_from_trimming": 0.008027488736358501,
+        "change_from_4_bit_table": 0.009023264940047016
+      },
+      "notes": {
+        "original": 1.430310915135339,
+        "trimmed": 1.41652416348507,
+        "4-bit table": 1.4234743620827186,
+        "change_from_trimming": -0.009638989330487235,
+        "change_from_4_bit_table": 0.0049065160883305925
+      }
+    }
+  }
+}

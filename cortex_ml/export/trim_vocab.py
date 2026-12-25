@@ -10,9 +10,13 @@ Method, after "The Vocabulary Tax" (arXiv 2611.19913):
 3. Also keep the two parts each kept piece is merged from, again and again. Without this step a kept
    piece could never be produced, because the tokenizer builds pieces from smaller ones.
 
-The kept rows are copied unchanged, so the model computes the same thing for the same pieces.
+The kept rows are copied unchanged, so the model computes the same thing for the same pieces. A second file
+also stores the word table at 4 bits instead of 6 or 8. That one does change the numbers a little.
 
     uv run --extra train --extra data python -m cortex_ml.export.trim_vocab --config configs/trim_vocab.yaml
+
+The chosen pieces are saved in configs/vocab and reused, because fine-tuning and every later export need
+exactly the same ones. `--select` chooses them again.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from pathlib import Path
 
 import yaml
 
+CHOSEN = Path("configs/vocab")
 LLAMA_CPP = Path(__file__).resolve().parents[2] / "third_party" / "llama.cpp"
 UNUSED = 5  # gguf.TokenType.UNUSED: rows that only pad the table to a round size
 
@@ -92,6 +97,26 @@ def select(spec: dict, counts: Counter[int], min_count: int, plain_below: int) -
     return sorted({vocab[p] for p in pieces} | added)
 
 
+def save_kept(file: Path, kept: Sequence[int]) -> None:
+    """Writes piece numbers as ranges, such as "0-255" and "300"."""
+    lines, start = [], 0
+    for i in range(1, len(kept) + 1):
+        if i == len(kept) or kept[i] != kept[i - 1] + 1:
+            first, last = kept[start], kept[i - 1]
+            lines.append(str(first) if first == last else f"{first}-{last}")
+            start = i
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(" ".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def load_kept(file: Path) -> list[int]:
+    kept = []
+    for part in file.read_text(encoding="utf-8").split():
+        first, _, last = part.partition("-")
+        kept += range(int(first), int(last or first) + 1)
+    return kept
+
+
 def trim_tokenizer(spec: dict, kept: Sequence[int]) -> dict:
     """The same tokenizer.json with fewer pieces and new IDs."""
     new_id = {old: new for new, old in enumerate(kept)}
@@ -119,8 +144,11 @@ def _renumber(node: object, new_id: dict[int, int]) -> None:
             _renumber(value, new_id)
 
 
-def trim_gguf(source: Path, target: Path, kept: Sequence[int]) -> None:
-    """Writes a copy of a GGUF file with only the kept rows of the word table and output table."""
+def trim_gguf(source: Path, target: Path, kept: Sequence[int], table_type: str | None = None) -> None:
+    """Writes a copy of a GGUF file with only the kept rows of the word table and output table.
+
+    `table_type` names another format for those tables, for example Q4_0. Everything else stays as it is.
+    """
     sys.path.insert(0, str(LLAMA_CPP / "gguf-py"))
     import gguf
 
@@ -161,9 +189,12 @@ def trim_gguf(source: Path, target: Path, kept: Sequence[int]) -> None:
         is_table = tensor.name in ("token_embd.weight", "output.weight")
         if is_table and tensor.data.shape[0] != len(tokens):
             raise ValueError(f"{tensor.name} has {tensor.data.shape[0]} rows for {len(tokens)} pieces")
-        data = tensor.data[rows] if is_table else tensor.data
+        data, kind = tensor.data[rows] if is_table else tensor.data, tensor.tensor_type
+        if is_table and table_type:
+            new_kind = gguf.GGMLQuantizationType[table_type]
+            data, kind = gguf.quants.quantize(gguf.quants.dequantize(data, kind), new_kind), new_kind
         tables.append(data)
-        writer.add_tensor_info(tensor.name, data.shape, data.dtype, data.nbytes, tensor.tensor_type)
+        writer.add_tensor_info(tensor.name, data.shape, data.dtype, data.nbytes, kind)
     writer.write_header_to_file()
     writer.write_kv_data_to_file()
     writer.write_ti_data_to_file()
@@ -223,18 +254,17 @@ def main() -> None:
     )
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--only", nargs="*")
-    parser.add_argument("--min-count", type=int)
-    parser.add_argument("--dry-run", action="store_true", help="report sizes without writing model files")
+    parser.add_argument("--select", action="store_true", help="choose the pieces again")
+    parser.add_argument("--dry-run", action="store_true", help="report sizes without writing any file")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    min_count = args.min_count or config["min_count"]
 
     from tokenizers import Tokenizer
 
+    from cortex_ml.data.hub import tokenizer_file
     from cortex_ml.train.common import write_report
 
-    corpus = squad_texts(config["squad_commit"], "train") + file_texts(config["count_code"])
-    corpus += stdlib_texts()
+    corpus: list[str] = []
     held_out = {
         "encyclopedia": squad_texts(config["squad_commit"], "validation"),
         "code": file_texts(config["check_code"]),
@@ -244,9 +274,18 @@ def main() -> None:
     for name, model in config["models"].items():
         if args.only and name not in args.only:
             continue
-        raw = Path(model["tokenizer"]).read_text(encoding="utf-8")
+        raw = tokenizer_file(name, model["repo"], model["commit"]).read_text(encoding="utf-8")
         spec, original = json.loads(raw), Tokenizer.from_str(raw)
-        kept = select(spec, count_pieces(original, corpus), min_count, config["plain_below"])
+        chosen = CHOSEN / f"{name}.txt"
+        if chosen.exists() and not args.select:
+            kept = load_kept(chosen)
+        else:
+            if not corpus:
+                corpus = squad_texts(config["squad_commit"], "train") + file_texts(config["count_code"])
+                corpus += stdlib_texts()
+            kept = select(spec, count_pieces(original, corpus), config["min_count"], config["plain_below"])
+            if not args.dry_run:
+                save_kept(chosen, kept)
         trimmed_spec = trim_tokenizer(spec, kept)
         trimmed = Tokenizer.from_str(json.dumps(trimmed_spec))
         check_round_trips(original, trimmed, [*ROUND_TRIPS, *(t[:5000] for t in held_out["notes"])])
@@ -265,17 +304,24 @@ def main() -> None:
             (target.with_suffix(".tokenizer.json")).write_text(
                 json.dumps(trimmed_spec, ensure_ascii=False), encoding="utf-8"
             )
-            result |= {"bytes_before": source.stat().st_size, "bytes_after": target.stat().st_size}
+            small_table = source.with_name(source.stem + "-trimmed-table4.gguf")
+            trim_gguf(source, small_table, kept, table_type="Q4_0")
+            result |= {
+                "bytes_before": source.stat().st_size,
+                "bytes_after": target.stat().st_size,
+                "bytes_with_4_bit_table": small_table.stat().st_size,
+            }
         results[name] = result
         extra = ", ".join(f"{k} {v:+.2%}" for k, v in result["extra_pieces"].items())
         size = (
-            f" | {result['bytes_before'] / 1e6:.0f} -> {result['bytes_after'] / 1e6:.0f} MB"
+            f" | {result['bytes_before'] / 1e6:.0f} -> {result['bytes_after'] / 1e6:.0f} MB, "
+            f"{result['bytes_with_4_bit_table'] / 1e6:.0f} MB with a 4-bit table"
             if "bytes_after" in result
             else ""
         )
         print(f"{name}: {total:,} -> {len(kept):,} pieces{size} | extra pieces: {extra}", flush=True)
     if not args.dry_run and not args.only:
-        write_report(Path("reports/trim_vocab.json"), config | {"min_count": min_count}, results=results)
+        write_report(Path("reports/trim_vocab.json"), config, results=results)
 
 
 if __name__ == "__main__":

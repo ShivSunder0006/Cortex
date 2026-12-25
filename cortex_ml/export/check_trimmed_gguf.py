@@ -3,7 +3,9 @@
     uv run --extra data python -m cortex_ml.export.check_trimmed_gguf --config configs/trim_vocab.yaml
 
 For each model: llama.cpp must split texts exactly like the trimmed tokenizer file, joining the pieces must
-give back every text byte for byte, and the trimmed model must write the same answers as the original.
+give back every text byte for byte. It also counts how many answers stay exactly the same. A few can change,
+because the original sometimes picks a piece that was removed, or because a text is split differently.
+With the 4-bit word table more answers change, since its numbers are rounded.
 """
 
 from __future__ import annotations
@@ -15,11 +17,13 @@ from pathlib import Path
 import yaml
 from tokenizers import Tokenizer
 
+from cortex_ml.data.hub import tokenizer_file
 from cortex_ml.export.trim_vocab import ROUND_TRIPS, file_texts, squad_texts
 from cortex_ml.generation.server import Server, llama_server
 from cortex_ml.train.common import write_report
 
-OPTIONS = ["-c", "8192", "-np", "4", "-t", "8", "--reasoning", "off", "--no-ui"]
+# One request at a time. Parallel requests change the rounding, so even the same model answers differently.
+OPTIONS = ["-c", "2048", "-np", "1", "-t", "8", "--reasoning", "off", "--no-ui"]
 
 
 def split(server: Server, text: str) -> list[int]:
@@ -28,6 +32,9 @@ def split(server: Server, text: str) -> list[int]:
 
 def compare_pieces(server: Server, tokenizer: Tokenizer, texts: list[str]) -> dict[str, object]:
     """Counts texts whose pieces differ from the tokenizer file, and texts that do not come back intact."""
+
+    # Text such as "<|im_end|>" inside a document is plain text for the app, so it has to be here too.
+    tokenizer.encode_special_tokens = True
 
     def check(text: str) -> tuple[bool, bool]:
         ids = split(server, text)
@@ -49,11 +56,12 @@ def compare_pieces(server: Server, tokenizer: Tokenizer, texts: list[str]) -> di
 def write_answers(server: Server, prompts: list[str]) -> list[str]:
     def ask(prompt: str) -> str:
         chat = [{"role": "user", "content": prompt}]
-        reply = server.post("/v1/chat/completions", messages=chat, temperature=0, max_tokens=64)
+        reply = server.post(
+            "/v1/chat/completions", messages=chat, temperature=0, max_tokens=64, cache_prompt=False
+        )
         return reply["choices"][0]["message"]["content"] or ""
 
-    with ThreadPoolExecutor(4) as pool:
-        return list(pool.map(ask, prompts))
+    return [ask(p) for p in prompts]
 
 
 def main() -> None:
@@ -77,27 +85,29 @@ def main() -> None:
         original = Path(model["gguf"])
         trimmed = original.with_name(original.stem + "-trimmed.gguf")
         with llama_server(original, OPTIONS) as server:
-            before = compare_pieces(server, Tokenizer.from_file(model["tokenizer"]), texts)
+            file = tokenizer_file(name, model["repo"], model["commit"])
+            before = compare_pieces(server, Tokenizer.from_file(str(file)), texts)
             expected = write_answers(server, prompts)
-        with llama_server(trimmed, OPTIONS) as server:
-            tokenizer = Tokenizer.from_file(str(trimmed.with_suffix(".tokenizer.json")))
-            after = compare_pieces(server, tokenizer, texts)
-            answers = write_answers(server, prompts)
-        same = sum(a == b for a, b in zip(expected, answers, strict=True))
-        results[name] = {
-            "original": before,
-            "trimmed": after,
-            "same_answers": same,
-            "answers": len(prompts),
-        }
-        # The original file sets the bar: trimming must not add a single difference.
-        ok = after["not_restored"] == 0 and after["different_pieces"] <= before["different_pieces"]
-        failed |= not ok
-        print(
-            f"{name}: {'ok' if ok else 'FAILED'} | original {before} | trimmed {after} | "
-            f"{same} of {len(prompts)} answers identical",
-            flush=True,
-        )
+        results[name] = {"original": before, "answers": len(prompts)}
+        tokenizer = Tokenizer.from_file(str(trimmed.with_suffix(".tokenizer.json")))
+        for label, file in {
+            "trimmed": trimmed,
+            "with_4_bit_table": original.with_name(original.stem + "-trimmed-table4.gguf"),
+        }.items():
+            with llama_server(file, OPTIONS) as server:
+                after = compare_pieces(server, tokenizer, texts)
+                answers = write_answers(server, prompts)
+            same = sum(a == b for a, b in zip(expected, answers, strict=True))
+            results[name][label] = after | {"same_answers": same}
+            # The original file sets the bar: trimming must not add a single difference.
+            ok = after["not_restored"] == 0 and after["different_pieces"] <= before["different_pieces"]
+            failed |= not ok
+            print(
+                f"{name}, {label}: {'ok' if ok else 'FAILED'} | {after} | "
+                f"{same} of {len(prompts)} answers identical",
+                flush=True,
+            )
+        print(f"{name}, original: {before}", flush=True)
     if not args.only:
         write_report(Path("reports/trim_vocab_llama_cpp.json"), config, results=results)
     raise SystemExit(failed)

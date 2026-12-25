@@ -149,6 +149,8 @@ def test_bench_set_is_searched_in_chunks_and_scored_by_document(tmp_path):
     assert all(text.startswith(("Wall\n", "Roof\n")) for text in searched.texts)
     run = document_run(keyword_run(data, searched), searched)
     assert run == {"q1": ["a"]}
-    results = summarize({"bm25": run}, data, "bm25")
+    results = summarize({"bm25": run, "m": {"q1": ["b"]}, "m + bm25": run}, data, "bm25")
+    assert results["m + bm25"]["ndcg@10_gain_over_vectors"]["mean"] == 1
+    assert results["m + bm25"]["ndcg@10_gain"]["mean"] == 0
     assert results["bm25"]["ndcg@10_by_type"]["single"]["mean"] == 1
     assert "| bm25 | 1.000 |" in table("bench", data, results, "bm25")

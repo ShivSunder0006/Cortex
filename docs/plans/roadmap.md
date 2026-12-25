@@ -97,22 +97,22 @@ These are hard limits checked in CI. A pack over its limit cannot be published w
 
 ### 3.2 How the size comes down
 
-1. **Trim unused vocabulary.** Keep only tokens needed for English, code, punctuation and symbols, plus all byte tokens so any other text still works, just less efficiently. Do this *before* fine-tuning. A November 2026 paper, [The Vocabulary Tax](https://arxiv.org/abs/2611.19913), shows how to do this without breaking the tokenizer and releases a tool. Try that tool first.
-2. **Store the word table at 4 bits** instead of 6-8.
+1. **Trim unused vocabulary.** Keep only tokens needed for English, code, punctuation and symbols, plus all byte tokens so any other text still works, just less efficiently. Do this *before* fine-tuning. A November 2026 paper, [The Vocabulary Tax](https://arxiv.org/abs/2611.19913), shows how to do this without breaking the tokenizer. Done in Phase 1 with our own implementation of its method: [decision 0006](../adr/0006-trimmed-vocabulary.md).
+2. **Store the word table at 4 bits** instead of 6-8, but only for models that miss their limit without it. It costs quality.
 3. **One engine.** Dropping ONNX Runtime saves about 14 MB of download and 36 MB installed.
 4. **Small models only.** The 48M Granite embedder is used as a teacher on Kaggle and never shipped. The reranker (~13 MB) ships only if it clearly improves results.
 5. **App shrinking:** arm64 only, R8 with resource shrinking, no bundled fonts or icon packs beyond what is used.
 
 ### 3.3 Generator candidates
 
-Published size is the real GGUF file. Trimmed size is an [estimate] assuming about 48k tokens kept. RAM is trimmed file + context cache at 2048 tokens, **excluding** compute buffers and Qwen3.5's extra recurrent state.
+File sizes are measured. The first plan assumed about 48,000 word pieces would be enough. In practice it takes about 71,000 to 76,000 for the multilingual models, because below 65,000 unseen notes need noticeably more pieces. RAM is an [estimate]: the file that would ship (bold) + context cache at 2048 tokens, **excluding** compute buffers and Qwen3.5's extra recurrent state.
 
-| Model (all Apache-2.0) | Tier | Published | Trimmed | Cache | RAM |
-|---|---|---:|---:|---:|---:|
-| SmolLM2-135M | Lite | 106 MB | ~92 MB (table at 4 bits only) | 47 MB | ~139 MB |
-| Granite-4.0-350M | Lite | 229 MB | **~172-185 MB** | 59 MB | ~231-244 MB |
-| Qwen3-0.6B | Standard | 382 MB | **~282-295 MB** | 235 MB (~125 at Q8) | ~517-530 MB (~407-420) |
-| Qwen3.5-0.8B | Standard | 507 MB | **~326-339 MB** | 25 MB | ~351-364 MB |
+| Model (all Apache-2.0) | Tier | Limit | Published | Trimmed | And 4-bit table | Cache | RAM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| SmolLM2-135M | Lite | 185 MB | 105 MB | **104 MB** | 91 MB | 47 MB | ~151 MB |
+| Granite-4.0-350M | Lite | 185 MB | 228 MB | 203 MB | **184 MB** | 59 MB | ~243 MB |
+| Qwen3-0.6B | Standard | 340 MB | 382 MB | **311 MB** | 292 MB | 235 MB (~125 at Q8) | ~546 MB (~436) |
+| Qwen3.5-0.8B | Standard | 340 MB | 507 MB | 354 MB | **334 MB** | 25 MB | ~359 MB |
 
 Not considered: ~2B models (too heavy), SmolLM2-360M (larger than trimmed Granite), and LFM2.5-350M (its license blocks commercial use above $10M revenue). EdgeLM-100M may enter the Lite bake-off if it has a GGUF export.
 
@@ -465,6 +465,6 @@ Run the checks, show the real output, and update the phase report.
 ## Sources
 
 - Models: [Granite embedding small r2](https://huggingface.co/ibm-granite/granite-embedding-small-english-r2), [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [Ettin-32M](https://huggingface.co/jhu-clsp/ettin-encoder-32m), [Granite-4.0-350M](https://huggingface.co/ibm-granite/granite-4.0-350m-GGUF), [SmolLM2-135M](https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF), [Qwen3-0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF), [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), [LFM2.5-350M license](https://huggingface.co/LiquidAI/LFM2.5-350M/blob/main/LICENSE)
-- Size: [The Vocabulary Tax](https://arxiv.org/abs/2611.19913) (abstract read only so far), [ONNX Runtime Android package](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/)
+- Size: [The Vocabulary Tax](https://arxiv.org/abs/2611.19913), [ONNX Runtime Android package](https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/)
 - Runtime: [llama.cpp Android](https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md), [llama.cpp encoder conversion](https://github.com/ggml-org/llama.cpp/blob/master/conversion/bert.py), [BundledSQLiteDriver](https://developer.android.com/reference/androidx/sqlite/driver/bundled/BundledSQLiteDriver), [sqlite-vec](https://alexgarcia.xyz/sqlite-vec/features/vec0.html)
 - Platform: [16 KB pages](https://developer.android.com/guide/practices/page-sizes), [developer verification](https://developer.android.com/developer-verification), [Unsloth Qwen3.5 guide](https://unsloth.ai/docs/de/modelle/qwen3.5/fine-tune), [Kaggle quota, third party](https://gpuperhour.com/blog/free-cloud-gpus-and-credits)

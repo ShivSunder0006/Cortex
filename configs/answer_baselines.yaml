@@ -4,7 +4,6 @@ bench: runs/bench/test
 sources: 4
 context: 2048
 max_answer_tokens: 96
-slots: 4
 threads: 8
 
 # Finds the passages. The same ones go to every generator.

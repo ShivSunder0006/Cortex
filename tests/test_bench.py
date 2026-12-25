@@ -138,6 +138,7 @@ def _prompt(document):
         ("We talked on 3 February.", 'date "3 february"'),
         ("The photographer came by.", '"photograph"'),
         ("word " * 400, "words"),
+        ("After that we sat down and talked about all the", "middle of a sentence"),
     ],
 )
 def test_invented_details_are_rejected(document, addition, complaint):
@@ -170,6 +171,8 @@ def test_rewrites_must_keep_the_meaning():
     assert usable_rewrite(q, names[q.thread], f"what was planned for {q.thread} back in {month}?")
     assert not usable_rewrite(q, names[q.thread], f"what was planned for {q.thread}?")
     assert not usable_rewrite(q, names[q.thread], f"what was planned in {month}?")
+    assert not usable_rewrite(q, names[q.thread], f"This was planned for {q.thread} in {month}.")
+    assert not usable_rewrite(q, names[q.thread], f"what were the 6 plans for {q.thread} in {month}?")
     answer = dataclasses.replace(q, required=[["blue"]])
     assert not usable_rewrite(answer, names[q.thread], f"was {q.thread} blue in {month}?")
 

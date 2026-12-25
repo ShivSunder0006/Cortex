@@ -1,6 +1,6 @@
 {
-  "finished_at": "2026-12-25T06:54:03+00:00",
-  "git_commit": "e4609bf33fcad9af86e7bb8ff8cd3c0ae6a29222",
+  "finished_at": "2026-12-25T07:35:58+00:00",
+  "git_commit": "58bd292f656570d382a4f8fe4f5bd28cca17c923",
   "config": {
     "datasets": {
       "scifact": {
@@ -154,6 +154,12 @@
         "low": 0.03807204432232365,
         "high": 0.0658211336286272,
         "above_zero": true
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.005532933321198554,
+        "low": -0.007810631024134007,
+        "high": 0.018656084675634076,
+        "above_zero": false
       }
     },
     "bge-small": {
@@ -219,6 +225,12 @@
         "mean": 0.042797096507424484,
         "low": 0.02867592530091369,
         "high": 0.05796487451528645,
+        "above_zero": true
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.021808808316951228,
+        "low": 0.008608770394636065,
+        "high": 0.03568143108666828,
         "above_zero": true
       }
     },
@@ -286,6 +298,12 @@
         "low": 0.01957018308149731,
         "high": 0.04751179600864543,
         "above_zero": true
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.039951927211552184,
+        "low": 0.02471294966433431,
+        "high": 0.05615938738558644,
+        "above_zero": true
       }
     },
     "ettin-encoder-17m": {
@@ -352,6 +370,12 @@
         "low": -0.15887242119809666,
         "high": -0.12117679533330859,
         "above_zero": false
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.16645582182221677,
+        "low": 0.1462990501965064,
+        "high": 0.18685895670251548,
+        "above_zero": true
       }
     }
   }

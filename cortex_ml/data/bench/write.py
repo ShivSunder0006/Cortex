@@ -36,6 +36,10 @@ def problems(document: PlannedDocument, text: str) -> list[str]:
     size = len(text.split())
     if not MIN_WORDS <= size <= MAX_WORDS:
         out.append(f"It has {size} words. Write between 100 and 250 words.")
+    # A short last line can be a greeting or a name. A long one without a full stop was cut off.
+    last_line = text.rstrip().rsplit("\n", 1)[-1]
+    if len(last_line.split()) > 8 and not re.search(r"[.!?)\"'\u201d\u2019]$", last_line):
+        out.append("It stops in the middle of a sentence. Write a shorter text and finish it.")
     for statement in document.statements:
         if not all(any(contains(text, s) for s in value.spellings) for value in statement.values):
             out.append(f"It must clearly say: {statement.text}")
@@ -137,7 +141,10 @@ def question_prompt(question: Question) -> Messages:
 
 def usable_rewrite(question: Question, topic_names: Sequence[str], rewrite: str) -> bool:
     """A rewrite has to keep what identifies the question, and must not give away the answer."""
-    if "\n" in rewrite or not 3 <= len(rewrite.split()) <= 30:
+    if "\n" in rewrite or not rewrite.endswith("?") or not 3 <= len(rewrite.split()) <= 30:
+        return False
+    numbers = {w for w in words(rewrite) if _NUMBER.search(w)}
+    if not numbers <= set(words(question.text)):
         return False
     names_and_numbers = re.findall(r"\b(?:\d[\w.,:-]*|[A-Z][\w-]+)", question.text)
     fixed = [w for w in names_and_numbers if w in MONTHS or w[0].isdigit()]
