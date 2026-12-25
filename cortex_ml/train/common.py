@@ -32,9 +32,9 @@ def git_commit() -> str:
     return run.stdout.strip() or "unknown"
 
 
-def latest_checkpoint(folder: Path) -> Path | None:
+def latest_checkpoint(folder: Path, prefix: str = "step") -> Path | None:
     """The newest complete checkpoint. An interrupted save has no marker and is skipped."""
-    done = [p for p in folder.glob("step-*") if (p / "complete.json").exists()]
+    done = [p for p in folder.glob(f"{prefix}-*") if (p / "complete.json").exists()]
     return max(done, key=lambda p: int(p.name.split("-")[1]), default=None)
 
 
@@ -46,10 +46,12 @@ class HubMirror:
     """Copies checkpoints to a private Hugging Face repository, so a new session can continue.
 
     Does nothing without a repository name. The token comes from HF_TOKEN and is never printed.
+    `run` is a folder in the repository, so that several runs can share it.
     """
 
-    def __init__(self, repo: str | None):
+    def __init__(self, repo: str | None, run: str = ""):
         self.repo = repo
+        self.inside = f"{run}/" if run else ""
         if repo:
             if not os.environ.get("HF_TOKEN"):
                 raise SystemExit("HF_TOKEN is not set, but the config asks for checkpoints on the Hub")
@@ -61,17 +63,22 @@ class HubMirror:
     def upload(self, checkpoint: Path) -> None:
         if self.repo:
             self.api.upload_folder(
-                repo_id=self.repo, folder_path=checkpoint, path_in_repo=checkpoint.name,
+                repo_id=self.repo, folder_path=checkpoint, path_in_repo=f"{self.inside}{checkpoint.name}",
                 commit_message=f"Checkpoint {checkpoint.name}",
             )  # fmt: skip
 
     def restore(self, folder: Path) -> None:
         if not self.repo:
             return
-        steps = {f.split("/")[0] for f in self.api.list_repo_files(self.repo) if f.endswith("/complete.json")}
+        names = [f.removeprefix(self.inside) for f in self.api.list_repo_files(self.repo)
+                 if f.startswith(self.inside) and f.endswith("/complete.json")]  # fmt: skip
+        steps = {name.split("/")[0] for name in names if name.count("/") == 1}
         if steps:
             newest = max(steps, key=lambda s: int(s.split("-")[1]))
-            self.api.snapshot_download(self.repo, allow_patterns=[f"{newest}/*"], local_dir=folder)
+            wanted = [f"{self.inside}{newest}/*"]
+            # Files arrive under the same path as in the repository, so `folder` has to end with `run`.
+            root = folder.parents[self.inside.count("/") - 1] if self.inside else folder
+            self.api.snapshot_download(self.repo, allow_patterns=wanted, local_dir=root)
 
 
 def write_report(path: Path, config: dict, **facts: object) -> None:

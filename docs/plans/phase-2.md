@@ -115,8 +115,8 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 
 | # | Task | Where | Done when |
 |---|---|---|---|
-| 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | 50 steps run, stop and resume |
-| 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | 50 examples read by hand, leakage test passes |
+| 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
+| 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | Code ready, `kaggle/03_synthetic_notes.ipynb` has to be run. Then 50 examples read by hand, leakage test passes |
 | 3 | Hard negatives | Kaggle | 100 read by hand, at most 5 are really correct answers |
 | 4 | Teacher | Kaggle | Gate row 1 |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
@@ -124,6 +124,25 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
+
+### Training setup
+
+- `cortex_ml/train/embedder.py` trains the teacher now, and CortexEmbed later. Its packages are in
+  `kaggle/requirements-train.txt`, in an environment of their own: `datasets` needs an older `huggingface-hub` than the rest
+  of the project.
+- A 50-step run on the laptop GPU was killed after step 20 and continued. Its weights differ from an uninterrupted
+  run by at most 0.00015.
+- The run stops by itself if the loss is not a number, if the first 100 steps show that the time limit is too short, or if
+  a checkpoint belongs to other settings. Two processes together were tested on the CPU.
+
+### How the notes are made
+
+- **Qwen writes everything that ends up in the data:** topics, names, titles, notes and questions. Our program only picks the
+  values and dates and checks the text. Fixed sentences written by us would teach the models our wording.
+- **Each question is answered again** by Qwen from the notes alone. It is kept only if the planned answer comes out, or, for an
+  unanswerable question, if none does.
+- The questions are planned in exactly the mix above. The mix changes a little when questions fail a check, and the real
+  numbers go into `reports/data/notes.json`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

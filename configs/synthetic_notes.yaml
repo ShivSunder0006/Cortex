@@ -1,0 +1,10 @@
+# Phase 2, step 1: synthetic personal notes for training. Never used for testing.
+writer: Qwen/Qwen3-14B-AWQ     # Apache-2.0
+seed: 20261226                 # not the seed of CortexBench
+libraries: 125                 # 6 threads each, so 5,250 notes and 15,000 planned questions
+areas: 260                     # more than needed, because some topics are unusable
+note_attempts: 6
+at_once: 4                     # libraries per batch. More keeps the GPU busier, but loses more when interrupted
+# Areas of life that CortexBench uses. A topic area with one of these word beginnings is dropped.
+forbidden_areas: [theat, stage play, drama, renovat, home improvement, ceramic, potter, ecolog, wildlife, species,
+  biodivers, birdwatch, software, programm, coding, app develop, web develop, travel, trip, holiday, vacation]

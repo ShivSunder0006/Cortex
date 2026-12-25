@@ -1,0 +1,23 @@
+# Phase 2, step 2: the teacher. Starting values, changed only by looking at CortexBench dev.
+run: teacher-1
+model:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+pairs: data/train/pairs.jsonl   # becomes the file with hard negatives (task 3)
+negatives: 0
+seed: 13
+batch_per_gpu: 128
+mini_batch: 32          # how many texts are in GPU memory at once
+max_tokens: 320
+scale: 20.0
+learning_rate: 2.0e-5
+warmup: 0.1             # share of all steps
+epochs: 1
+log_every: 20
+save_every: 250
+probe_steps: 100        # then the total time is estimated, and the run stops if it is too long
+max_minutes: 180
+output: runs/teacher
+hub_repo: null          # "<user>/cortex-checkpoints" on Kaggle
