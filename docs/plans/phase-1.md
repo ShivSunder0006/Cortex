@@ -12,7 +12,7 @@ the first result.
 
 | Check | Status | Evidence |
 |---|---|---|
-| One command reproduces the baseline table | Done for the public sets. CortexBench joins once it is built | `python -m cortex_ml.evaluate.retrieval_baselines --config configs/retrieval_baselines.yaml`, tables in `reports/retrieval/` |
+| One command reproduces the baseline table | Done, three public sets and CortexBench | `python -m cortex_ml.evaluate.retrieval_baselines --config configs/retrieval_baselines.yaml`, tables in `reports/retrieval/` |
 | Metric code matches a reference library on a fixture | Done | 5 metrics on 40 questions equal `trec_eval` (`fixtures/trec_eval_golden.json`) |
 | Leakage test passes | Done for the current training data | 264,094 pairs, 126 dropped because they were also in a test set, 0 left (`reports/data/pairs.json`, `tests/test_leakage.py`) |
 | 200 test questions reviewed by hand | Done | 226 reviewed and good in v0.3 (`reports/bench_review.json`). The first review found 20 problems in 201 questions, see `configs/bench/corrections.yaml` |
@@ -24,17 +24,22 @@ the first result.
 
 **Search with existing models** (nDCG@10):
 
-| System | SciFact | NFCorpus | FiQA |
-|---|---:|---:|---:|
-| Keywords (BM25) | 0.687 | 0.322 | 0.250 |
-| Granite, the planned teacher | 0.743 | 0.368 | 0.405 |
-| Granite + keywords | 0.745 | 0.374 | 0.374 |
-| BGE-small (comparison only) | 0.710 | 0.343 | 0.401 |
-| MiniLM (comparison only) | 0.646 | 0.316 | 0.366 |
-| Ettin-17M before training | 0.001 | 0.016 | 0.003 |
+| System | SciFact | NFCorpus | FiQA | CortexBench test |
+|---|---:|---:|---:|---:|
+| Keywords (BM25) | 0.687 | 0.322 | 0.250 | 0.739 |
+| Granite, the planned teacher | 0.743 | 0.368 | 0.405 | 0.722 |
+| Granite + keywords | 0.745 | 0.374 | 0.374 | 0.760 |
+| BGE-small (comparison only) | 0.710 | 0.343 | 0.401 | 0.748 |
+| MiniLM (comparison only) | 0.646 | 0.316 | 0.366 | 0.682 |
+| Ettin-17M before training | 0.001 | 0.016 | 0.003 | 0.031 |
 
-- Granite beats keywords on all three sets, so it is a sound teacher.
-- **Adding keywords does not always help.** With Granite it changes nothing measurable on two sets and costs 0.031
+- Granite beats keywords on all three public sets, so it is a sound teacher. **On CortexBench it does not** (-0.017
+  [-0.044, +0.010]), probably because questions and documents share exact names and codes. We did not test that reason.
+- On CortexBench, Granite with keywords beats keywords alone (+0.021 [+0.005, +0.037]) and Granite alone (+0.038
+  [+0.021, +0.056]). On the smaller dev split only the second gain is clear.
+- The two methods help with different questions. Keywords are better for an earlier time (0.800 against 0.716), vectors for
+  the current value after a change (0.775 against 0.657). Questions that need several documents are hardest for both, at most 0.52.
+- **Adding keywords does not always help.** On the public sets, with Granite, it changes nothing measurable on two sets and costs 0.031
   on FiQA [0.014, 0.048]. With the weaker MiniLM it helps on two sets. Our shipped model is small, so hybrid search stays,
   but Phase 2 tunes the weight of the keywords on the dev split instead of assuming equal parts.
 - Ettin-17M cannot search before training: one or two dimensions dominate every vector. This is expected, and it means
