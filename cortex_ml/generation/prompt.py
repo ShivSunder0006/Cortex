@@ -8,12 +8,13 @@ from dataclasses import dataclass
 from cortex_ml.evaluate.answers import NOT_FOUND
 
 # Raise this when the wording changes. Model packs name the version they were trained with.
-PROMPT_VERSION = 1
+# 2: no example sentence. Small models copied it as their answer, see reports/answers/prompt-v2.md.
+PROMPT_VERSION = 2
 
 SYSTEM = (
     "Answer the question using only the numbered sources from the user's documents. "
-    "Give a short answer in one or two sentences, with the source number in brackets after each fact, "
-    "like this: The meeting is on Friday [2]. "
+    "Give a short answer in one or two sentences. "
+    "After each fact, put the number of its source in square brackets, such as [2]. "
     "Sources can be outdated, so check their dates. If sources disagree, give both versions. "
     f"If the sources do not contain the answer, reply only: {NOT_FOUND}"
 )

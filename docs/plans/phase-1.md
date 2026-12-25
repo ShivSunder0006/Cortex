@@ -16,7 +16,7 @@ the first result.
 | Metric code matches a reference library on a fixture | Done | 5 metrics on 40 questions equal `trec_eval` (`fixtures/trec_eval_golden.json`) |
 | Leakage test passes | Done for the current training data | 264,094 pairs, 126 dropped because they were also in a test set, 0 left (`reports/data/pairs.json`, `tests/test_leakage.py`) |
 | 200 test questions reviewed by hand | Done | 226 reviewed and good in v0.3 (`reports/bench_review.json`). The first review found 20 problems in 201 questions, see `configs/bench/corrections.yaml` |
-| Trimmed models lose at most 1 point of answer correctness | Needs a Kaggle run | `kaggle/01_build_bench.ipynb`, then `kaggle/02_answer_baselines.ipynb` |
+| Trimmed models lose at most 1 point of answer correctness | Repeat run needed | The first run (`reports/answers/baselines-prompt-v1.md`) used a prompt whose example some models copied. `kaggle/02_answer_baselines.ipynb` again, with [prompt version 2](../../reports/answers/prompt-v2.md) |
 | Trimmed models round-trip Hindi, emoji and code exactly | Done | 458 texts per model come back unchanged inside llama.cpp (`reports/trim_vocab_llama_cpp.json`) |
 | Lite and Standard generators chosen, in an ADR | Needs the Kaggle run and phone speeds | |
 
