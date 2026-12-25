@@ -149,6 +149,14 @@ def test_invented_details_are_rejected(document, addition, complaint):
     assert any(complaint in p for p in problems(planned, f"{text} {addition}"))
 
 
+def test_a_value_that_is_only_asked_about_is_rejected(document):
+    planned, text = document
+    fact = planned.statements[0].text
+    asked = text.replace(fact, f"Is it true that {fact[:-1]}?")
+    assert any("do not only ask" in p for p in problems(planned, asked))
+    assert problems(planned, f"{asked} {fact}") == []
+
+
 def test_missing_facts_and_values_from_elsewhere_are_rejected(document):
     planned, text = document
     value = planned.statements[0].values[0]
@@ -216,7 +224,7 @@ def test_corrections_change_only_what_they_name():
     corrections = {
         "planned_wording": [[questions[0].id]],
         "questions": {questions[1].id: "New?"},
-        "documents": {"a": ["old", "new"]},
+        "documents": {"a": [["old", "new"]]},
     }
     fixed = correct_questions(raw, questions, corrections)
     assert [q.text for q in fixed[:3]] == [questions[0].text, "New?", f"reworded {questions[2].id}?"]
@@ -264,11 +272,28 @@ def test_review_report_counts_verdicts_and_refuses_another_version(bench_folder)
     questions = read_jsonl(bench_folder / "questions.jsonl")
     good, bad = questions[0]["id"], questions[1]["id"]
     verdicts = {good: {"verdict": "good", "note": ""}, bad: {"verdict": "bad", "note": "two answers"}}
-    report = make_report(bench_folder, {"bench": bench_hash(bench_folder), "verdicts": verdicts})
+    review = {"bench": bench_hash(bench_folder), "verdicts": verdicts}
+    report = make_report(bench_folder, [(bench_folder, review)])
     assert (report["reviewed"], report["good"]) == (2, 1)
     assert report["problems"] == [{"id": bad, "note": "two answers"}]
     with pytest.raises(SystemExit, match="another version"):
-        make_report(bench_folder, {"bench": "0" * 16, "verdicts": verdicts})
+        make_report(bench_folder, [(bench_folder, {"bench": "0" * 16, "verdicts": verdicts})])
+
+
+def test_a_verdict_does_not_count_after_the_question_changed(bench_folder, tmp_path_factory):
+    questions, documents = (read_jsonl(bench_folder / f"{n}.jsonl") for n in ("questions", "documents"))
+    newer = tmp_path_factory.mktemp("newer")
+    reworded, edited, same = questions[0], questions[-3], questions[20]
+    assert not {*edited["documents"]} & {*same["documents"], *same["other_time_documents"]}
+    verdicts = {q["id"]: {"verdict": "good", "note": ""} for q in (reworded, edited, same)}
+    review = {"bench": bench_hash(bench_folder), "verdicts": verdicts}
+    reworded["text"] = "Something else?"
+    for d in documents:
+        d["text"] += " More." if d["id"] in edited["documents"] else ""
+    for name, rows in (("questions", questions), ("documents", documents)):
+        (newer / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    report = make_report(newer, [(bench_folder, review)])
+    assert (report["reviewed"], report["by_type"]) == (1, {same["type"]: 1})
 
 
 def test_an_interrupted_build_continues(tmp_path, monkeypatch, capsys):

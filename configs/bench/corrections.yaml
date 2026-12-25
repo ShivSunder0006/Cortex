@@ -1,5 +1,5 @@
-# Corrections to CortexBench v0.1, made by hand after the first review and before any model answered a question.
-# `python -m cortex_ml.data.bench.correct` applies them and writes v0.2.
+# Corrections to CortexBench v0.1, made by hand after two reviews and before any model answered a question.
+# `python -m cortex_ml.data.bench.correct` applies them and writes the current version.
 
 # The language model's rewording changed the meaning, so the planned wording comes back.
 planned_wording:
@@ -41,12 +41,31 @@ questions:
   software-6-q10: In which town is the maintainer of Saltmarsh based?
   renovation-5-q10: In which town is the builder in charge of the wash house based?
 
-# The text held the value but did not clearly say what it means. Each entry is [old, new].
+# The text held the value but did not clearly say what it means. Each entry is a list of [old, new].
 documents:
-  ecology-32: ["the old signal box is still there, and the access path", "we still park at the old signal box, and the access path"]
-  ecology-60: ["We've arrived at the old signal box, as planned,", "We've parked at the old signal box, as planned,"]
-  software-10: ["It's been a while since I last worked with Rust, but", "It is written in Rust. It's been a while since I last worked with that language, but"]
-  travel-26: ["Henrike Abernathy is staying with us in Lambourne Magna for a few days,", "Henrike Abernathy, who lives in Lambourne Magna, is staying with us for a few days,"]
-  theatre-55: ["as we get closer to 15 December 2026", "as we get closer to opening night on 15 December 2026"]
-  renovation-46: ["Her phone number is 891", "Her phone extension is 891"]
-  renovation-16: ["I called her number, which is 359,", "I called her phone extension, which is 359,"]
+  ecology-32: [["the old signal box is still there, and the access path", "we still park at the old signal box, and the access path"]]
+  ecology-60: [["We've arrived at the old signal box, as planned,", "We've parked at the old signal box, as planned,"]]
+  software-10: [["It's been a while since I last worked with Rust, but", "It is written in Rust. It's been a while since I last worked with that language, but"]]
+  travel-26: [["Henrike Abernathy is staying with us in Lambourne Magna for a few days,", "Henrike Abernathy, who lives in Lambourne Magna, is staying with us for a few days,"]]
+  theatre-55: [["as we get closer to 15 December 2026", "as we get closer to opening night on 15 December 2026"]]
+  renovation-46: [["Her phone number is 891", "Her phone extension is 891"]]
+  renovation-16: [["I called her number, which is 359,", "I called her phone extension, which is 359,"]]
+  # These messages only asked about a value, so they did not claim anything.
+  ceramics-14:
+    - ["I’ve been meaning to ask about the right peak temperature for them — I think it’s 1,153 degrees Celsius? I’m not sure if that’s the exact number, but I remember hearing that figure mentioned before.", "The right peak temperature for them is 1,153 degrees Celsius."]
+  ceramics-54:
+    - ["They’re going to be ready by 6 July 2026, right?", "The delivery date is 6 July 2026."]
+  ecology-14:
+    - ["I remember you mentioned that the light levels can affect the counts—did you confirm that the counts are only valid below 766 lux of light?", "Please remember that light levels affect the counts. They are only valid below 766 lux of light."]
+  travel-44:
+    - ["Is it 8,240 euros in total?", "It is 8,240 euros in total."]
+    - ["Each person is allowed 14 kilograms, right?", "Each person is allowed 14 kilograms."]
+  renovation-04:
+    - ["I’ve been thinking about the lime plaster—did you say it needs to dry for 15 days?", "I’ve been thinking about the lime plaster. It needs to dry for 15 days."]
+  renovation-24:
+    - ["I remember you mentioned the lime plaster needs to dry for 26 days—was that included in the timeline?", "The lime plaster needs to dry for 26 days. Was that included in the timeline?"]
+  renovation-64:
+    - ["The total for the long gallery is 10,650 euros, right?", "The total for the long gallery is 10,650 euros."]
+  theatre-04:
+    - ["I remember you mentioned the opening night was set for 13 June 2026—has that date still been confirmed?", "The opening night is now set for 13 June 2026."]
+    - ["Was it mentioned that the space has 205 seats?", "The space has 205 seats."]

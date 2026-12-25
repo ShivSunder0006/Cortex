@@ -15,7 +15,7 @@ the first result.
 | One command reproduces the baseline table | Done for the public sets. CortexBench joins once it is built | `python -m cortex_ml.evaluate.retrieval_baselines --config configs/retrieval_baselines.yaml`, tables in `reports/retrieval/` |
 | Metric code matches a reference library on a fixture | Done | 5 metrics on 40 questions equal `trec_eval` (`fixtures/trec_eval_golden.json`) |
 | Leakage test passes | Done for the current training data | 264,094 pairs, 126 dropped because they were also in a test set, 0 left (`reports/data/pairs.json`, `tests/test_leakage.py`) |
-| 200 test questions reviewed by hand | Needs the project owner, after the Kaggle run | `python -m cortex_ml.data.bench.review page` makes the review page |
+| 200 test questions reviewed by hand | Done | 226 reviewed and good in v0.3 (`reports/bench_review.json`). The first review found 20 problems in 201 questions, see `configs/bench/corrections.yaml` |
 | Trimmed models lose at most 1 point of answer correctness | Needs a Kaggle run | `kaggle/01_build_bench.ipynb`, then `kaggle/02_answer_baselines.ipynb` |
 | Trimmed models round-trip Hindi, emoji and code exactly | Done | 458 texts per model come back unchanged inside llama.cpp (`reports/trim_vocab_llama_cpp.json`) |
 | Lite and Standard generators chosen, in an ADR | Needs the Kaggle run and phone speeds | |
@@ -70,7 +70,7 @@ not single questions.
 - A trimmed model passes if its answer correctness is at most 1 point below the untrimmed model.
 - Settings are chosen on the dev split. The test split is only used for final numbers.
 
-## CortexBench v0.1
+## CortexBench v0.3
 
 Two dev libraries and four test libraries: 336 written documents and 630 questions, of which 224 and 420 are test.
 
@@ -89,6 +89,10 @@ correct answer, the documents that hold it and the outdated values are therefore
 
 **Checks on every document.** It must state its facts literally, and must not state any other value of a tracked fact.
 Documents that fail are written again.
+
+**Corrections by hand.** Two reviews found questions whose rewording had changed their meaning, and messages that only
+asked about a fact. All corrections are listed in `configs/bench/corrections.yaml` and were made before any model answered
+a question. The files from Kaggle stay unchanged as v0.1.
 
 **Making search realistic.** A few dozen documents are too easy to search. Each split is mixed with real encyclopedia
 articles as distractors, 105 for dev and 309 for test, which stand for saved web pages.

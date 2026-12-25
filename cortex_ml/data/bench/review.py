@@ -48,7 +48,7 @@ def changed_since(folder: Path, before: Path) -> list[dict]:
     return [
         q
         for q in read_jsonl(folder / "questions.jsonl")
-        if q["text"] != old_questions[q["id"]]["text"]
+        if any(q[k] != old_questions[q["id"]][k] for k in ("text", "required"))
         or any(texts[d] != old_texts[d] for d in q["documents"] + q["other_time_documents"])
     ]
 
@@ -73,13 +73,18 @@ def make_page(folder: Path, count: int, before: Path | None = None) -> str:
     return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", data.replace("</", "<\\/"))
 
 
-def make_report(folder: Path, verdicts: dict) -> dict:
-    if verdicts["bench"] != bench_hash(folder):
-        raise SystemExit("These verdicts belong to another version of the questions.")
+def make_report(folder: Path, reviews: list[tuple[Path, dict]]) -> dict:
+    """`reviews` are (reviewed version, verdicts), oldest first. A verdict on a question that changed after
+    it was reviewed does not count."""
     known = {q["id"]: q for q in read_jsonl(folder / "questions.jsonl")}
-    checked = {i: v for i, v in verdicts["verdicts"].items() if i in known}
+    checked = {}
+    for reviewed, verdicts in reviews:
+        if verdicts["bench"] != bench_hash(reviewed):
+            raise SystemExit("These verdicts belong to another version of the questions.")
+        changed = {q["id"] for q in changed_since(folder, reviewed)}
+        checked |= {i: v for i, v in verdicts["verdicts"].items() if i in known and i not in changed}
     return {
-        "bench": verdicts["bench"],
+        "bench": bench_hash(folder),
         "reviewed": len(checked),
         "good": sum(v["verdict"] == "good" for v in checked.values()),
         "by_type": dict(Counter(known[i]["type"] for i in checked)),
@@ -97,7 +102,10 @@ def main() -> None:
     parser.add_argument(
         "--changed-since", type=Path, help="show only questions that differ from this version"
     )
-    parser.add_argument("--verdicts", type=Path)
+    parser.add_argument("--verdicts", type=Path, nargs="+", help="oldest first")
+    parser.add_argument(
+        "--reviewed", type=Path, nargs="+", help="the version each verdicts file belongs to, if not --bench"
+    )
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.action == "page":
@@ -107,7 +115,9 @@ def main() -> None:
         if not args.verdicts:
             parser.error("report needs --verdicts")
         out = args.out or Path("reports/bench_review.json")
-        report = make_report(args.bench, json.loads(args.verdicts.read_text(encoding="utf-8")))
+        files = [json.loads(f.read_text(encoding="utf-8")) for f in args.verdicts]
+        reviewed = args.reviewed or [args.bench] * len(files)
+        report = make_report(args.bench, list(zip(reviewed, files, strict=True)))
         out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{report['good']} of {report['reviewed']} questions are good")
     print(out)

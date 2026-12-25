@@ -1,0 +1,14 @@
+{
+  "bench": "f51f51db4a78285a",
+  "reviewed": 226,
+  "good": 226,
+  "by_type": {
+    "single": 72,
+    "updated": 31,
+    "temporal": 29,
+    "unanswerable": 28,
+    "multi": 53,
+    "contradiction": 13
+  },
+  "problems": []
+}

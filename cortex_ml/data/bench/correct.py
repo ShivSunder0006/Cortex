@@ -1,4 +1,4 @@
-"""Applies the corrections from the first review to one split of CortexBench.
+"""Applies the corrections from the reviews to one split of CortexBench.
 
     uv run python -m cortex_ml.data.bench.correct --raw runs/bench-raw --out runs/bench
 
@@ -20,7 +20,7 @@ from cortex_ml.data.bench.plan import Question
 from cortex_ml.data.bench.write import problems, remove_placeholders
 from cortex_ml.data.retrieval_sets import read_jsonl
 
-VERSION = "0.2"
+VERSION = "0.3"
 
 
 def correct_questions(raw: list[dict], planned: list[Question], corrections: dict) -> list[Question]:
@@ -39,8 +39,7 @@ def correct_documents(raw: list[dict], corrections: dict) -> list[BenchDocument]
         text = row["text"]
         if row["origin"] == "written":
             text = remove_placeholders(text)
-        if row["id"] in corrections["documents"]:
-            old, new = corrections["documents"][row["id"]]
+        for old, new in corrections["documents"].get(row["id"], ()):
             if text.count(old) != 1:
                 raise ValueError(f"{row['id']} does not contain this text exactly once: {old}")
             text = text.replace(old, new)

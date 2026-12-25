@@ -22,6 +22,7 @@ _DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
 _DATE = re.compile(rf"\b{_DAY}(?: of)? ({_MONTH})\b|\b({_MONTH}) {_DAY}\b", re.IGNORECASE)
 _NUMBER = re.compile(r"\d")
 # "[Your Name]" and the like, which models leave in letters.
+_ASKED = re.compile(r"[^.!?\n]*\?")
 _PLACEHOLDER = re.compile(r"\[[A-Za-z][A-Za-z ']*\]")
 MIN_WORDS, MAX_WORDS = 60, 320
 
@@ -54,11 +55,14 @@ def problems(document: PlannedDocument, text: str) -> list[str]:
     last_line = text.rstrip().rsplit("\n", 1)[-1]
     if len(last_line.split()) > 8 and not re.search(r"[.!?)\"'\u201d\u2019]$", last_line):
         out.append("It stops in the middle of a sentence. Write a shorter text and finish it.")
+    said = _ASKED.sub(" ", text)
     for statement in document.statements:
         missing = [v.text for v in statement.values if not any(contains(text, s) for s in v.spellings)]
         if missing:
             exact = " and ".join(f'"{m}"' for m in missing)
             out.append(f"It must clearly say: {statement.text} Copy {exact} exactly, with numbers in digits.")
+        elif not all(any(contains(said, s) for s in v.spellings) for v in statement.values):
+            out.append(f"State this as a fact, do not only ask about it: {statement.text}")
     out += [f'It must contain the exact words "{m}".' for m in document.mentions if not contains(text, m)]
 
     year, month, day = document.day.split("-")
