@@ -1,0 +1,52 @@
+# Corrections to CortexBench v0.1, made by hand after the first review and before any model answered a question.
+# `python -m cortex_ml.data.bench.correct` applies them and writes v0.2.
+
+# The language model's rewording changed the meaning, so the planned wording comes back.
+planned_wording:
+  # Asks for something else: a person instead of a number, one step instead of the whole, "movie" for a play.
+  - [ceramics-0-q09, ceramics-3-q00, ceramics-4-q09, ceramics-6-q03]
+  - [ecology-1-q05, ecology-1-q09, ecology-5-q07]
+  - [software-1-q04, software-2-q11, software-5-q04, software-6-q03]
+  - [travel-1-q03, travel-1-q09, travel-1-q11, travel-3-q11, travel-5-q11]
+  - [renovation-0-q03, renovation-0-q09, renovation-0-q11, renovation-3-q02, renovation-3-q14, renovation-4-q01]
+  - [renovation-4-q09, renovation-5-q02]
+  - [theatre-1-q07, theatre-2-q02, theatre-3-q03, theatre-3-q05, theatre-4-q00, theatre-6-q02]
+  # "When did it end in June 2025?" instead of what was planned in June 2025.
+  - [ecology-0-q06, ecology-2-q06, ecology-6-q06, travel-0-q06, travel-6-q06, renovation-1-q06, theatre-4-q06]
+  # "When" can mean the time of day or the date.
+  - [travel-0-q04, travel-4-q04]
+  # "Where are they from?" is not where they live now.
+  - [ecology-0-q10, ecology-2-q10, renovation-1-q10, renovation-3-q10]
+  # The "final" security hole is not the latest one.
+  - [software-2-q13, software-3-q14, software-4-q13, software-6-q13]
+
+# The planned wording itself was unclear, or did not fit what the document says.
+questions:
+  ceramics-5-q04: Which clay are we using for the Larkspur lamps?
+  travel-0-q05: On which date does the Azores week begin?
+  travel-1-q05: On which date does the Bergen weekend start?
+  travel-2-q05: On which date does the Kerala journey begin?
+  travel-3-q05: On which date does the Dolomites hike start?
+  travel-5-q07: On which date are we departing for the Tallinn stopover?
+  # These contact notes say where the person is based, not where they live.
+  ceramics-0-q10: In which town is the client who ordered the Linden tea set based?
+  ecology-1-q10: In which town is the coordinator of the Skelling moth transect based?
+  ecology-4-q10: In which town is the coordinator of the Wexcombe orchid plots based?
+  ecology-6-q10: In which town is the coordinator of the Ravensea dune study based?
+  software-0-q10: In which town is the maintainer of Lantern based?
+  software-2-q10: In which town is the maintainer of Quillpost based?
+  software-3-q10: In which town is the maintainer of Tidemark based?
+  software-4-q10: In which town is the maintainer of Copperhead based?
+  software-5-q10: In which town is the maintainer of Dovetail based?
+  software-6-q10: In which town is the maintainer of Saltmarsh based?
+  renovation-5-q10: In which town is the builder in charge of the wash house based?
+
+# The text held the value but did not clearly say what it means. Each entry is [old, new].
+documents:
+  ecology-32: ["the old signal box is still there, and the access path", "we still park at the old signal box, and the access path"]
+  ecology-60: ["We've arrived at the old signal box, as planned,", "We've parked at the old signal box, as planned,"]
+  software-10: ["It's been a while since I last worked with Rust, but", "It is written in Rust. It's been a while since I last worked with that language, but"]
+  travel-26: ["Henrike Abernathy is staying with us in Lambourne Magna for a few days,", "Henrike Abernathy, who lives in Lambourne Magna, is staying with us for a few days,"]
+  theatre-55: ["as we get closer to 15 December 2026", "as we get closer to opening night on 15 December 2026"]
+  renovation-46: ["Her phone number is 891", "Her phone extension is 891"]
+  renovation-16: ["I called her number, which is 359,", "I called her phone extension, which is 359,"]

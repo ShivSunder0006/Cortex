@@ -9,11 +9,13 @@ import pytest
 
 from cortex_ml.data.bench.build import BenchDocument, load_plan, write_jsonl
 from cortex_ml.data.bench.build import main as build_main
+from cortex_ml.data.bench.correct import correct_documents, correct_questions
 from cortex_ml.data.bench.review import bench_hash, make_page, make_report
 from cortex_ml.data.bench.values import MONTHS
 from cortex_ml.data.bench.write import (
     plain_model,
     problems,
+    remove_placeholders,
     split_dates,
     strip_wrapping,
     usable_rewrite,
@@ -137,6 +139,7 @@ def _prompt(document):
         ("It took 7 tries.", 'number "7"'),
         ("We talked on 3 February.", 'date "3 february"'),
         ("The photographer came by.", '"photograph"'),
+        ("Best,\n[Your Name]", 'gap like "[Your Name]"'),
         ("word " * 400, "words"),
         ("After that we sat down and talked about all the", "middle of a sentence"),
     ],
@@ -184,6 +187,51 @@ def test_rewrites_must_keep_the_meaning():
     assert not usable_rewrite(q, names[q.thread], f"what were the 6 plans for {q.thread} in {month}?")
     answer = dataclasses.replace(q, required=[["blue"]])
     assert not usable_rewrite(answer, names[q.thread], f"was {q.thread} blue in {month}?")
+
+
+def test_rewrites_must_ask_for_the_same_kind_of_answer():
+    _, questions, names = load_plan("test")
+    by_id = {q.id: q for q in questions}
+    for name, rewrite in {
+        "ecology-1-q05": "Who's helping with the Skelling moth transect?",
+        "travel-1-q11": "Who has the phone extension of the person organizing the Bergen weekend?",
+        "travel-6-q06": "When does the Galway road trip start in June 2025?",
+        "travel-0-q04": "When does the Azores week begin?",
+    }.items():
+        assert not usable_rewrite(by_id[name], names[by_id[name].thread], rewrite), name
+    contact = by_id["travel-0-q12"]
+    assert usable_rewrite(contact, names[contact.thread], contact.text.replace("Who is", "Who's"))
+
+
+def test_placeholders_are_removed_without_touching_other_text():
+    assert remove_placeholders("Dear [Name],\n\nAll good.\n\nBest,  \n[Your Name]  \n2025-10-12") == (
+        "Dear,\n\nAll good.\n\nBest,  \n2025-10-12"
+    )
+    assert remove_placeholders("It takes [1] day.") == "It takes [1] day."
+
+
+def test_corrections_change_only_what_they_name():
+    _, questions, _ = load_plan("test")
+    raw = [dataclasses.asdict(q) | {"text": f"reworded {q.id}?"} for q in questions]
+    corrections = {
+        "planned_wording": [[questions[0].id]],
+        "questions": {questions[1].id: "New?"},
+        "documents": {"a": ["old", "new"]},
+    }
+    fixed = correct_questions(raw, questions, corrections)
+    assert [q.text for q in fixed[:3]] == [questions[0].text, "New?", f"reworded {questions[2].id}?"]
+    assert [q.required for q in fixed] == [q.required for q in questions]
+    row = {
+        "id": "a",
+        "library": "x",
+        "title": "t",
+        "day": "2025-01-01",
+        "text": "an old text",
+        "origin": "written",
+    }
+    assert correct_documents([row], corrections)[0].text == "an new text"
+    with pytest.raises(ValueError, match="exactly once"):
+        correct_documents([row | {"text": "nothing"}], corrections)
 
 
 @pytest.fixture

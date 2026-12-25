@@ -114,7 +114,10 @@ class ValueMaker:
         if name in ("number", "plain"):
             low, high, unit = rest.split(" ", 2)
             n = self._number(int(low), int(high))
-            return Value(f"{n} {unit}", (n,)) if name == "number" else Value(n.replace(",", ""), (n,))
+            if name == "number":
+                return Value(f"{n} {unit}", (n,))
+            plain = n.replace(",", "")
+            return Value(plain, tuple(dict.fromkeys((plain, n))))
         if name == "money":
             low, high, step = map(int, rest.split())
             n = self._number(low, high, step)

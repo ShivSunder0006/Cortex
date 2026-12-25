@@ -21,6 +21,8 @@ _MONTH = "|".join(MONTHS)
 _DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
 _DATE = re.compile(rf"\b{_DAY}(?: of)? ({_MONTH})\b|\b({_MONTH}) {_DAY}\b", re.IGNORECASE)
 _NUMBER = re.compile(r"\d")
+# "[Your Name]" and the like, which models leave in letters.
+_PLACEHOLDER = re.compile(r"\[[A-Za-z][A-Za-z ']*\]")
 MIN_WORDS, MAX_WORDS = 60, 320
 
 
@@ -28,6 +30,18 @@ def split_dates(text: str) -> tuple[set[tuple[int, str]], str]:
     """All day-and-month dates, and the text without them. "23 April" is then not mistaken for 23."""
     found = {(int(m[1] or m[4]), (m[2] or m[3]).lower()) for m in _DATE.finditer(text)}
     return found, _DATE.sub(" ", text)
+
+
+def remove_placeholders(text: str) -> str:
+    """Drops "[Your Name]" and similar gaps. A line that only held a gap disappears."""
+    lines = []
+    for line in text.split("\n"):
+        kept = (
+            re.sub(r"\s+([,.!?])", r"\1", _PLACEHOLDER.sub("", line)) if _PLACEHOLDER.search(line) else line
+        )
+        if kept.strip() or not line.strip():
+            lines.append(kept)
+    return "\n".join(lines).strip()
 
 
 def problems(document: PlannedDocument, text: str) -> list[str]:
@@ -64,6 +78,7 @@ def problems(document: PlannedDocument, text: str) -> list[str]:
         # Numbers are already covered above. Checking them again would trip over shared digits.
         if not value.replace(",", "").replace(".", "").isdigit() and contains(rest, value):
             out.append(f'Do not mention "{value}".')
+    out += [f'Do not leave a gap like "{g}".' for g in _PLACEHOLDER.findall(text)]
     lower = text.lower()
     out += [f'Do not write about "{s}".' for s in document.signals if s in lower]
     return out
@@ -146,6 +161,12 @@ def question_prompt(question: Question) -> Messages:
 def usable_rewrite(question: Question, topic_names: Sequence[str], rewrite: str) -> bool:
     """A rewrite has to keep what identifies the question, and must not give away the answer."""
     if "\n" in rewrite or not rewrite.endswith("?") or not 3 <= len(rewrite.split()) <= 30:
+        return False
+    asks, asked = rewrite.lower(), question.text.lower()
+    # "How many help?" must not become "Who helps?", and "in June, what was the date?" not "When is it?".
+    if asks.startswith("who") and not asked.startswith(("who", "which photographer")):
+        return False
+    if asks.startswith("when") and not re.match(r"when|on which date|what is the (?!.*time)", asked):
         return False
     numbers = {w for w in words(rewrite) if _NUMBER.search(w)}
     if not numbers <= set(words(question.text)):
