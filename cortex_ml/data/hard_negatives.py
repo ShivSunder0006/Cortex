@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -31,6 +32,8 @@ from cortex_ml.evaluate.answers import words
 from cortex_ml.retrieval.keyword import KeywordIndex
 from cortex_ml.train.common import write_report
 
+# A search for facts, not advice. The review showed that such a question fits several notes equally well.
+ADVICE = re.compile(r"\b(best|ideal|suitable|recommend\w*|should|would)\b", re.IGNORECASE)
 BLOCK = 20_000  # texts per saved file of vectors
 
 
@@ -124,7 +127,7 @@ def load(config: dict) -> tuple[list[dict], list[Question]]:
     notes = {n["id"]: add(n["title"], n["text"], n["library"]) for n in read_jsonl(folder / "notes.jsonl")}
     asked = list(questions.values())
     for q in read_jsonl(folder / "questions.jsonl"):
-        if q["documents"]:
+        if q["documents"] and not ADVICE.search(q["text"]):
             held = {plain(v) for value in q["required"] for v in value}
             right, never = ([notes[d] for d in q[k]] for k in ("documents", "other_time_documents"))
             asked.append(Question(q["text"], "notes", right, set(never), held, q["library"]))

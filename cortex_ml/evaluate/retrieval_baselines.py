@@ -180,7 +180,8 @@ def main() -> None:
     for name, m in config["models"].items():
         if args.models and name not in args.models:
             continue
-        folder = model_folder(name, m["repo"], m["commit"])
+        # `path` is a model we trained, the others are downloaded.
+        folder = Path(m["path"]) if "path" in m else model_folder(name, m["repo"], m["commit"])
         spec = EmbedderSpec(name, str(folder), m["pooling"], m["max_tokens"], m.get("query_prefix", ""))
         embedder = Embedder(spec)
         for set_name, data in sets.items():

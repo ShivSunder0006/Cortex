@@ -1,0 +1,97 @@
+{
+  "reviewed": 100,
+  "really_answers": 2,
+  "question_too_vague": 12,
+  "reviewed_by_source": {
+    "squad": 30,
+    "notes": 40,
+    "hotpot": 30
+  },
+  "marked": [
+    {
+      "source": "squad",
+      "question": "Who did Louis name as his heir?",
+      "passage": "Louis Bonaparte",
+      "note": "vague"
+    },
+    {
+      "source": "notes",
+      "question": "What is the primary technique practiced at Raven Whisper Dojo?",
+      "passage": "Raven Whisper Dojo Notes",
+      "note": "The passage says everyone at the dojo trains to master silent movement and precision."
+    },
+    {
+      "source": "notes",
+      "question": "What kind of facility would best support a research and consultation center focused on creating optimal equine diets?",
+      "passage": "Equine Nutrition Hub Update",
+      "note": "vague"
+    },
+    {
+      "source": "squad",
+      "question": "What was the main reason for the latest schism?",
+      "passage": "Philosophy of space and time",
+      "note": "vague"
+    },
+    {
+      "source": "hotpot",
+      "question": "At the 2014 Asian Games which sport had more team events?",
+      "passage": "Aquatics at the 1969 Southeast Asian Games",
+      "note": "vague"
+    },
+    {
+      "source": "hotpot",
+      "question": "Were Pavel Alexandrov and Valentin Turchin were both what?",
+      "passage": "Pavel Křížkovský",
+      "note": "vague"
+    },
+    {
+      "source": "squad",
+      "question": "What are the 73 members of the house are appropriated among?",
+      "passage": "Taktisches Luftwaffengeschwader 73",
+      "note": "vague"
+    },
+    {
+      "source": "notes",
+      "question": "What kind of location is best for a program that connects professional basketball players with high school coaches?",
+      "passage": "Pro Coach Mentorship Update",
+      "note": "vague"
+    },
+    {
+      "source": "squad",
+      "question": "What was one subject that Avicenna further developed?",
+      "passage": "Avicenna",
+      "note": "Avicenna developed experimental methods for scientific inquiry, extending Aristotle's work."
+    },
+    {
+      "source": "hotpot",
+      "question": "What former Australian rules footballer finished runner up in the 2005 AFL season?",
+      "passage": "Matthew Powell (Australian footballer)",
+      "note": "vague"
+    },
+    {
+      "source": "hotpot",
+      "question": "Which company is based in the same city where a British and Hong Kong entrepreneur served as an unoffical member of the Executive Council and the Legislative Council?",
+      "passage": "Laura Cha",
+      "note": "vague"
+    },
+    {
+      "source": "hotpot",
+      "question": "What is is a United States federal statute enacted by the 111th United States Congress and signed into law by President Barack Obama, who at the time the Deputy White House Chief of Staff for Implementation for U.S. President Barack Obama made this one of her major projects?",
+      "passage": "Law of the United States",
+      "note": "vague"
+    },
+    {
+      "source": "notes",
+      "question": "What kind of setting is best for a community garden with shared compost and raised beds?",
+      "passage": "Sunrise Square Update",
+      "note": "vague"
+    },
+    {
+      "source": "squad",
+      "question": "What do outside lawyers take infringers to court for?",
+      "passage": "Copyright infringement",
+      "note": "vague"
+    }
+  ],
+  "reviewed_before": "questions that ask for advice were removed"
+}

@@ -117,8 +117,8 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 |---|---|---|---|
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
-| 3 | Hard negatives | Laptop, fast enough | **Made,** see [below](#hard-negatives). 100 have to be read by hand, at most 5 may really be correct answers |
-| 4 | Teacher | Kaggle | Gate row 1 |
+| 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
+| 4 | Teacher | Kaggle | Gate row 1. `kaggle/04_train_teacher.ipynb` is ready to run |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
@@ -161,13 +161,18 @@ read by hand were good (80%). The ten problems are in `reports/notes_review.json
 
 ### Hard negatives
 
-`cortex_ml/data/hard_negatives.py` finds up to 4 wrong passages for each of 183,122 questions, and all 4 for more than 99%.
+`cortex_ml/data/hard_negatives.py` finds up to 4 wrong passages for each of 182,885 questions, and all 4 for more than 99%.
 It took about half an hour on the laptop. Counts are in `reports/data/hard_negatives.json`.
 
 - A passage that holds the answer text is never used as wrong. Notes with an older value of the same fact are left out too.
 - In the public sets, a passage that Granite scores as high as the best right one is dropped. HotpotQA has two right articles,
   and the weaker one often looks unrelated, so the stronger one sets the limit.
-- Our notes are only 3% of all pairs, less than planned. Their weight in training is chosen on CortexBench dev.
+- Of 100 read by hand, 2 were really correct answers and 12 belonged to questions too vague to judge
+  (`reports/negatives_review.json`). After that, 237 questions about our notes that ask for advice, such as "what is best
+  for", were removed.
+- Our notes are only 3% of all pairs, less than planned. The teacher is trained twice, with the notes shown once and four
+  times per epoch, and CortexBench dev decides. HotpotQA is cut to 90,000 pairs, because a laptop trial was slower than
+  estimated.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

@@ -1,6 +1,6 @@
 {
-  "finished_at": "2026-12-26T04:34:17+00:00",
-  "git_commit": "21a7068fef6a01496566d70b9433f2a70ea31a73",
+  "finished_at": "2026-12-26T05:46:50+00:00",
+  "git_commit": "433330e6b74e2a6bc13d5e2fdbbf6b92a9255be5",
   "config": {
     "model": {
       "name": "granite-embedding-small",
@@ -18,12 +18,17 @@
     "margin": 0.02,
     "same_passage": 0.97
   },
+  "made_from": {
+    "pairs": "e2855154e97225e735902eda4b6e1d1aef6ae639bf26d8451a6687379d65a874",
+    "notes": "5a6594b430b8fe9b0858e947d75f9bfed4c209691a60063a3e88bebe53e5711e",
+    "questions": "f24a9080244323f39e73f908f6ee996f8f5a5669159ed07d94089317465d396a"
+  },
   "passages": 127441,
-  "questions": 183122,
+  "questions": 182885,
   "rows": {
     "squad": 86660,
     "hotpot": 177434,
-    "notes": 8583
+    "notes": 8255
   },
   "questions_by_number_found": {
     "squad": {
@@ -41,16 +46,11 @@
       "4": 90274
     },
     "notes": {
-      "4": 6138
+      "4": 5901
     }
   },
   "sha256": {
-    "hard.jsonl": "a3ae14aadd9518786e587214dea709a7dd23895ef4d891a5dfba55ed2b0fd045",
+    "hard.jsonl": "bc17e42e318b2d68ef5f9bc94364e7fa981aacc891686fe6160a792adbab5e01",
     "passages.jsonl": "8454d2a9aa6c6edcbcb8a0ba57979965b681ccce570b82b12b05b862de54356d"
-  },
-  "made_from": {
-    "pairs": "e2855154e97225e735902eda4b6e1d1aef6ae639bf26d8451a6687379d65a874",
-    "notes": "5a6594b430b8fe9b0858e947d75f9bfed4c209691a60063a3e88bebe53e5711e",
-    "questions": "f24a9080244323f39e73f908f6ee996f8f5a5669159ed07d94089317465d396a"
   }
 }

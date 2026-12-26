@@ -20,6 +20,7 @@ def train(tmp_path):
     rows = [
         {
             "question": f"which {words[i % 12]} is number {i}?",
+            "source": "squad",
             "title": f"Page {i}",
             "text": f"The {words[i % 12]} has number {i}.",
             "wrong": [{"title": "", "text": f"Nothing about {i}, but about {words[(i + 5) % 12]}."}],
@@ -33,7 +34,8 @@ def train(tmp_path):
         "tiny_random_model": {
             "hidden_size": 32, "intermediate_size": 64, "num_attention_heads": 2,
         },
-        "pairs": str(pairs), "negatives": 1, "batch_per_gpu": 4, "mini_batch": 2, "max_tokens": 32,
+        "pairs": str(pairs), "passages": None, "at_most": {}, "negatives": 1,
+        "batch_per_gpu": 4, "mini_batch": 2, "max_tokens": 32,
         "log_every": 2, "save_every": 4, "probe_steps": 2, "max_minutes": 5, "output": str(tmp_path / "run"),
     }  # fmt: skip
 
@@ -78,12 +80,13 @@ def test_stops_on_a_broken_loss(train):
 
 def test_two_processes_with_passages_named_by_number(train, tmp_path):
     passages = [{"title": f"Page {i}", "text": f"Sensor {i} is in the park."} for i in range(120)]
-    rows = [{"question": f"where is {i}?", "right": i, "wrong": [(i + 1) % 120]} for i in range(120)]
+    rows = [{"question": f"where is {i}?", "right": i, "wrong": [(i + 1) % 120, (i + 2) % 120],
+             "source": "notes" if i < 10 else "squad"} for i in range(120)]  # fmt: skip
     for name, lines in (("passages", passages), ("hard", rows)):
         text = "".join(json.dumps(line) + "\n" for line in lines)
         (tmp_path / f"{name}.jsonl").write_text(text, encoding="utf-8")
     files = {"pairs": str(tmp_path / "hard.jsonl"), "passages": str(tmp_path / "passages.jsonl")}
-    done, report = train(processes=2, max_steps=8, **files)
+    done, report = train(processes=2, max_steps=8, repeat={"notes": 3}, at_most={"squad": 100}, **files)
     assert done.returncode == 0, done.stderr[-12000:]
     assert (report["processes"], report["final_step"]) == (2, 8)
-    assert done.stdout.count("2 processes, 120 rows") == 1  # known from the start, and one of them leads
+    assert done.stdout.count("2 processes, 130 rows") == 1  # known from the start, and one of them leads

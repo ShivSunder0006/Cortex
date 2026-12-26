@@ -13,13 +13,14 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import time
 from pathlib import Path
 
 import torch
 import yaml
 from accelerate import PartialState
-from datasets import Dataset, load_dataset
+from datasets import Dataset, concatenate_datasets, load_dataset
 from sentence_transformers.sentence_transformer import (
     SentenceTransformer,
     SentenceTransformerTrainer,
@@ -62,6 +63,8 @@ def load_pairs(config: dict, state: PartialState) -> Dataset:
     """Rows of texts: question, right passage, then `negatives` wrong ones.
 
     With `passages`, the pairs name their passages by line number in that file. See hard_negatives.py.
+    `at_most` keeps a random part of a large source. `repeat` shows a source several times per epoch,
+    each time with the next of its wrong passages.
     """
     count = config.get("negatives", 0)
     stored = read_jsonl(Path(config["passages"])) if config.get("passages") else None
@@ -82,6 +85,21 @@ def load_pairs(config: dict, state: PartialState) -> Dataset:
             rows = rows.select(range(limit))
         if count:
             rows = rows.filter(lambda r: len(r["wrong"]) >= count)
+        for source, most in (config.get("at_most") or {}).items():
+            place = [i for i, s in enumerate(rows["source"]) if s == source]
+            dropped = set(random.Random(config["seed"]).sample(place, max(0, len(place) - most)))
+            rows = rows.select([i for i in range(len(rows)) if i not in dropped])
+        copies = [rows]
+        for source, times in (config.get("repeat") or {}).items():
+            own = rows.filter(lambda r, source=source: r["source"] == source)
+            for turn in range(1, times):
+
+                def turned(row: dict, start: int = turn * count) -> dict:
+                    start %= max(1, len(row["wrong"]))
+                    return {"wrong": row["wrong"][start:] + row["wrong"][:start]}
+
+                copies.append(own.map(turned) if count else own)
+        rows = concatenate_datasets(copies)
         return rows.map(texts, remove_columns=rows.column_names)
 
 

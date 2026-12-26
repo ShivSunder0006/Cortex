@@ -5,8 +5,13 @@ model:
   repo: ibm-granite/granite-embedding-small-english-r2
   commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
   pooling: CLS
-pairs: data/train/pairs.jsonl   # becomes the file with hard negatives (task 3)
-negatives: 0
+pairs: data/train/hard.jsonl
+passages: data/train/passages.jsonl
+negatives: 2            # wrong passages per question, of the 4 that were found
+at_most:
+  hotpot: 90000         # about half of its pairs, to save GPU time
+repeat:
+  notes: 1              # how often our notes are shown per epoch. The notebook also trains with 4
 seed: 13
 batch_per_gpu: 128
 mini_batch: 32          # how many texts are in GPU memory at once

@@ -51,6 +51,8 @@ def test_whole_run(tmp_path, monkeypatch):
                                            ("b", "It is heavy.")])]  # fmt: skip
     asked = [{"library": "a", "text": "What does the kiln cost now?", "required": [["50"]],
               "documents": ["n-0"], "other_time_documents": ["n-1"]},
+             {"library": "a", "text": "Which kiln would be best?", "required": [["50"]],
+              "documents": ["n-0"], "other_time_documents": []},
              {"library": "a", "text": "Who built it?", "required": [], "documents": [],
               "other_time_documents": []}]  # fmt: skip
     for name, rows in [("pairs", pairs), ("notes", notes), ("questions", asked)]:
