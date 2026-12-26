@@ -1,0 +1,40 @@
+# Gate row 1 of Phase 2: the trained teacher against stock Granite.
+# Both versions were scored on cortexbench-dev only. teacher-notes4 was chosen there (0.729 against 0.722, and 0.753
+# against 0.751 with keywords), before any test set was scored. Only teacher-notes4 is scored on the other sets.
+# The models come from kaggle/04_train_teacher.ipynb and are not in the repository.
+datasets:
+  scifact:
+    repo: BeIR/scifact
+    commit: b3b5335604bf5ee3c4447671af975ea25143d4f5
+    qrels_commit: 2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029
+  nfcorpus:
+    repo: BeIR/nfcorpus
+    commit: b5026a0e96e8a7ac4f95f482a596389289d46269
+    qrels_commit: a451b3b26d3ae1358f259c1a3a4dd61fcea35a65
+  fiqa:
+    repo: BeIR/fiqa
+    commit: 979c07a7cb5ccc6ca009792241fa1250b98055dd
+    qrels_commit: 252958f2d646e22cab6d0c72dd3f0d5de6d0655a
+  cortexbench-dev:
+    folder: runs/bench/dev
+  cortexbench-test:
+    folder: runs/bench/test
+chunk_tokenizer:
+  name: ettin-encoder-17m
+  repo: jhu-clsp/ettin-encoder-17m
+  commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+models:
+  granite-embedding-small:
+    repo: ibm-granite/granite-embedding-small-english-r2
+    commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+    pooling: CLS
+    max_tokens: 512
+  teacher-notes1:
+    path: runs/teacher/teacher/teacher-notes1
+    pooling: CLS
+    max_tokens: 512
+  teacher-notes4:
+    path: runs/teacher/teacher/teacher-notes4
+    pooling: CLS
+    max_tokens: 512
+reference: granite-embedding-small

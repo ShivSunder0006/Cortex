@@ -118,7 +118,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
-| 4 | Teacher | Kaggle | Gate row 1. `kaggle/04_train_teacher.ipynb` is ready to run |
+| 4 | Teacher | Kaggle | **Trained, gate row 1 failed,** see [below](#teacher-first-result) |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
@@ -173,6 +173,25 @@ It took about half an hour on the laptop. Counts are in `reports/data/hard_negat
 - Our notes are only 3% of all pairs, less than planned. The teacher is trained twice, with the notes shown once and four
   times per epoch, and CortexBench dev decides. HotpotQA is cut to 90,000 pairs, because a laptop trial was slower than
   estimated.
+
+### Teacher, first result
+
+`teacher-notes4` (notes shown four times) was chosen on CortexBench dev: 0.729 against 0.722 for `teacher-notes1`, a
+difference too small to be sure of. Only the chosen one was scored on the test sets, once. **It fails gate row 1:** better on
+our questions, too much worse on all three public sets.
+
+| nDCG@10, vectors alone | Stock Granite | Teacher | Difference | 95% interval | Gate |
+|---|---:|---:|---:|---|---|
+| CortexBench test | 0.722 | 0.752 | +0.030 | +0.005 to +0.055 | Pass |
+| SciFact | 0.743 | 0.725 | -0.019 | -0.040 to +0.002 | Fail |
+| NFCorpus | 0.368 | 0.342 | -0.026 | -0.039 to -0.013 | Fail |
+| FiQA | 0.405 | 0.351 | -0.055 | -0.069 to -0.040 | Fail |
+
+- Together with keywords it reaches 0.784 on CortexBench test, against 0.760 for stock Granite with keywords. On FiQA it stays
+  behind with keywords too (0.355 against 0.374).
+- Likely reason, not tested: the training data is only Wikipedia questions and personal notes, so knowledge of other topics
+  is lost.
+- Tables: `reports/retrieval/teacher/`, made with `configs/retrieval_teacher.yaml`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
