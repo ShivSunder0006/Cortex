@@ -76,7 +76,14 @@ def test_stops_on_a_broken_loss(train):
     assert report is None
 
 
-def test_two_processes(train):
-    done, report = train(processes=2, max_steps=8)
-    assert done.returncode == 0, done.stderr[-3000:]
+def test_two_processes_with_passages_named_by_number(train, tmp_path):
+    passages = [{"title": f"Page {i}", "text": f"Sensor {i} is in the park."} for i in range(120)]
+    rows = [{"question": f"where is {i}?", "right": i, "wrong": [(i + 1) % 120]} for i in range(120)]
+    for name, lines in (("passages", passages), ("hard", rows)):
+        text = "".join(json.dumps(line) + "\n" for line in lines)
+        (tmp_path / f"{name}.jsonl").write_text(text, encoding="utf-8")
+    files = {"pairs": str(tmp_path / "hard.jsonl"), "passages": str(tmp_path / "passages.jsonl")}
+    done, report = train(processes=2, max_steps=8, **files)
+    assert done.returncode == 0, done.stderr[-12000:]
     assert (report["processes"], report["final_step"]) == (2, 8)
+    assert done.stdout.count("2 processes, 120 rows") == 1  # known from the start, and one of them leads

@@ -31,6 +31,7 @@ from sentence_transformers.sentence_transformer.training_args import BatchSample
 from transformers import AutoConfig, AutoModel, TrainerCallback
 
 from cortex_ml.data.hub import model_folder
+from cortex_ml.data.retrieval_sets import read_jsonl
 from cortex_ml.train.common import Budget, HubMirror, latest_checkpoint, mark_complete, write_report
 
 PREFIX = "checkpoint"  # The trainer's own name for its folders.
@@ -41,8 +42,10 @@ def build(config: dict, state: PartialState) -> SentenceTransformer:
     with state.main_process_first():
         folder = Path(m["path"]) if "path" in m else model_folder(m["name"], m["repo"], m["commit"])
     if shape := config.get("tiny_random_model"):  # lets the test suite run this file on a CPU in seconds
-        tiny = Path(config["output"]) / f"tiny-{state.process_index}"
-        AutoModel.from_config(AutoConfig.from_pretrained(folder, **shape)).save_pretrained(tiny)
+        tiny = Path(config["output"]) / "tiny"
+        if state.is_main_process:
+            AutoModel.from_config(AutoConfig.from_pretrained(folder, **shape)).save_pretrained(tiny)
+        state.wait_for_everyone()
         encoder = Transformer(
             str(tiny), tokenizer_name_or_path=str(folder), max_seq_length=config["max_tokens"]
         )
@@ -56,15 +59,22 @@ def build(config: dict, state: PartialState) -> SentenceTransformer:
 
 
 def load_pairs(config: dict, state: PartialState) -> Dataset:
-    """Rows of texts: question, right passage, then `negatives` wrong ones."""
+    """Rows of texts: question, right passage, then `negatives` wrong ones.
+
+    With `passages`, the pairs name their passages by line number in that file. See hard_negatives.py.
+    """
     count = config.get("negatives", 0)
+    stored = read_jsonl(Path(config["passages"])) if config.get("passages") else None
 
     def texts(row: dict) -> dict:
         def passage(p: dict) -> str:
             return f"{p['title']}\n{p['text']}" if p["title"] else p["text"]  # as in embedding_text()
 
-        out = {"question": row["question"], "right": passage(row)}
-        return out | {f"wrong_{i}": passage(row["wrong"][i]) for i in range(count)}
+        right, wrong = (row, row["wrong"][:count]) if count else (row, [])
+        if stored is not None:
+            right, wrong = stored[row["right"]], [stored[i] for i in wrong]
+        out = {"question": row["question"], "right": passage(right)}
+        return out | {f"wrong_{i}": passage(p) for i, p in enumerate(wrong)}
 
     with state.main_process_first():
         rows = load_dataset("json", data_files=config["pairs"], split="train")
@@ -129,10 +139,20 @@ class Guard(TrainerCallback):
 
 def fingerprint(config: dict) -> str:
     """What must be the same for a run to be continued. Time limits and places may change."""
-    free = {"max_minutes", "output", "hub_repo", "save_every", "probe_steps", "pairs", "max_steps"}
+    free = {
+        "max_minutes",
+        "output",
+        "hub_repo",
+        "save_every",
+        "probe_steps",
+        "pairs",
+        "passages",
+        "max_steps",
+    }
     kept = {k: v for k, v in config.items() if k not in free}
-    pairs = hashlib.sha256(Path(config["pairs"]).read_bytes()).hexdigest()
-    return hashlib.sha256(json.dumps([kept, pairs], sort_keys=True).encode()).hexdigest()[:16]
+    files = [config[k] for k in ("pairs", "passages") if config.get(k)]
+    data = [hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files]
+    return hashlib.sha256(json.dumps([kept, *data], sort_keys=True).encode()).hexdigest()[:16]
 
 
 def main() -> None:
@@ -142,7 +162,8 @@ def main() -> None:
     parser.add_argument("config", type=Path)
     config = yaml.safe_load(parser.parse_args().config.read_text(encoding="utf-8"))
     budget = Budget(config["max_minutes"])
-    state = PartialState()
+    # Without a GPU, accelerate only connects the processes when it is told to use the CPU.
+    state = PartialState(cpu=not torch.cuda.is_available())
     folder = Path(config["output"])
     checkpoints = folder / "checkpoints" / config["run"]
     mirror = HubMirror(config.get("hub_repo") if state.is_main_process else None, config["run"])
@@ -160,6 +181,8 @@ def main() -> None:
 
     model = build(config, state)
     pairs = load_pairs(config, state)
+    if state.is_main_process:
+        print(f"{state.num_processes} processes, {len(pairs):,} rows", flush=True)
     loss = CachedMultipleNegativesRankingLoss(
         model,
         scale=config["scale"],

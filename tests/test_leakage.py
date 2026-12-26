@@ -79,6 +79,16 @@ def test_tidy_drops_repeats_and_scraps():
 @pytest.mark.parametrize("report", sorted(Path("reports/data").glob("*.json")), ids=lambda p: p.stem)
 def test_written_training_sets_were_checked_against_every_test_set(report):
     manifest = json.loads(report.read_text(encoding="utf-8"))
+    if (
+        "made_from" in manifest
+    ):  # New combinations of texts that were checked, so they must be the same texts.
+        checked = {
+            "pairs": json.loads(Path("reports/data/pairs.json").read_text(encoding="utf-8"))["sha256"],
+            **{Path(name).stem: digest for name, digest in
+               json.loads(Path("reports/data/notes.json").read_text(encoding="utf-8"))["sha256"].items()},
+        }  # fmt: skip
+        assert manifest["made_from"] == checked
+        return
     assert manifest["remaining_leaks"] == 0
     assert set(required_sets()) <= set(manifest["checked_against"])
 

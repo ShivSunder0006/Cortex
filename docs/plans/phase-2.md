@@ -117,7 +117,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 |---|---|---|---|
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
-| 3 | Hard negatives | Kaggle | 100 read by hand, at most 5 are really correct answers |
+| 3 | Hard negatives | Laptop, fast enough | **Made,** see [below](#hard-negatives). 100 have to be read by hand, at most 5 may really be correct answers |
 | 4 | Teacher | Kaggle | Gate row 1 |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
@@ -133,7 +133,9 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 - A 50-step run on the laptop GPU was killed after step 20 and continued. Its weights differ from an uninterrupted
   run by at most 0.00015.
 - The run stops by itself if the loss is not a number, if the first 100 steps show that the time limit is too short, or if
-  a checkpoint belongs to other settings. Two processes together were tested on the CPU.
+  a checkpoint belongs to other settings.
+- Two processes together are tested on the CPU. Until 2026-12-26 that test did not share negatives between the processes,
+  because each one believed it was alone. This affected only runs without a GPU, and is fixed.
 
 ### How the notes are made
 
@@ -147,7 +149,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 ### What came out
 
 4,957 notes and 7,773 questions (52% of those planned) passed the checks. None was found in a test set. 41 of 51 questions
-read by hand were good (80%). The ten problems are in `reports/data/notes-review.json`.
+read by hand were good (80%). The ten problems are in `reports/notes_review.json`.
 
 - **Search training uses them.** In all eight answerable problem questions, the planned note is still the one to find. The
   question or its short answer was wrong or vague, for example "54" without "hours".
@@ -156,6 +158,16 @@ read by hand were good (80%). The ten problems are in `reports/data/notes-review
 - About 660 notes tell a future date as if it were past, because the program chose dates without looking at the day of the
   note. 93 notes contain the day itself as in our request. Both are left out of answer training.
 - Questions about earlier times are 9% of the data instead of 15%.
+
+### Hard negatives
+
+`cortex_ml/data/hard_negatives.py` finds up to 4 wrong passages for each of 183,122 questions, and all 4 for more than 99%.
+It took about half an hour on the laptop. Counts are in `reports/data/hard_negatives.json`.
+
+- A passage that holds the answer text is never used as wrong. Notes with an older value of the same fact are left out too.
+- In the public sets, a passage that Granite scores as high as the best right one is dropped. HotpotQA has two right articles,
+  and the weaker one often looks unrelated, so the stronger one sets the limit.
+- Our notes are only 3% of all pairs, less than planned. Their weight in training is chosen on CortexBench dev.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

@@ -1,0 +1,15 @@
+# Phase 2, task 3: wrong passages that look right. Runs on the laptop GPU.
+model:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+  max_tokens: 320
+pairs: data/train/pairs.jsonl
+pairs_config: configs/training_pairs.yaml   # for the answers, which pairs.jsonl does not hold
+notes: data/notes
+candidates: 50          # from keywords and from Granite, each
+keep: 4
+common_word: 0.02       # question words found in more passages than this share are not searched for
+margin: 0.02            # public data: a passage this close to the right one, or above it, may be an unlabelled answer
+same_passage: 0.97      # a passage this similar to the right one counts as the same text

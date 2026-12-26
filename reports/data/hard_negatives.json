@@ -1,0 +1,56 @@
+{
+  "finished_at": "2026-12-26T04:34:17+00:00",
+  "git_commit": "21a7068fef6a01496566d70b9433f2a70ea31a73",
+  "config": {
+    "model": {
+      "name": "granite-embedding-small",
+      "repo": "ibm-granite/granite-embedding-small-english-r2",
+      "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+      "pooling": "CLS",
+      "max_tokens": 320
+    },
+    "pairs": "data/train/pairs.jsonl",
+    "pairs_config": "configs/training_pairs.yaml",
+    "notes": "data/notes",
+    "candidates": 50,
+    "keep": 4,
+    "common_word": 0.02,
+    "margin": 0.02,
+    "same_passage": 0.97
+  },
+  "passages": 127441,
+  "questions": 183122,
+  "rows": {
+    "squad": 86660,
+    "hotpot": 177434,
+    "notes": 8583
+  },
+  "questions_by_number_found": {
+    "squad": {
+      "0": 119,
+      "1": 78,
+      "2": 60,
+      "3": 82,
+      "4": 86285
+    },
+    "hotpot": {
+      "0": 17,
+      "1": 18,
+      "2": 32,
+      "3": 19,
+      "4": 90274
+    },
+    "notes": {
+      "4": 6138
+    }
+  },
+  "sha256": {
+    "hard.jsonl": "a3ae14aadd9518786e587214dea709a7dd23895ef4d891a5dfba55ed2b0fd045",
+    "passages.jsonl": "8454d2a9aa6c6edcbcb8a0ba57979965b681ccce570b82b12b05b862de54356d"
+  },
+  "made_from": {
+    "pairs": "e2855154e97225e735902eda4b6e1d1aef6ae639bf26d8451a6687379d65a874",
+    "notes": "5a6594b430b8fe9b0858e947d75f9bfed4c209691a60063a3e88bebe53e5711e",
+    "questions": "f24a9080244323f39e73f908f6ee996f8f5a5669159ed07d94089317465d396a"
+  }
+}
