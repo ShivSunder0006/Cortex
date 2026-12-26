@@ -3,7 +3,8 @@
     accelerate launch --num_processes 2 -m cortex_ml.train.embedder configs/train_teacher.yaml
 
 Needs the packages in kaggle/requirements-train.txt. Every other right passage in the batch, on both GPUs,
-counts as a wrong one. The run saves regularly and continues from the last save, also in a new session.
+counts as a wrong one. With `vectors` in the config, the model learns from a teacher, see distill.py.
+The run saves regularly and continues from the last save, also in a new session.
 It stops early if the loss is not a number, or if the first steps show that the time limit is too short.
 """
 
@@ -17,6 +18,7 @@ import random
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import yaml
 from accelerate import PartialState
@@ -34,6 +36,8 @@ from transformers import AutoConfig, AutoModel, TrainerCallback
 from cortex_ml.data.hub import model_folder
 from cortex_ml.data.retrieval_sets import read_jsonl
 from cortex_ml.train.common import Budget, HubMirror, latest_checkpoint, mark_complete, write_report
+from cortex_ml.train.distill import DistillLoss
+from cortex_ml.train.teacher_vectors import passage_text, question_rows
 
 PREFIX = "checkpoint"  # The trainer's own name for its folders.
 
@@ -68,16 +72,17 @@ def load_pairs(config: dict, state: PartialState) -> Dataset:
     """
     count = config.get("negatives", 0)
     stored = read_jsonl(Path(config["passages"])) if config.get("passages") else None
+    asked = question_rows(Path(config["pairs"]), len(stored)) if config.get("vectors") else None
 
     def texts(row: dict) -> dict:
-        def passage(p: dict) -> str:
-            return f"{p['title']}\n{p['text']}" if p["title"] else p["text"]  # as in embedding_text()
-
         right, wrong = (row, row["wrong"][:count]) if count else (row, [])
         if stored is not None:
             right, wrong = stored[row["right"]], [stored[i] for i in wrong]
-        out = {"question": row["question"], "right": passage(right)}
-        return out | {f"wrong_{i}": passage(p) for i, p in enumerate(wrong)}
+        out = {"question": row["question"], "right": passage_text(right)}
+        out |= {f"wrong_{i}": passage_text(p) for i, p in enumerate(wrong)}
+        if asked is not None:  # where the teacher's vectors of these texts are
+            out["label"] = [asked[row["question"]], row["right"], *row["wrong"][:count]]
+        return out
 
     with state.main_process_first():
         rows = load_dataset("json", data_files=config["pairs"], split="train")
@@ -165,10 +170,13 @@ def fingerprint(config: dict) -> str:
         "probe_steps",
         "pairs",
         "passages",
+        "vectors",
         "max_steps",
     }
     kept = {k: v for k, v in config.items() if k not in free}
     files = [config[k] for k in ("pairs", "passages") if config.get(k)]
+    if config.get("vectors"):
+        files.append(Path(config["vectors"]) / "vectors.npy")
     data = [hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files]
     return hashlib.sha256(json.dumps([kept, *data], sort_keys=True).encode()).hexdigest()[:16]
 
@@ -201,12 +209,16 @@ def main() -> None:
     pairs = load_pairs(config, state)
     if state.is_main_process:
         print(f"{state.num_processes} processes, {len(pairs):,} rows", flush=True)
-    loss = CachedMultipleNegativesRankingLoss(
-        model,
-        scale=config["scale"],
-        mini_batch_size=config["mini_batch"],
-        gather_across_devices=state.num_processes > 1,
-    )
+    options = {
+        "scale": config["scale"],
+        "mini_batch_size": config["mini_batch"],
+        "gather_across_devices": state.num_processes > 1,
+    }
+    if config.get("vectors"):
+        teacher = torch.from_numpy(np.load(Path(config["vectors"]) / "vectors.npy"))
+        loss = DistillLoss(model, teacher, config["weights"], **options)
+    else:
+        loss = CachedMultipleNegativesRankingLoss(model, **options)
     arguments = SentenceTransformerTrainingArguments(
         output_dir=str(checkpoints),
         per_device_train_batch_size=config["batch_per_gpu"],

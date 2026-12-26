@@ -80,10 +80,10 @@ dropped when Granite scores it almost as high as the right one, since it may be 
 **2. Teacher.** Contrastive training with a cached loss, so 128 questions per GPU fit in memory. Negatives are shared between
 both GPUs. FP16, learning rate 2e-5, passages up to 320 tokens, 1 to 2 epochs.
 
-**3. CortexEmbed.** Granite's vectors have 384 numbers and Ettin-17M's have 256, so they cannot simply be copied.
+**3. CortexEmbed.** Granite's vectors have 384 numbers and Ettin-17M's have 256, so they cannot simply be copied. They are
+shortened to 256 first, see [below](#cortexembed-training).
 
-- *Stage A:* a temporary layer maps 256 to 384 and the model learns to match the teacher's vectors on all passages and
-  questions. The layer is then thrown away.
+- *Stage A:* the model learns to give every text the teacher's vector, and to rank passages like the teacher.
 - *Stage B:* the model learns to rank passages like the teacher, together with the contrastive loss from step 2.
 - *Comparison:* stage B without stage A, to see whether A is worth its time.
 
@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2 |
+| 5 | CortexEmbed | Kaggle | Gate row 2. **Ready to run:** `kaggle/06_train_embed.ipynb`, see [below](#cortexembed-training) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -252,6 +252,23 @@ this version was scored on the test sets, their third use for the teacher. **It 
   rule applies: the stock model is used and the negative result is reported. The teacher is never shipped, so this does not
   block CortexEmbed, which has its own check (gate row 2).
 - Tables, choice and training reports: `reports/retrieval/teacher-wide/`.
+
+### CortexEmbed training
+
+- **Shorter teacher vectors.** The first plan was a temporary layer from 256 to 384 numbers. Instead, Granite's vectors are
+  turned so that the first 256 numbers hold most of the information, and the rest is cut off. Measured on questions that are
+  not test questions, nDCG@10 with 384 and 256 numbers: CortexBench dev 0.685 and 0.686, SciFact 0.763 and 0.748, NFCorpus
+  0.335 and 0.334, FiQA 0.411 and 0.412. Stage A now gives a model that can be scored by itself.
+- **Copying alone does not work.** Granite gives even unrelated texts a similarity of about 0.69, so a model that learns only
+  the direction all texts share already looks like a good copy. In a laptop trial with 4,200 rows, one pass and shorter
+  texts, plain copying got stuck there. Vectors alone reached 0.041 on CortexBench dev, against 0.560 when the model also had
+  to rank passages like Granite. Stage A therefore does both. The trial says nothing about the final quality.
+- **Data:** the same files as for the second teacher training. Stage A uses all 316,333 rows. Stage B uses at most 40,000 each
+  from forum, HotpotQA and SQuAD, and the notes three times.
+- **Choosing:** three models with three keyword weights each, by the rule in `configs/embed_choice.yaml`, written before
+  training. It uses keywords and vectors together, like the app. Only the chosen one is scored on the test sets, as their
+  first use for CortexEmbed.
+- **Time:** the notebook has a limit of 180 minutes.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

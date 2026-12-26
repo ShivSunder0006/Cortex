@@ -36,6 +36,15 @@ def sample_questions(data: RetrievalSet, amount: int | None, seed: int) -> Retri
     )
 
 
+def choosing_set(name: str, source: dict, split: str) -> RetrievalSet:
+    """Questions of a public set that are not test questions, neither by number nor by text."""
+    place = (name, source["repo"], source["commit"], source["qrels_commit"])
+    test, data = load_beir(*place), load_beir(*place, split)
+    texts = set(test.questions.values())
+    ok = {q: t for q, t in data.questions.items() if q not in test.questions and t not in texts}
+    return replace(data, questions=ok, qrels={q: data.qrels[q] for q in ok})
+
+
 def keep_documents(data: RetrievalSet, runs: list[dict[str, list[str]]], rivals: int) -> RetrievalSet:
     """Only the right documents and the first `rivals` of each run, in their old order."""
     kept = {d for judged in data.qrels.values() for d in judged}
@@ -87,12 +96,7 @@ def main() -> None:
     bench = "cortexbench-dev"
     sets = {bench: load_set(bench, base["datasets"][bench])}
     for name, split in config["splits"].items():
-        s = base["datasets"][name]
-        test = load_beir(name, s["repo"], s["commit"], s["qrels_commit"])
-        data = load_beir(name, s["repo"], s["commit"], s["qrels_commit"], split)
-        texts = set(test.questions.values())
-        ok = {q: t for q, t in data.questions.items() if q not in test.questions and t not in texts}
-        data = replace(data, questions=ok, qrels={q: data.qrels[q] for q in ok})
+        data = choosing_set(name, base["datasets"][name], split)
         data = sample_questions(data, config["questions"], config["seed"])
         if config["rivals"]:
             searched = passages(data, count)

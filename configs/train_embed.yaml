@@ -1,0 +1,54 @@
+# Phase 2, step 3: CortexEmbed, the small search model that ships. Its teacher is stock Granite, because no trained
+# version of it passed gate row 1. The notebook kaggle/06_train_embed.ipynb changes run, model, weights and data amounts
+# for the three trainings, see `trainings` below.
+run: embed
+model:
+  name: ettin-encoder-17m
+  repo: jhu-clsp/ettin-encoder-17m
+  commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+  pooling: MEAN
+teacher:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+  size: 256   # as many numbers as Ettin-17M gives
+vectors: runs/teacher-vectors
+pairs: data/joined/hard.jsonl       # the same data as for the second teacher
+passages: data/joined/passages.jsonl
+seed: 13
+batch_per_gpu: 128
+mini_batch: 64
+max_tokens: 320
+scale: 20.0
+warmup: 0.1
+epochs: 1
+log_every: 20
+save_every: 500
+probe_steps: 60
+max_minutes: 60
+output: runs/embed
+hub_repo: null
+
+trainings:
+  # Stage A: give every text the same vector as the teacher, and sort passages like it. Uses all rows.
+  # Copying alone got stuck in a small trial, see docs/plans/phase-2.md.
+  embed-copy:
+    weights: {copy: 5, rank: 1}
+    learning_rate: 1.0e-4
+    negatives: 1
+  # Stage B: sort passages like the teacher, and prefer the right one. Starts from stage A.
+  embed-copy-rank:
+    from: embed-copy
+    weights: {rank: 1, contrast: 1}
+    learning_rate: 5.0e-5
+    negatives: 2
+    at_most: {forum: 40000, hotpot: 40000, squad: 40000}
+    repeat: {notes: 3}
+  # Comparison: stage B without stage A.
+  embed-rank:
+    weights: {rank: 1, contrast: 1}
+    learning_rate: 5.0e-5
+    negatives: 2
+    at_most: {forum: 40000, hotpot: 40000, squad: 40000}
+    repeat: {notes: 3}

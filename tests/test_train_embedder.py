@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
@@ -90,3 +91,22 @@ def test_two_processes_with_passages_named_by_number(train, tmp_path):
     assert done.returncode == 0, done.stderr[-12000:]
     assert (report["processes"], report["final_step"]) == (2, 8)
     assert done.stdout.count("2 processes, 130 rows") == 1  # known from the start, and one of them leads
+
+
+def test_two_processes_learn_from_a_teacher(train, tmp_path):
+    from cortex_ml.train.teacher_vectors import training_texts
+
+    passages = [{"title": f"Page {i}", "text": f"Sensor {i} is in the park."} for i in range(120)]
+    rows = [{"question": f"where is {i}?", "right": i, "wrong": [(i + 1) % 120, (i + 2) % 120],
+             "source": "notes" if i < 10 else "squad"} for i in range(120)]  # fmt: skip
+    for name, lines in (("passages", passages), ("hard", rows)):
+        text = "".join(json.dumps(line) + "\n" for line in lines)
+        (tmp_path / f"{name}.jsonl").write_text(text, encoding="utf-8")
+    files = {"pairs": str(tmp_path / "hard.jsonl"), "passages": str(tmp_path / "passages.jsonl")}
+    count = len(training_texts(Path(files["pairs"]), Path(files["passages"])))
+    vectors = np.random.default_rng(1).normal(size=(count, 32)).astype(np.float16)
+    np.save(tmp_path / "vectors.npy", vectors)
+    done, report = train(processes=2, max_steps=8, repeat={"notes": 3}, vectors=str(tmp_path),
+                         weights={"copy": 1, "rank": 1, "contrast": 1}, **files)  # fmt: skip
+    assert done.returncode == 0, done.stderr[-12000:]
+    assert (report["processes"], report["final_step"], report["rows"]) == (2, 8, 140)

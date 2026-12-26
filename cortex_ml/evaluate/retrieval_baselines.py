@@ -80,9 +80,10 @@ def vector_run(data: RetrievalSet, searched: Passages, embedder: Embedder) -> Pa
     return dict(zip(data.questions, found, strict=True))
 
 
-def hybrid_run(one: PassageRun, two: PassageRun) -> PassageRun:
+def hybrid_run(keywords: PassageRun, vectors: PassageRun, keyword_weight: float = 1.0) -> PassageRun:
     # The app fuses the top 30 of each. Here 100, because the metrics look at up to 100 results.
-    return {q: fuse([one[q], two[q]], CHUNK_DEPTH, candidates=DEPTH) for q in one}
+    weights = (keyword_weight, 1.0)
+    return {q: fuse([keywords[q], vectors[q]], CHUNK_DEPTH, DEPTH, weights) for q in keywords}
 
 
 def document_run(run: PassageRun, searched: Passages) -> Run:
@@ -188,7 +189,9 @@ def main() -> None:
             started = time.monotonic()
             dense = vector_run(data, searched[set_name], embedder)
             found[set_name][name] = dense
-            found[set_name][name + HYBRID] = hybrid_run(found[set_name]["bm25"], dense)
+            found[set_name][name + HYBRID] = hybrid_run(
+                found[set_name]["bm25"], dense, m.get("keyword_weight", 1.0)
+            )
             print(f"{set_name}: {name} in {time.monotonic() - started:.0f} s", flush=True)
 
     for name, data in sets.items():

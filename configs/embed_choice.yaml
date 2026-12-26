@@ -1,0 +1,18 @@
+# Which small search model is scored on the test sets, and how much keywords count next to it.
+# Rule, written before training, nDCG@10 of keywords and vectors together:
+# 1. Candidates that lose more than 1 point against keywords alone on a public choosing set are out.
+# 2. Scores within 1 point of the best one on cortexbench-dev count as equal, because 182 questions cannot tell them apart.
+# 3. Among those, the best average on the public choosing sets wins.
+# If none is left, nothing is scored on the test sets.
+base: configs/retrieval_teacher.yaml   # only its datasets and tokenizer
+models:   # the notebook sets the paths
+  embed-copy: {path: runs/embed/embed-copy, pooling: MEAN, max_tokens: 512}
+  embed-copy-rank: {path: runs/embed/embed-copy-rank, pooling: MEAN, max_tokens: 512}
+  embed-rank: {path: runs/embed/embed-rank, pooling: MEAN, max_tokens: 512}
+keyword_weights: [0.25, 0.5, 1]
+max_loss: 0.01
+close: 0.01
+splits:
+  scifact: train
+  nfcorpus: dev
+  fiqa: dev
