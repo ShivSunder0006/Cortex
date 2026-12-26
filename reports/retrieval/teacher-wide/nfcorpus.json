@@ -1,0 +1,232 @@
+{
+  "finished_at": "2026-12-26T17:30:27+00:00",
+  "git_commit": "f368a4f3e433eb4aa474c64c77783b867866ebe2",
+  "config": {
+    "chunk_tokenizer": {
+      "commit": "987607455c61e7a5bbc85f7758e0512ea6d0ae4c",
+      "name": "ettin-encoder-17m",
+      "repo": "jhu-clsp/ettin-encoder-17m"
+    },
+    "datasets": {
+      "cortexbench-dev": {
+        "folder": "runs/bench/dev"
+      },
+      "cortexbench-test": {
+        "folder": "runs/bench/test"
+      },
+      "fiqa": {
+        "commit": "979c07a7cb5ccc6ca009792241fa1250b98055dd",
+        "qrels_commit": "252958f2d646e22cab6d0c72dd3f0d5de6d0655a",
+        "repo": "BeIR/fiqa"
+      },
+      "nfcorpus": {
+        "commit": "b5026a0e96e8a7ac4f95f482a596389289d46269",
+        "qrels_commit": "a451b3b26d3ae1358f259c1a3a4dd61fcea35a65",
+        "repo": "BeIR/nfcorpus"
+      },
+      "scifact": {
+        "commit": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+        "qrels_commit": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "repo": "BeIR/scifact"
+      }
+    },
+    "models": {
+      "granite-embedding-small": {
+        "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+        "max_tokens": 512,
+        "pooling": "CLS",
+        "repo": "ibm-granite/granite-embedding-small-english-r2"
+      },
+      "teacher-wide": {
+        "max_tokens": 512,
+        "path": "/kaggle/working/teacher-wide/teacher-wide",
+        "pooling": "CLS"
+      },
+      "teacher-wide-chosen": {
+        "max_tokens": 512,
+        "path": "/kaggle/tmp/blend/teacher-wide-share-0.75",
+        "pooling": "CLS"
+      },
+      "teacher-wide-slow": {
+        "max_tokens": 512,
+        "path": "/kaggle/working/teacher-wide/teacher-wide-slow",
+        "pooling": "CLS"
+      }
+    },
+    "reference": "granite-embedding-small"
+  },
+  "documents": 3633,
+  "results": {
+    "bm25": {
+      "ndcg@10": {
+        "mean": 0.32229868407526546,
+        "low": 0.2884144398828762,
+        "high": 0.3570959371387428
+      },
+      "recall@5": {
+        "mean": 0.12247557675754157,
+        "low": 0.09969613254529933,
+        "high": 0.1469942055469728
+      },
+      "recall@10": {
+        "mean": 0.15418045065313518,
+        "low": 0.12939113429030114,
+        "high": 0.18086951282893649
+      },
+      "mrr@10": {
+        "mean": 0.5247862302815863,
+        "low": 0.4760334353039461,
+        "high": 0.5736995368322767
+      },
+      "map@100": {
+        "mean": 0.14553080053742964,
+        "low": 0.12201429934897697,
+        "high": 0.17052660715356416
+      },
+      "ndcg@10_gain": {
+        "mean": -0.0458836127553747,
+        "low": -0.06664758124273687,
+        "high": -0.02510720342982471,
+        "above_zero": false
+      }
+    },
+    "granite-embedding-small": {
+      "ndcg@10": {
+        "mean": 0.3681822968306401,
+        "low": 0.3330996120687056,
+        "high": 0.40467095412358833
+      },
+      "recall@5": {
+        "mean": 0.14173775027539087,
+        "low": 0.11748857674476246,
+        "high": 0.1677775164690862
+      },
+      "recall@10": {
+        "mean": 0.1784948889605194,
+        "low": 0.15244488721602806,
+        "high": 0.2062631497793377
+      },
+      "mrr@10": {
+        "mean": 0.56187527642636,
+        "low": 0.5137949346405228,
+        "high": 0.6105414270971546
+      },
+      "map@100": {
+        "mean": 0.18266072006820833,
+        "low": 0.15693348803448365,
+        "high": 0.20948530838411236
+      }
+    },
+    "granite-embedding-small + bm25": {
+      "ndcg@10": {
+        "mean": 0.37371523015183866,
+        "low": 0.3391355393970495,
+        "high": 0.4089783393885041
+      },
+      "recall@5": {
+        "mean": 0.14445866093095602,
+        "low": 0.11925422546798604,
+        "high": 0.17111823885602373
+      },
+      "recall@10": {
+        "mean": 0.1821340986343425,
+        "low": 0.15546513749673013,
+        "high": 0.20999348282066413
+      },
+      "mrr@10": {
+        "mean": 0.5913017838714432,
+        "low": 0.5430670426065163,
+        "high": 0.6398353113175095
+      },
+      "map@100": {
+        "mean": 0.1851487033546854,
+        "low": 0.1591651122635756,
+        "high": 0.2122567979661117
+      },
+      "ndcg@10_gain": {
+        "mean": 0.005532933321198554,
+        "low": -0.007810631024134007,
+        "high": 0.018656084675634076,
+        "above_zero": false
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.005532933321198554,
+        "low": -0.007810631024134007,
+        "high": 0.018656084675634076,
+        "above_zero": false
+      }
+    },
+    "teacher-wide-chosen": {
+      "ndcg@10": {
+        "mean": 0.3623193221273159,
+        "low": 0.32796591056445495,
+        "high": 0.397705884854541
+      },
+      "recall@5": {
+        "mean": 0.13988345096872637,
+        "low": 0.11691876846469755,
+        "high": 0.1643602028344663
+      },
+      "recall@10": {
+        "mean": 0.1792196253289928,
+        "low": 0.153941513235587,
+        "high": 0.206162217734802
+      },
+      "mrr@10": {
+        "mean": 0.552922748046587,
+        "low": 0.5046632512654184,
+        "high": 0.6007610017691288
+      },
+      "map@100": {
+        "mean": 0.17847655296419931,
+        "low": 0.1541240233548468,
+        "high": 0.20406114967298022
+      },
+      "ndcg@10_gain": {
+        "mean": -0.005862974703324204,
+        "low": -0.014037109242940484,
+        "high": 0.0024030698983307955,
+        "above_zero": false
+      }
+    },
+    "teacher-wide-chosen + bm25": {
+      "ndcg@10": {
+        "mean": 0.37498277428100846,
+        "low": 0.3398555723663026,
+        "high": 0.4106287413797917
+      },
+      "recall@5": {
+        "mean": 0.14328628287324705,
+        "low": 0.11828039039829223,
+        "high": 0.16984458681237816
+      },
+      "recall@10": {
+        "mean": 0.1864172551618231,
+        "low": 0.15983613890319234,
+        "high": 0.21474527609467972
+      },
+      "mrr@10": {
+        "mean": 0.5822829131652661,
+        "low": 0.5347891481153866,
+        "high": 0.6311122168165512
+      },
+      "map@100": {
+        "mean": 0.18489423224860732,
+        "low": 0.1590174147818469,
+        "high": 0.21208773203173648
+      },
+      "ndcg@10_gain": {
+        "mean": 0.006800477450368406,
+        "low": -0.006568112844195738,
+        "high": 0.019889242999977835,
+        "above_zero": false
+      },
+      "ndcg@10_gain_over_vectors": {
+        "mean": 0.01266345215369261,
+        "low": -0.001305024720930477,
+        "high": 0.026512770845453445,
+        "above_zero": false
+      }
+    }
+  }
+}

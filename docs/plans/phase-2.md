@@ -118,7 +118,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
-| 4 | Teacher | Kaggle | **Two versions failed gate row 1,** see [below](#teacher-first-result). Second training is ready: `kaggle/05_train_teacher_wide.ipynb` |
+| 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
@@ -227,6 +227,31 @@ FiQA**, so gate row 1 is still not met.
 - **Choosing:** the rule is in `configs/teacher_wide_choice.yaml`, written before training. It uses all documents this time,
   and all dev or train questions of the public sets. Only the chosen version is scored on the test sets, as their third use
   for the teacher.
+
+### Teacher, result of the second training
+
+Both versions trained to the end, 39 minutes each. The rule chose `teacher-wide` (learning rate 2e-5) mixed with 25% stock
+Granite. On the choosing sets it lost at most 0.9 points and scored 0.721 on CortexBench dev, against 0.685 for stock. Only
+this version was scored on the test sets, their third use for the teacher. **It fails on FiQA, so gate row 1 is not met.**
+
+| nDCG@10, vectors alone | Stock Granite | Chosen version | Difference | 95% interval | Gate |
+|---|---:|---:|---:|---|---|
+| CortexBench test | 0.722 | 0.743 | +0.021 | +0.005 to +0.037 | Pass |
+| SciFact | 0.743 | 0.737 | -0.006 | -0.021 to +0.008 | Pass |
+| NFCorpus | 0.368 | 0.362 | -0.006 | -0.014 to +0.002 | Pass |
+| FiQA | 0.405 | 0.386 | -0.019 | -0.031 to -0.008 | **Fail** |
+
+- On FiQA's dev questions the loss was only 0.003 (interval -0.016 to +0.009). All documents were searched this time, so that
+  earlier mistake is not the reason. The rule looked at the average loss and not at its uncertainty, which already allowed
+  more than 1 point.
+- Unmixed, both versions lose 3 to 4 points on FiQA dev and about 2 on NFCorpus dev. The forum questions did not prevent
+  the loss.
+- With keywords, as the app searches, it reaches 0.769 on CortexBench test against 0.760 for stock Granite. Whether that
+  difference is real was not tested.
+- **No fourth attempt.** The test sets were used three times, and another try would make a pass worth little. The roadmap's
+  rule applies: the stock model is used and the negative result is reported. The teacher is never shipped, so this does not
+  block CortexEmbed, which has its own check (gate row 2).
+- Tables, choice and training reports: `reports/retrieval/teacher-wide/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
