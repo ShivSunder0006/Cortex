@@ -116,7 +116,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | # | Task | Where | Done when |
 |---|---|---|---|
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
-| 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | Code ready, `kaggle/03_synthetic_notes.ipynb` has to be run. Then 50 examples read by hand, leakage test passes |
+| 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Kaggle | 100 read by hand, at most 5 are really correct answers |
 | 4 | Teacher | Kaggle | Gate row 1 |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
@@ -143,6 +143,19 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
   unanswerable question, if none does.
 - The questions are planned in exactly the mix above. The mix changes a little when questions fail a check, and the real
   numbers go into `reports/data/notes.json`.
+
+### What came out
+
+4,957 notes and 7,773 questions (52% of those planned) passed the checks. None was found in a test set. 41 of 51 questions
+read by hand were good (80%). The ten problems are in `reports/data/notes-review.json`.
+
+- **Search training uses them.** In all eight answerable problem questions, the planned note is still the one to find. The
+  question or its short answer was wrong or vague, for example "54" without "hours".
+- **Answer training does not use them yet.** One wrong answer in five is too many. Two of the eleven unanswerable questions
+  were partly answerable. A stricter check comes first, in Phase 4.
+- About 660 notes tell a future date as if it were past, because the program chose dates without looking at the day of the
+  note. 93 notes contain the day itself as in our request. Both are left out of answer training.
+- Questions about earlier times are 9% of the data instead of 15%.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

@@ -1,0 +1,116 @@
+{
+  "questions_version": "f24a9080244323f3",
+  "reviewed": 51,
+  "good": 41,
+  "by_type": {
+    "unanswerable": {
+      "reviewed": 11,
+      "good": 9
+    },
+    "multi": {
+      "reviewed": 16,
+      "good": 14
+    },
+    "updated": {
+      "reviewed": 12,
+      "good": 11
+    },
+    "single": {
+      "reviewed": 8,
+      "good": 3
+    },
+    "temporal": {
+      "reviewed": 4,
+      "good": 4
+    }
+  },
+  "problems": [
+    {
+      "id": "n007-5-q01",
+      "type": "single",
+      "question": "Who established the Equine Nutrition Hub?",
+      "planned_answer": [
+        "Individual"
+      ],
+      "note": "The founder is unnamed. 'Individual' describes the founder without identifying who established the Hub."
+    },
+    {
+      "id": "n064-5-q19",
+      "type": "unanswerable",
+      "question": "Who are the individual staff members involved in the Cuddle Buddies Program?",
+      "planned_answer": [],
+      "note": "The December 27 note names program coordinator Suresh Majid, so the staff question is partly answerable."
+    },
+    {
+      "id": "n000-4-q00",
+      "type": "single",
+      "question": "What region is \"Nova Nuts Nook\" based in?",
+      "planned_answer": [
+        "North America"
+      ],
+      "note": "North America is the planned launch region. The note gives no home base for the store."
+    },
+    {
+      "id": "n019-0-q02",
+      "type": "single",
+      "question": "Where are the stories of Wispwood Legends set?",
+      "planned_answer": [
+        "Middle East"
+      ],
+      "note": "The Middle East is where the elders tell the stories. The note never says where the stories take place."
+    },
+    {
+      "id": "n036-1-q18",
+      "type": "unanswerable",
+      "question": "How many birds have you observed in the section of land you've allowed to grow naturally to support pollinators and enhance biodiversity?",
+      "planned_answer": [],
+      "note": "The June 20 note answers 'a few birds.' The question would need to ask for an exact count to rule that out."
+    },
+    {
+      "id": "n031-4-q01",
+      "type": "single",
+      "question": "What kind of guidance would best support my transition from a software executive to a consulting role over the long term?",
+      "planned_answer": [
+        "re-skilling"
+      ],
+      "note": "The note describes a re-skilling program. It never identifies the person as an executive or says which guidance is best."
+    },
+    {
+      "id": "n024-1-q03",
+      "type": "multi",
+      "question": "How is Project Echo progressing, and what is its core objective?",
+      "planned_answer": [
+        "On hold",
+        "Career"
+      ],
+      "note": "'Career' leaves the objective unclear. The note says the goal is to support career development through education."
+    },
+    {
+      "id": "n123-1-q00",
+      "type": "single",
+      "question": "How long does it take to fully clean and upgrade a corporate office's hygiene systems?",
+      "planned_answer": [
+        "54"
+      ],
+      "note": "The marked duration needs a unit. The office project took 54 hours."
+    },
+    {
+      "id": "n121-2-q14",
+      "type": "multi",
+      "question": "How many students does the fencing coach and mentor have in the Rapier Revival Club?",
+      "planned_answer": [
+        "185"
+      ],
+      "note": "185 is Caleb Farrow's total student count. The notes never say how many belong to the Rapier Revival Club."
+    },
+    {
+      "id": "n078-1-q10",
+      "type": "updated",
+      "question": "How many different types of epiphytic mosses and lichens are currently growing on the wooden structures in the shaded area?",
+      "planned_answer": [
+        "178"
+      ],
+      "note": "178 counts all plant species at Mossland Ridge. The note gives no separate count for mosses and lichens on wood."
+    }
+  ]
+}

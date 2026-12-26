@@ -1,0 +1,77 @@
+{
+  "finished_at": "2026-12-26T03:45:07+00:00",
+  "git_commit": "6bb2f12a84c1d3428b324178793aede910a593ef",
+  "config": {
+    "writer": "Qwen/Qwen3-14B-AWQ",
+    "seed": 20261226,
+    "libraries": 125,
+    "areas": 260,
+    "topics_at_once": 32,
+    "note_attempts": 6,
+    "at_once": 4,
+    "forbidden_areas": [
+      "theat",
+      "stage play",
+      "drama",
+      "renovat",
+      "home improvement",
+      "ceramic",
+      "potter",
+      "ecolog",
+      "wildlife",
+      "species",
+      "biodivers",
+      "birdwatch",
+      "software",
+      "programm",
+      "coding",
+      "app develop",
+      "web develop",
+      "travel",
+      "trip",
+      "holiday",
+      "vacation"
+    ]
+  },
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "remaining_leaks": 0,
+  "libraries": 125,
+  "notes": 4957,
+  "questions": 7773,
+  "by_type": {
+    "single": 1216,
+    "updated": 1791,
+    "multi": 2445,
+    "temporal": 686,
+    "unanswerable": 1635
+  },
+  "by_style": {
+    "indirect": 3464,
+    "direct": 4309
+  },
+  "question_words_in_note": {
+    "direct": 0.7,
+    "indirect": 0.609
+  },
+  "steps": {
+    "notes planned": 5250,
+    "notes": 4957,
+    "note replies": 8669,
+    "questions planned": 15000,
+    "with all notes": 13398,
+    "usable wording": 12130,
+    "confirmed": 7773
+  },
+  "dropped": {},
+  "sha256": {
+    "notes.jsonl": "5a6594b430b8fe9b0858e947d75f9bfed4c209691a60063a3e88bebe53e5711e",
+    "questions.jsonl": "f24a9080244323f39e73f908f6ee996f8f5a5669159ed07d94089317465d396a"
+  }
+}
