@@ -118,7 +118,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
-| 4 | Teacher | Kaggle | **Trained, gate row 1 failed,** see [below](#teacher-first-result) |
+| 4 | Teacher | Kaggle | **Two versions failed gate row 1,** see [below](#teacher-first-result). Next: train again with broader data |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
@@ -192,6 +192,26 @@ our questions, too much worse on all three public sets.
 - Likely reason, not tested: the training data is only Wikipedia questions and personal notes, so knowledge of other topics
   is lost.
 - Tables: `reports/retrieval/teacher/`, made with `configs/retrieval_teacher.yaml`.
+
+### Teacher, blended with stock Granite
+
+The weights of `teacher-notes4` and stock Granite were averaged, with 25%, 50% or 75% teacher. The rule for choosing was
+written down first (`configs/teacher_blend.yaml`) and used no test questions. It chose 75%. Only that mix was scored on the
+test sets. **This was the second use of the test sets for the teacher.** It passes three of the four checks and **fails on
+FiQA**, so gate row 1 is still not met.
+
+| nDCG@10, vectors alone | Stock Granite | Blend | Difference | 95% interval | Gate |
+|---|---:|---:|---:|---|---|
+| CortexBench test | 0.722 | 0.748 | +0.026 | +0.006 to +0.044 | Pass |
+| SciFact | 0.743 | 0.741 | -0.002 | -0.014 to +0.011 | Pass |
+| NFCorpus | 0.368 | 0.364 | -0.004 | -0.012 to +0.004 | Pass |
+| FiQA | 0.405 | 0.382 | -0.023 | -0.034 to -0.013 | **Fail** |
+
+- **The choice was too kind to blends.** To save time it searched only the right documents and those found first by the stock
+  and the trained model. Wrong documents that only a blend ranks high were missing. On FiQA it showed +0.016, the full test
+  set -0.023. Next time the choosing sets need all documents, or a large random part of them.
+- No other mix is tried on the test sets. Repeating until one passes would make the pass meaningless.
+- Tables: `reports/retrieval/teacher-blend/` and `reports/retrieval/teacher/blend-choice.json`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

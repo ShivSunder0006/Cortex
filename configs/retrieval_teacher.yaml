@@ -37,4 +37,9 @@ models:
     path: runs/teacher/teacher/teacher-notes4
     pooling: CLS
     max_tokens: 512
+  # Chosen by configs/teacher_blend.yaml without test questions, after teacher-notes4 had failed on the test sets.
+  teacher-blend-75:
+    path: runs/teacher/blend/share-0.75
+    pooling: CLS
+    max_tokens: 512
 reference: granite-embedding-small

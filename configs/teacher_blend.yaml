@@ -1,0 +1,20 @@
+# How much of the trained teacher goes into the blend with stock Granite.
+# Rule, written before any blend was scored: among the shares that lose at most 1 point nDCG@10 on every public
+# choosing set, take the one with the best nDCG@10 on cortexbench-dev, vectors alone. If none qualifies, there is no blend.
+# No test question is used. The public sets lend their dev questions, or train questions where there is no dev split.
+base: configs/retrieval_teacher.yaml
+stock: granite-embedding-small
+trained: teacher-notes4
+shares: [0.25, 0.5, 0.75]
+max_loss: 0.01
+splits:
+  scifact: train
+  nfcorpus: dev
+  fiqa: dev
+questions: 200
+# Each question adds its right documents and the first 10 found by the stock and by the trained model. Searching only
+# these is much faster than the whole set and keeps the documents that are easily confused.
+# Known weakness, found afterwards: documents that only a blend ranks high are missing, which favours blends.
+rivals: 10
+seed: 13
+out: runs/teacher/blend
