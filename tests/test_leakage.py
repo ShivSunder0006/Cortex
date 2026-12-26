@@ -76,18 +76,23 @@ def test_tidy_drops_repeats_and_scraps():
     assert dropped == {"duplicate": 1, "too short": 2}
 
 
+def known_files() -> set[str]:
+    """Hashes of all files that some report in reports/data/ describes."""
+    known = set()
+    for report in Path("reports/data").glob("*.json"):
+        digest = json.loads(report.read_text(encoding="utf-8"))["sha256"]
+        known |= {digest} if isinstance(digest, str) else set(digest.values())
+    return known
+
+
+KNOWN = known_files()
+
+
 @pytest.mark.parametrize("report", sorted(Path("reports/data").glob("*.json")), ids=lambda p: p.stem)
 def test_written_training_sets_were_checked_against_every_test_set(report):
     manifest = json.loads(report.read_text(encoding="utf-8"))
-    if (
-        "made_from" in manifest
-    ):  # New combinations of texts that were checked, so they must be the same texts.
-        checked = {
-            "pairs": json.loads(Path("reports/data/pairs.json").read_text(encoding="utf-8"))["sha256"],
-            **{Path(name).stem: digest for name, digest in
-               json.loads(Path("reports/data/notes.json").read_text(encoding="utf-8"))["sha256"].items()},
-        }  # fmt: skip
-        assert manifest["made_from"] == checked
+    if "made_from" in manifest:  # New combinations of texts that were checked, so they must be the same.
+        assert set(manifest["made_from"].values()) <= KNOWN
         return
     assert manifest["remaining_leaks"] == 0
     assert set(required_sets()) <= set(manifest["checked_against"])
@@ -96,6 +101,12 @@ def test_written_training_sets_were_checked_against_every_test_set(report):
 def test_training_never_uses_a_test_repository():
     test_sets = yaml.safe_load(Path("configs/retrieval_baselines.yaml").read_text())["datasets"].values()
     forbidden = {s["repo"] for s in test_sets if "repo" in s}
-    for source in yaml.safe_load(Path("configs/training_pairs.yaml").read_text())["sources"].values():
-        assert source["repo"] not in forbidden
-        assert all("train" in f for f in source["files"])
+    for config in ("training_pairs", "forum_pairs"):
+        for source in yaml.safe_load(Path(f"configs/{config}.yaml").read_text())["sources"].values():
+            assert source["repo"] not in forbidden
+            assert all("train" in f for f in source["files"])
+
+
+def test_forum_sites_behind_a_test_set_are_not_used():
+    files = yaml.safe_load(Path("configs/forum_pairs.yaml").read_text())["sources"]["forum"]["files"]
+    assert not [f for f in files if f.startswith(("data/money.", "data/quant."))]

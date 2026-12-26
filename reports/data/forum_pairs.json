@@ -1,0 +1,97 @@
+{
+  "finished_at": "2026-12-26T12:18:41+00:00",
+  "git_commit": "bd70c33e91a25b945c7c261917a523499eb11322",
+  "config": {
+    "sources": {
+      "forum": {
+        "repo": "HuggingFaceH4/stack-exchange-preferences",
+        "commit": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+        "per_site": 1500,
+        "min_score": 2,
+        "max_words": 220,
+        "files": [
+          "data/academia.stackexchange.com/train-00000-of-00002.parquet",
+          "data/android.stackexchange.com/train-00000-of-00001.parquet",
+          "data/apple.stackexchange.com/train-00000-of-00002.parquet",
+          "data/astronomy.stackexchange.com/train-00000-of-00001.parquet",
+          "data/aviation.stackexchange.com/train-00000-of-00001.parquet",
+          "data/bicycles.stackexchange.com/train-00000-of-00001.parquet",
+          "data/biology.stackexchange.com/train-00000-of-00001.parquet",
+          "data/boardgames.stackexchange.com/train-00000-of-00001.parquet",
+          "data/chemistry.stackexchange.com/train-00000-of-00001.parquet",
+          "data/coffee.stackexchange.com/train-00000-of-00001.parquet",
+          "data/cogsci.stackexchange.com/train-00000-of-00001.parquet",
+          "data/cooking.stackexchange.com/train-00000-of-00001.parquet",
+          "data/crafts.stackexchange.com/train-00000-of-00001.parquet",
+          "data/diy.stackexchange.com/train-00000-of-00002.parquet",
+          "data/earthscience.stackexchange.com/train-00000-of-00001.parquet",
+          "data/economics.stackexchange.com/train-00000-of-00001.parquet",
+          "data/engineering.stackexchange.com/train-00000-of-00001.parquet",
+          "data/expatriates.stackexchange.com/train-00000-of-00001.parquet",
+          "data/fitness.stackexchange.com/train-00000-of-00001.parquet",
+          "data/freelancing.stackexchange.com/train-00000-of-00001.parquet",
+          "data/gardening.stackexchange.com/train-00000-of-00001.parquet",
+          "data/genealogy.stackexchange.com/train-00000-of-00001.parquet",
+          "data/health.stackexchange.com/train-00000-of-00001.parquet",
+          "data/history.stackexchange.com/train-00000-of-00001.parquet",
+          "data/homebrew.stackexchange.com/train-00000-of-00001.parquet",
+          "data/interpersonal.stackexchange.com/train-00000-of-00001.parquet",
+          "data/law.stackexchange.com/train-00000-of-00001.parquet",
+          "data/lifehacks.stackexchange.com/train-00000-of-00001.parquet",
+          "data/linguistics.stackexchange.com/train-00000-of-00001.parquet",
+          "data/literature.stackexchange.com/train-00000-of-00001.parquet",
+          "data/mechanics.stackexchange.com/train-00000-of-00001.parquet",
+          "data/movies.stackexchange.com/train-00000-of-00001.parquet",
+          "data/music.stackexchange.com/train-00000-of-00001.parquet",
+          "data/networkengineering.stackexchange.com/train-00000-of-00001.parquet",
+          "data/outdoors.stackexchange.com/train-00000-of-00001.parquet",
+          "data/parenting.stackexchange.com/train-00000-of-00001.parquet",
+          "data/pets.stackexchange.com/train-00000-of-00001.parquet",
+          "data/philosophy.stackexchange.com/train-00000-of-00001.parquet",
+          "data/photo.stackexchange.com/train-00000-of-00001.parquet",
+          "data/pm.stackexchange.com/train-00000-of-00001.parquet",
+          "data/politics.stackexchange.com/train-00000-of-00001.parquet",
+          "data/security.stackexchange.com/train-00000-of-00002.parquet",
+          "data/skeptics.stackexchange.com/train-00000-of-00001.parquet",
+          "data/softwareengineering.stackexchange.com/train-00000-of-00003.parquet",
+          "data/softwarerecs.stackexchange.com/train-00000-of-00001.parquet",
+          "data/sound.stackexchange.com/train-00000-of-00001.parquet",
+          "data/space.stackexchange.com/train-00000-of-00001.parquet",
+          "data/sports.stackexchange.com/train-00000-of-00001.parquet",
+          "data/sustainability.stackexchange.com/train-00000-of-00001.parquet",
+          "data/travel.stackexchange.com/train-00000-of-00001.parquet",
+          "data/ux.stackexchange.com/train-00000-of-00001.parquet",
+          "data/webapps.stackexchange.com/train-00000-of-00001.parquet",
+          "data/webmasters.stackexchange.com/train-00000-of-00001.parquet",
+          "data/woodworking.stackexchange.com/train-00000-of-00001.parquet",
+          "data/workplace.stackexchange.com/train-00000-of-00002.parquet",
+          "data/writers.stackexchange.com/train-00000-of-00001.parquet"
+        ]
+      }
+    }
+  },
+  "pairs": 61669,
+  "sha256": "5a0a11f04cfbe049d97e96f40aee0a9444a520ff6f8dad98bba24932dd647e5c",
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "remaining_leaks": 0,
+  "sources": {
+    "forum": {
+      "kept": 61669,
+      "dropped": {
+        "too short": 510
+      },
+      "found in a test set": {
+        "fiqa, question": 6,
+        "fiqa, passage": 1,
+        "squad-validation, question": 1
+      }
+    }
+  }
+}

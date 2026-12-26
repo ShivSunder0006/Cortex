@@ -8,6 +8,9 @@ a passage that Granite scores about as high as the right one is dropped too, sin
 Synthetic notes do not need that rule: the program knows which note holds which fact. Their candidates come
 only from the notes of the same person, and a note with an older or newer value is never used as wrong.
 
+With `must_find`, a public question is dropped if neither search finds a right passage among its candidates.
+That is for sources where some answers do not fit their question.
+
 Writes passages.jsonl (one text per line) and hard.jsonl, whose rows name passages by line number.
 """
 
@@ -94,12 +97,10 @@ def public_answers(config: Path) -> dict[str, set[str]]:
 
 def sources(config: dict) -> dict[str, str]:
     """Hashes of the files this is made from. Their reports name the test sets they were checked against."""
-    notes = Path(config["notes"])
-    files = {
-        "pairs": Path(config["pairs"]),
-        "notes": notes / "notes.jsonl",
-        "questions": notes / "questions.jsonl",
-    }
+    files = {"pairs": Path(config["pairs"])}
+    if config.get("notes"):
+        notes = Path(config["notes"])
+        files |= {"notes": notes / "notes.jsonl", "questions": notes / "questions.jsonl"}
     return {name: hashlib.sha256(file.read_bytes()).hexdigest() for name, file in files.items()}
 
 
@@ -116,13 +117,15 @@ def load(config: dict) -> tuple[list[dict], list[Question]]:
         return ids[key]
 
     questions: dict[str, Question] = {}
-    answers = public_answers(Path(config["pairs_config"]))
+    answers = public_answers(Path(config["pairs_config"])) if "pairs_config" in config else {}
     for p in read_jsonl(Path(config["pairs"])):
         key = plain(p["question"])
         q = questions.setdefault(key, Question(p["question"], p["source"], answers=answers.get(key, set())))
         if (i := add(p["title"], p["text"])) not in q.right:
             q.right.append(i)
 
+    if not config.get("notes"):
+        return passages, list(questions.values())
     folder = Path(config["notes"])
     notes = {n["id"]: add(n["title"], n["text"], n["library"]) for n in read_jsonl(folder / "notes.jsonl")}
     asked = list(questions.values())
@@ -181,7 +184,8 @@ def encode(config: dict, texts: list[str], what: str) -> np.ndarray:
 
 def mine(
     config: dict, passages: list[dict], questions: list[Question], asked: np.ndarray, vectors: np.ndarray
-) -> Iterable[tuple[Question, list[int]]]:
+) -> Iterable[tuple[Question, list[int] | None]]:
+    """Every question with its wrong passages, or with None if the question is not to be used."""
     import torch
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -209,6 +213,9 @@ def mine(
         values = scores.gather(1, index).float().cpu().numpy()
         for k, w in enumerate(wanted):
             q = questions[start + k]
+            if config.get("must_find") and not {*near[k], *keywords[start + k]} & set(q.right):
+                yield q, None
+                continue
             score = dict(zip(w, values[k].tolist(), strict=False))
             likeness = vectors[w].astype(np.float32) @ vectors[q.right].astype(np.float32).T
             same = {i for i, v in zip(w, likeness.max(axis=1), strict=True) if v >= config["same_passage"]}
@@ -254,8 +261,12 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     found: dict[str, Counter[int]] = {}
     pairs: Counter[str] = Counter()
+    not_found = 0
     with (args.out / "hard.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for q, wrong in mine(config, passages, questions, asked, vectors):
+            if wrong is None:
+                not_found += 1
+                continue
             found.setdefault(q.source, Counter())[len(wrong)] += 1
             for right in q.right:
                 row = {"question": q.text, "source": q.source, "right": right, "wrong": wrong}
@@ -268,7 +279,7 @@ def main() -> None:
               for n in ("hard.jsonl", "passages.jsonl")}  # fmt: skip
     facts = {
         "made_from": sources(config), "passages": len(passages),
-        "questions": len(questions), "rows": dict(pairs),
+        "questions": len(questions), "rows": dict(pairs), "right_not_found": not_found,
         "questions_by_number_found": {s: dict(sorted(c.items())) for s, c in found.items()}, "sha256": digest,
     }  # fmt: skip
     write_report(args.report, config, **facts)

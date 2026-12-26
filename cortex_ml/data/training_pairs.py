@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from cortex_ml.data.forum import read_site
 from cortex_ml.data.hub import dataset_file
 from cortex_ml.data.leakage import load_test_content
 from cortex_ml.evaluate.answers import words
@@ -33,6 +34,7 @@ class Pair:
     title: str
     text: str
     source: str
+    credit: str = ""  # where the text comes from and who wrote it, if the license asks for it
 
 
 def squad(source: dict) -> Iterator[Pair]:
@@ -63,14 +65,22 @@ def hotpot(source: dict) -> Iterator[Pair]:
                         yield Pair(row["question"], title, "".join(articles[title]), "hotpot")
 
 
-LOADERS: dict[str, Callable[[dict], Iterator[Pair]]] = {"squad": squad, "hotpot": hotpot}
+def forum(source: dict) -> Iterator[Pair]:
+    """Questions and their best answers from Stack Exchange, the same number at most from every site."""
+    for file in source["files"]:
+        path = dataset_file(source["repo"], source["commit"], file)
+        for found in read_site(path, source["per_site"], source["min_score"], source["max_words"]):
+            yield Pair(found.question, "", found.answer, "forum", found.credit)
+
+
+LOADERS: dict[str, Callable[[dict], Iterator[Pair]]] = {"squad": squad, "hotpot": hotpot, "forum": forum}
 
 
 def tidy(pairs: Iterable[Pair]) -> tuple[list[Pair], Counter[str]]:
     """Cleans texts like the app does, and drops empty, tiny and repeated examples."""
     kept, dropped, seen = [], Counter(), set()
     for p in pairs:
-        p = Pair(clean(p.question).strip(), clean(p.title).strip(), clean(p.text).strip(), p.source)
+        p = Pair(clean(p.question).strip(), clean(p.title).strip(), clean(p.text).strip(), p.source, p.credit)
         question, passage = words(p.question), words(p.text)
         key = hashlib.sha256(f"{' '.join(question)}\n{' '.join(passage)}".encode()).digest()
         if len(question) < MIN_QUESTION_WORDS or len(passage) < MIN_PASSAGE_WORDS:
@@ -111,7 +121,8 @@ def main() -> None:
     _, remaining = test.filter(everything)
     if remaining:
         raise SystemExit(f"{len(remaining)} examples from test sets are still in the training data")
-    text = "".join(json.dumps(asdict(p), ensure_ascii=False) + "\n" for p in everything)
+    rows = ({k: v for k, v in asdict(p).items() if v or k != "credit"} for p in everything)
+    text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8", newline="\n")
     write_report(

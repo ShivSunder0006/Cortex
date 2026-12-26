@@ -1,0 +1,31 @@
+# Phase 2, step 2, second attempt: more topics, so that the teacher keeps its general knowledge.
+# The first attempt failed on SciFact, NFCorpus and FiQA, see docs/plans/phase-2.md.
+run: teacher-wide
+model:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+pairs: data/joined/hard.jsonl
+passages: data/joined/passages.jsonl
+negatives: 2
+at_most:
+  forum: 40000
+  hotpot: 30000
+  squad: 25000
+repeat:
+  notes: 3
+seed: 13
+batch_per_gpu: 128
+mini_batch: 32
+max_tokens: 320
+scale: 20.0
+learning_rate: 2.0e-5   # the notebook also trains with half of this
+warmup: 0.1
+epochs: 1
+log_every: 20
+save_every: 250
+probe_steps: 60
+max_minutes: 100
+output: runs/teacher
+hub_repo: null

@@ -1,0 +1,14 @@
+# The same for the forum questions, which are searched only among forum answers. Runs on the laptop.
+model:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+  max_tokens: 320
+pairs: data/forum/pairs.jsonl
+must_find: true         # some answers in the data set belong to another question
+candidates: 50
+keep: 4
+common_word: 0.02
+margin: 0.02
+same_passage: 0.97

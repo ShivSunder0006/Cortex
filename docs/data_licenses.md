@@ -10,6 +10,7 @@ Checked against each source on 2026-12-25. A dataset is added here **before** an
 | Natural Questions | Search | CC-BY-SA-3.0 | `google-research-datasets/natural_questions` |
 | SQuAD 2.0 | Answers, search | CC-BY-SA-4.0 | `rajpurkar/squad_v2` |
 | HotpotQA (train split) | Search, answers | CC-BY-SA-4.0 | `hotpotqa/hotpot_qa` |
+| Stack Exchange answers, 56 sites | Search, broad topics | CC-BY-SA-4.0 | `HuggingFaceH4/stack-exchange-preferences` |
 | MuSiQue | Multi-step answers | CC-BY-4.0 | `StonyBrookNLP/musique` on GitHub |
 | 2WikiMultihopQA | Multi-step answers | Apache-2.0 | `xanhho/2WikiMultihopQA` |
 | FEVER | Search, contradiction | CC-BY-SA-3.0 and GPL-3.0 | `fever/fever` |
@@ -29,8 +30,15 @@ them. If either is unclear, that part is left out.
 (`sentence-transformers/natural-questions`) do not state a license, so they are not used. Google's original
 release is 58 GB, so [Phase 2](plans/phase-2.md) starts without it.
 
-**In use now** (`configs/training_pairs.yaml`): SQuAD 2.0 and HotpotQA, train splits only. What was removed because it
-also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json).
+**Stack Exchange:** the license asks for a link and the author's name. Both are kept for every text in
+`data/forum/pairs.jsonl`, and a published model names the source. The sites `money` and `quant` are not used, because the
+documents of the FiQA test set come from the personal finance site. Another copy, by `flax-sentence-embeddings`, declares a
+non-commercial license and is not used.
+
+**In use now** (`configs/training_pairs.yaml`, `configs/forum_pairs.yaml`): SQuAD 2.0 and HotpotQA, train splits only, and
+Stack Exchange. What was removed because it
+also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json)
+and [forum_pairs.json](../reports/data/forum_pairs.json).
 
 ## Evaluation only, never trained on
 

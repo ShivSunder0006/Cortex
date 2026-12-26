@@ -118,7 +118,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 1 | Pin `sentence-transformers` and check that it works with our versions, FP16, two GPUs and our resume code | Laptop | **Done on the laptop,** see [below](#training-setup). Two real GPUs are first used in task 4 |
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
-| 4 | Teacher | Kaggle | **Two versions failed gate row 1,** see [below](#teacher-first-result). Next: train again with broader data |
+| 4 | Teacher | Kaggle | **Two versions failed gate row 1,** see [below](#teacher-first-result). Second training is ready: `kaggle/05_train_teacher_wide.ipynb` |
 | 5 | CortexEmbed | Kaggle | Gate row 2 |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
@@ -212,6 +212,21 @@ FiQA**, so gate row 1 is still not met.
   set -0.023. Next time the choosing sets need all documents, or a large random part of them.
 - No other mix is tried on the test sets. Repeating until one passes would make the pass meaningless.
 - Tables: `reports/retrieval/teacher-blend/` and `reports/retrieval/teacher/blend-choice.json`.
+
+### Teacher, second training
+
+- **New data:** 43,984 questions with their best answers from 56 Stack Exchange sites (CC-BY-SA-4.0), so that the model does
+  not only see Wikipedia and notes. 8 pairs were found in a test set and removed. The personal finance site is left out,
+  because FiQA's documents come from there.
+- **Some posts carry the answers of another question.** A pair is used only if stock Granite or keywords find its answer among
+  the first 50 of about 60,000. This dropped 17,573 of 61,406 questions, vague ones included.
+- The source has no titles. The question is the sentence of the post that is easiest to understand alone, and some are still
+  fragments.
+- **Mix per epoch:** 40,000 forum, 30,000 HotpotQA, 25,000 SQuAD, and our notes three times, 119,765 rows in all. Two
+  versions: learning rate 2e-5 as before, and 1e-5.
+- **Choosing:** the rule is in `configs/teacher_wide_choice.yaml`, written before training. It uses all documents this time,
+  and all dev or train questions of the public sets. Only the chosen version is scored on the test sets, as their third use
+  for the teacher.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

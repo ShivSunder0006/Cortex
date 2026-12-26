@@ -1,0 +1,18 @@
+# Which version of the second teacher is scored on the test sets.
+# Rule, written before training: among the candidates that lose at most 1 point nDCG@10 against stock Granite on every
+# public choosing set, take the one with the best nDCG@10 on cortexbench-dev, vectors alone. If none qualifies, nothing
+# is scored on the test sets.
+# Unlike the first choice, every document is searched, because leaving some out made blends look too good.
+base: configs/retrieval_teacher.yaml   # the notebook adds the trained models
+stock: granite-embedding-small
+trained: [teacher-wide, teacher-wide-slow]
+shares: [0.5, 0.75, 1]
+max_loss: 0.01
+splits:
+  scifact: train
+  nfcorpus: dev
+  fiqa: dev
+questions: null
+rivals: null
+seed: 13
+out: runs/teacher/blend

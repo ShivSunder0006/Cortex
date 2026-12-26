@@ -67,3 +67,19 @@ def test_whole_run(tmp_path, monkeypatch):
     # "dan" is red too. The old price is neither right nor wrong, and other people's notes stay out.
     assert set(found[0][1]) == {1, 2}
     assert found[4][0].right == [4] and found[4][1] == [6]
+
+
+def test_a_question_whose_answer_cannot_be_found_is_not_used(tmp_path):
+    pytest.importorskip("torch")
+    texts = ["Season the pan with oil.", "Russia is not on the gold standard.", "Feed the cat twice."]
+    asked = ["How do I season a pan?", "How does price elasticity work?", "How often should I feed a cat?"]
+    rows = [
+        {"question": q, "title": "", "text": t, "source": "forum"} for q, t in zip(asked, texts, strict=True)
+    ]
+    (tmp_path / "pairs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    config = {"pairs": tmp_path / "pairs.jsonl", "must_find": True, "candidates": 1, "keep": 4,
+              "common_word": 0.9, "margin": 0.02, "same_passage": 0.97}  # fmt: skip
+    passages, questions = hard.load(config)
+    vectors = np.eye(3, dtype=np.float16)
+    found = list(hard.mine(config, passages, questions, vectors[[0, 2, 2]], vectors))
+    assert [wrong is None for _, wrong in found] == [False, True, False]

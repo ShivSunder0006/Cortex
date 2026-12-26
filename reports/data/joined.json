@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-26T13:45:35+00:00",
+  "git_commit": "bd70c33e91a25b945c7c261917a523499eb11322",
+  "config": {
+    "folders": [
+      "data/train",
+      "data/forum"
+    ]
+  },
+  "made_from": {
+    "train/hard.jsonl": "bc17e42e318b2d68ef5f9bc94364e7fa981aacc891686fe6160a792adbab5e01",
+    "train/passages.jsonl": "8454d2a9aa6c6edcbcb8a0ba57979965b681ccce570b82b12b05b862de54356d",
+    "forum/hard.jsonl": "0b0190b9c098f90863856a87595fd0de7a7c9b1ad6075771e8006d937153f176",
+    "forum/passages.jsonl": "1017c1ef1f113b7d7b6c845ff28a5dd6d03d7fd960152627f4355de5ff4cd368"
+  },
+  "rows": {
+    "squad": 86660,
+    "hotpot": 177434,
+    "notes": 8255,
+    "forum": 43984
+  },
+  "sha256": {
+    "hard.jsonl": "3590b0ca49c8b31d69a1aab34829feed3ac72ccb003bd2edc4fef12cac782b60",
+    "passages.jsonl": "ee0284b1235b672131256b2a6aec0f54e00c5961fc6d3c669583a9818195e149"
+  }
+}
