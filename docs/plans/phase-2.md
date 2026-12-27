@@ -121,7 +121,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
 | 6 | CortexAnswer | Kaggle | **Done.** Gate row 3. First training: Ettin-32M passes, Ettin-17M does not, and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training: Ettin-17M passes,** see [below](#cortexanswer-result-of-the-second-training) |
-| 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. **Smaller files and size pass,** Core is 39.26 MB, see [below](#core-files). Check on the S24 FE is open |
+| 7 | Export, smaller files, phone check | Laptop, S24 FE | **Done.** Gate rows 5 to 7 pass. Core is 39.26 MB, see [below](#core-files) |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
 
@@ -512,6 +512,12 @@ questions) and 2,000 questions of SQuAD 2.0 validation. No test question was use
 - **Speed on the 3 GB phone** (Moto G Play 2021, Firebase, 4 threads, untrained weights of the same size): the search model needs
   50 ms for a question and 586 ms for a passage of 320 tokens. The 6-bit answer model reads 300 tokens in 208 ms, the
   4-bit one in 114 ms. A question with 4 passages takes about 0.9 s in both models, without loading and database search.
+- **The final files on a real phone** (Galaxy S24 FE, `configs/phone_core.yaml`, rule written before): in the app, 608 texts gave the
+  same tokens as the original tokenizer. Search by vectors alone scores 0.687 against 0.685 in PyTorch (+0.002, -0.020 to
+  +0.022). CortexAnswer has 77.1% correct and 68.6% strictly correct answers against 74.8% and 68.1%. All 12 engine tests pass.
+  A question takes 10 ms, a passage of 300 tokens 33 ms, so about 0.14 s for a question with 4 passages.
+- **Not checked yet:** the app does not build the answer model's input itself. Kotlin gets that code in Phase 3, with files that
+  compare it with `cortex_ml/generation/spans.py`.
 - **The 4-bit search model** passed on 2026-12-27, see [above](#whole-granite-with-fewer-word-pieces).
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.

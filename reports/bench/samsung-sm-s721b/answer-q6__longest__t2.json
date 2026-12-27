@@ -1,0 +1,83 @@
+{
+  "model": "ettin-17m-q6.gguf",
+  "model_description": "modern-bert ?B Q6_K",
+  "model_bytes": 12408256,
+  "parameters": 16797440,
+  "vocabulary": 50368,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "android_api": 37,
+  "total_ram_mb": 7224,
+  "available_ram_mb_end": 2283,
+  "core_max_mhz": [
+    1959,
+    1959,
+    1959,
+    1959,
+    2592,
+    2592,
+    2592,
+    2900,
+    2900,
+    3110
+  ],
+  "mode": "encode",
+  "tokens": 384,
+  "pooling": "NONE",
+  "threads": 2,
+  "load_ms": 61.075703,
+  "context_ms": 1.569219,
+  "first_ms": 57.220743,
+  "runs": [
+    {
+      "encode_ms": 57.283047
+    },
+    {
+      "encode_ms": 59.480352
+    },
+    {
+      "encode_ms": 82.085078
+    },
+    {
+      "encode_ms": 68.714961
+    },
+    {
+      "encode_ms": 67.060039
+    },
+    {
+      "encode_ms": 55.438086
+    },
+    {
+      "encode_ms": 55.462579
+    },
+    {
+      "encode_ms": 55.429922
+    },
+    {
+      "encode_ms": 55.617813
+    },
+    {
+      "encode_ms": 56.4675
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 149,
+    "rss_mb": 149,
+    "rss_anon_mb": 48,
+    "rss_file_mb": 97,
+    "pss_mb": 86
+  },
+  "memory_end": {
+    "peak_rss_mb": 216,
+    "rss_mb": 210,
+    "rss_anon_mb": 80,
+    "rss_file_mb": 116,
+    "pss_mb": 135
+  },
+  "thermal_before": 0,
+  "thermal_after": 0,
+  "name": "answer-q6",
+  "case": "longest",
+  "measured_at": "2026-12-27T16:51:58+00:00"
+}

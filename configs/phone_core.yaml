@@ -1,0 +1,14 @@
+# Phase 2, task 7: the final files of the Core pack in the app on a real phone.
+# Rules, written on 2026-12-27 before the run, all on cortexbench-dev (no test question):
+# 1. The phone turns every text into the same tokens as the original tokenizer.
+# 2. With the vectors from the phone, search by vectors alone loses at most 1 point of nDCG@10 (mean) against PyTorch.
+# 3. With the marks from the phone, CortexAnswer loses at most 1 point against PyTorch on correct and on strictly correct
+#    answers, and answers at most 25% of the unanswerable questions. Limits: those chosen in reports/answers/answer_file.json.
+search: runs/core/granite-q4.gguf
+answer: runs/core/cortex-answer-q6-shared.gguf
+model: runs/answer2/answer2/17m-taught/model
+bench: runs/bench/dev
+limits: [-7, 4, false]
+max_loss: 0.01
+max_false_dev: 0.25
+base: configs/retrieval_teacher.yaml

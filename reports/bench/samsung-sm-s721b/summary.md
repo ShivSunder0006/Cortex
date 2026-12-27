@@ -1,6 +1,6 @@
 # Benchmark: samsung-sm-s721b
 
-Median of 3 runs per case. Raw data is in this folder.
+Median of 10 runs per case. Raw data is in this folder.
 Peak RSS includes model pages mapped from disk. Unreclaimable is private memory that Android
 cannot take back.
 
@@ -38,3 +38,14 @@ cannot take back.
 | smollm2-135m | ctx512 | 4 | 105 | 0.14 | 426.7 | 108.5 | 355 | 135 | 0→0 |
 | smollm2-135m | ctx512 | 6 | 105 | 0.10 | 432.1 | 103.7 | 360 | 135 | 0→0 |
 | smollm2-135m | ctx512 | 8 | 105 | 0.11 | 396.6 | 34.2 | 360 | 136 | 0→0 |
+
+| Model | Tokens | Threads | File MB | Load ms | First ms | Then ms | Slowest ms | Peak RSS MB | Unreclaimable MB | Heat |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| answer-q6 | 384 | 2 | 12.4 | 61 | 57 | 57 | 82 | 216 | 80 | 0→0 |
+| answer-q6 | 384 | 4 | 12.4 | 81 | 84 | 47 | 71 | 217 | 81 | 0→0 |
+| answer-q6 | 300 | 2 | 12.4 | 88 | 62 | 43 | 63 | 216 | 79 | 0→0 |
+| answer-q6 | 300 | 4 | 12.4 | 73 | 40 | 33 | 60 | 218 | 79 | 0→0 |
+| search-q4 | 320 | 2 | 28.6 | 64 | 152 | 229 | 231 | 247 | 93 | 0→0 |
+| search-q4 | 320 | 4 | 28.6 | 64 | 106 | 92 | 121 | 247 | 93 | 0→0 |
+| search-q4 | 24 | 2 | 28.6 | 89 | 12 | 14 | 43 | 238 | 92 | 0→0 |
+| search-q4 | 24 | 4 | 28.6 | 66 | 12 | 10 | 22 | 233 | 89 | 0→0 |

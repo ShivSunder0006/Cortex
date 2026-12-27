@@ -110,7 +110,15 @@ class HarnessActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Each text is a string, or a list of tokens that are ready to use. With a `head` file, the answer model's
+     * last layer is applied: one list per output, the weights first and then the constant.
+     */
     private fun embed(): JSONObject {
+        val head = intent.getStringExtra("head")?.let { file ->
+            val rows = JSONArray(File(file).readText())
+            List(rows.length()) { r -> rows.getJSONArray(r).let { row -> FloatArray(row.length()) { row.getDouble(it).toFloat() } } }
+        }
         val texts = JSONArray(File(requireNotNull(intent.getStringExtra("texts"))).readText())
         val pooling = Pooling.valueOf(intent.getStringExtra("pooling") ?: "MODEL_DEFAULT")
         val threads = intent.getIntExtra("threads", LlamaRuntime.suggestedThreads)
@@ -120,8 +128,12 @@ class HarnessActivity : ComponentActivity() {
                 val items = JSONArray()
                 val (totalMs, _) = timed {
                     for (i in 0 until texts.length()) {
-                        val tokens = model.tokenize(texts.getString(i))
-                        val vector = session.encode(tokens)
+                        val tokens = when (val text = texts.get(i)) {
+                            is JSONArray -> IntArray(text.length()) { text.getInt(it) }
+                            else -> model.tokenize(text as String)
+                        }
+                        val raw = session.encode(tokens, unitLength = head == null)
+                        val vector = if (head == null) raw else marks(raw, head)
                         items.put(
                             JSONObject()
                                 .put("tokens", JSONArray(tokens))
@@ -132,6 +144,17 @@ class HarnessActivity : ComponentActivity() {
                 common(model).put("pooling", pooling.name).put("total_ms", totalMs)
                     .put("memory_end", memory()).put("items", items)
             }
+        }
+    }
+
+    private fun marks(vectors: FloatArray, head: List<FloatArray>): FloatArray {
+        val size = head[0].size - 1
+        return FloatArray(vectors.size / size * head.size) { i ->
+            val row = head[i % head.size]
+            val start = i / head.size * size
+            var sum = row[size]
+            for (k in 0 until size) sum += row[k] * vectors[start + k]
+            sum
         }
     }
 

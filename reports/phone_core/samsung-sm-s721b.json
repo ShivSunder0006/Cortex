@@ -1,0 +1,79 @@
+{
+  "finished_at": "2026-12-27T16:51:38+00:00",
+  "git_commit": "a954ae2a6653680aaf60c350d563784c7d967b29",
+  "config": {
+    "search": "runs/core/granite-q4.gguf",
+    "answer": "runs/core/cortex-answer-q6-shared.gguf",
+    "model": "runs/answer2/answer2/17m-taught/model",
+    "bench": "runs/bench/dev",
+    "limits": [
+      -7,
+      4,
+      false
+    ],
+    "max_loss": 0.01,
+    "max_false_dev": 0.25,
+    "base": "configs/retrieval_teacher.yaml"
+  },
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | REPACK = 1 |",
+  "search": {
+    "texts": 608,
+    "token_mismatches": 0,
+    "ms_per_text": 52.113874833881574,
+    "cosine_mean": 0.9915736317634583,
+    "memory_end": {
+      "peak_rss_mb": 268,
+      "rss_mb": 253,
+      "rss_anon_mb": 94,
+      "rss_file_mb": 144,
+      "pss_mb": 178
+    },
+    "pytorch": 0.6851854288029408,
+    "ndcg@10": 0.6872881423896248,
+    "change": {
+      "mean": 0.002102713586683969,
+      "low": -0.019696982248760212,
+      "high": 0.021644242196634713
+    },
+    "passed": true
+  },
+  "answer": {
+    "texts": 840,
+    "ms_per_text": 32.26136709404762,
+    "memory_end": {
+      "peak_rss_mb": 229,
+      "rss_mb": 215,
+      "rss_anon_mb": 82,
+      "rss_file_mb": 118,
+      "pss_mb": 138
+    },
+    "pytorch": {
+      "correct": 0.7476190476190476,
+      "strict": 0.680952380952381,
+      "false_answer": 0.10714285714285714,
+      "false_refusal": 0.10989010989010989
+    },
+    "phone": {
+      "correct": 0.7714285714285715,
+      "strict": 0.6857142857142857,
+      "false_answer": 0.10714285714285714,
+      "false_refusal": 0.1043956043956044
+    },
+    "change": {
+      "correct": {
+        "mean": 0.023809523809523808,
+        "low": 0.0,
+        "high": 0.047619047619047616
+      },
+      "strict": {
+        "mean": 0.004761904761904762,
+        "low": -0.014285714285714285,
+        "high": 0.023809523809523808
+      }
+    },
+    "passed": true
+  },
+  "passed": true
+}
