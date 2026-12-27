@@ -120,7 +120,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
-| 6 | CortexAnswer | Kaggle | Gate row 3. **Training is ready:** `kaggle/09_train_answer.ipynb`, see [below](#cortexanswer-training) |
+| 6 | CortexAnswer | Kaggle | Gate row 3. **Ettin-32M passes, Ettin-17M does not,** and only Ettin-17M fits into 40 MB. Both rarely say "not found". See [below](#cortexanswer-first-result) |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
@@ -415,6 +415,32 @@ fails on three of the four sets.** nDCG@10, difference to PyTorch with the 95% i
 - **Same passages as SmolLM2:** they were built again on the laptop. The hash of all prompts is the one from the
   baseline run (`c61ce5a45918`).
 - The rules are in `configs/train_answer.yaml`. The 4-bit loss is measured afterwards, in task 7.
+
+### CortexAnswer, first result
+
+All four trainings finished, 10 to 11 minutes each for Ettin-17M and 21 to 22 for Ettin-32M. Each size was scored once on
+CortexBench test, 420 questions, against untrained SmolLM2-135M:
+
+| | SmolLM2-135M | Ettin-17M | Ettin-32M |
+|---|---:|---:|---:|
+| Correct | 45.5% | 58.1% | 65.5% |
+| Gain | | +12.6 (+7.4 to +18.1) | +20.0 (+13.8 to +26.0) |
+| Strictly correct | 45.0% | 46.9% | 53.3% |
+| Strict gain | | **+1.9 (-3.6 to +7.6)** | +8.3 (+2.4 to +14.3) |
+| Answers although there is none | 100% | 91.1% | 58.9% |
+| F1 on SQuAD 2.0 validation | | 69.4 | 77.1 |
+| **Gate row 3** | | **Fail** | **Pass** |
+
+- **Ettin-17M would have passed the first version of the gate.** It fails the stricter part added before training: it often
+  shows the old value next to the new one. Ettin-32M is better by 7.4 points (3.1 to 11.4), strictly by 6.4 (2.6 to 10.0).
+- **Neither is ready for the app.** The limits chosen on dev are at the loose end of the allowed values: nearly always answer,
+  nearly always show two. Refusing pays off for only 13% of the questions, so the rule gave it up. The gate did not notice,
+  because SmolLM2 never refuses either. A limit on false answers was missing.
+- **Likely reason, from the dev questions:** the models learned from Wikipedia only. On notes, right answers often score as "no
+  answer". With limits that keep false answers at 4% (Ettin-17M, dev), 33% of the answerable questions are refused.
+- **Two documents** are the weakest type (32% and 27%). Each passage is read alone, so "the town of the builder in charge" is
+  not visible in the passage about the town.
+- By rule 4 the size limit is now a decision for the user. Reports: `reports/answers/cortex-answer/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
