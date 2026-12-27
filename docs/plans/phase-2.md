@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). **Second training is ready:** `kaggle/07_train_embed_short.ipynb`, see [below](#cortexembed-from-a-part-of-granite) |
+| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). **Second training: much better, but still too weak on science,** see [below](#cortexembed-from-a-part-of-granite-result) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -318,6 +318,28 @@ behave like the whole model.
   layers from 0.196 to 0.208. CortexBench dev: 6 layers from 0.605 to 0.626, 4 layers from 0.587 down to 0.562. On NFCorpus
   both are already ahead of the fully trained Ettin-17M (0.130 at best), on CortexBench dev still behind it (0.686).
 - **Choosing:** `configs/embed_short_choice.yaml`, written before training. The 4-layer model wins if it is within 2 points.
+
+### CortexEmbed from a part of Granite, result
+
+Both trainings finished. **Again no version passed the choosing rule, so nothing was scored on the test sets.** The 6-layer model
+fails on SciFact only. nDCG@10 on the choosing sets, "with" means with keywords at equal weight:
+
+| System | CortexBench dev | FiQA | NFCorpus | SciFact |
+|---|---:|---:|---:|---:|
+| Keywords alone | 0.728 | 0.268 | 0.291 | 0.701 |
+| Best Ettin-17M, with | 0.723 | 0.263 | 0.242 | 0.619 |
+| Granite 4 layers, with | 0.693 | 0.296 | 0.298 | 0.665 |
+| **Granite 6 layers, with** | 0.721 | 0.309 | 0.317 | 0.685 (-0.016, interval -0.034 to +0.001) |
+| Whole Granite, with | 0.723 | not measured | 0.343 | 0.761 |
+
+- **The 6-layer model is good where it was trained.** Closeness of its vectors to Granite's (1 is the same, after removing
+  what all texts share, 150 texts per group): 0.80 to 0.87 on trained passages, 0.70 on SciFact, 0.69 on NFCorpus, 0.75 on
+  FiQA. The training data has little science or medicine.
+- **More weight for the keywords is not the answer.** With weight 2 the loss on SciFact would be 0.009, just inside the limit.
+  This was tried after the result was known, so it is not used. It would only hide the model's weakness behind keywords.
+- The notebook was interrupted and continued. Both reports were written again after that, so the loss curves and the real
+  training times are missing. The models themselves are complete (1,235 of 1,235 steps).
+- Reports: `reports/retrieval/embed-short/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
