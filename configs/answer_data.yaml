@@ -1,0 +1,14 @@
+# Training examples for CortexAnswer. The notes are left out on purpose: one in five of their answers was wrong or vague.
+squad:
+  repo: rajpurkar/squad_v2
+  commit: 3ffb306f725f7d2ce8394bc1873b24868140c412
+  train: squad_v2/train-00000-of-00001.parquet
+  validation: squad_v2/validation-00000-of-00001.parquet   # only reported, never used to choose anything
+# In the app most of the passages next to a question do not hold the answer, so the model has to see such rows too.
+hard: data/train/hard.jsonl
+passages: data/train/passages.jsonl
+others_from: [squad, hotpot]
+held_titles: 22      # of 442 articles, to choose the learning rate
+seed: 13
+out: data/answer
+report: reports/data/answer.json

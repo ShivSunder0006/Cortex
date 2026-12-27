@@ -1,0 +1,63 @@
+{
+  "finished_at": "2026-12-27T12:06:14+00:00",
+  "git_commit": "d496e5b24975657ca4f684b6ea3d65c20ef7e932",
+  "config": {
+    "squad": {
+      "repo": "rajpurkar/squad_v2",
+      "commit": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+      "train": "squad_v2/train-00000-of-00001.parquet",
+      "validation": "squad_v2/validation-00000-of-00001.parquet"
+    },
+    "hard": "data/train/hard.jsonl",
+    "passages": "data/train/passages.jsonl",
+    "others_from": [
+      "squad",
+      "hotpot"
+    ],
+    "held_titles": 22,
+    "seed": 13,
+    "out": "data/answer",
+    "report": "reports/data/answer.json"
+  },
+  "sha256": {
+    "train.jsonl": "164004fe7187a70c5af691254ab912ba306e4b738c31037f1266e2ff4d2af9b7",
+    "held.jsonl": "94e9850613072fffd7173cd256a6ebeab1c49db550d80e84b786f26be9405111",
+    "validation.jsonl": "75d9fac91e8c15746c09d61bf816889ac846e92ead9db0fa6e310a94ed37eb12"
+  },
+  "rows": {
+    "train": {
+      "answer": 82749,
+      "unanswerable": 40857,
+      "other": 81862
+    },
+    "held": {
+      "answer": 3977,
+      "unanswerable": 2618,
+      "other": 3975
+    },
+    "validation": {
+      "answer": 5928,
+      "unanswerable": 5945
+    }
+  },
+  "squad_train": {
+    "answer": 86821,
+    "unanswerable": 43498
+  },
+  "found_in_a_test_set": {
+    "squad-validation, question": 50,
+    "fiqa, passage": 45,
+    "cortexbench-test, passage": 15,
+    "nfcorpus, question": 2,
+    "cortexbench-test, question": 2
+  },
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "remaining_leaks": 0
+}

@@ -120,7 +120,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
-| 6 | CortexAnswer | Kaggle | Gate row 3 |
+| 6 | CortexAnswer | Kaggle | Gate row 3. **Training is ready:** `kaggle/09_train_answer.ipynb`, see [below](#cortexanswer-training) |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
@@ -398,6 +398,23 @@ fails on three of the four sets.** nDCG@10, difference to PyTorch with the 95% i
 - With keywords, as the app searches, the loss is smaller, but FiQA is still outside the limit.
 - Text needs 1.9% more pieces, and code 6.0%. llama.cpp splits all 309 checked texts like the tokenizer file.
 - No test question was used. Report: `reports/trim_search.json`.
+
+### CortexAnswer training
+
+- **Two sizes.** Whole Granite in 4 bits (28.6 MB) and Ettin-17M in 4 bits (11.2 MB) make a Core pack of **39.86 MB**, with all
+  word pieces. With Ettin-32M it is 48.4 MB. So both are trained, and Ettin-17M ships if it passes the gate.
+- **Data:** 205,468 rows, all from SQuAD 2.0 (`reports/data/answer.json`). 82,749 passages hold the answer, 40,857 only look as
+  if they did, and 81,862 are passages about something else that search found for the question. In the app most passages are of
+  that last kind. 22 of 442 articles are held out. 114 rows were found in a test set and removed. Our notes are not used.
+- **"No answer"** is a mark on the first piece of the text instead of a third output. This is the usual way for SQuAD 2.0, and
+  the app then needs only two numbers per piece.
+- **The app's answer:** each of 4 passages gives its best span. The best one is shown, and a second, different one if it is
+  almost as good, with the newer passage first. Both limits are chosen on CortexBench dev.
+- **Gate row 3 is stricter than planned.** Showing an old and a new value together would count as correct. So the gain over
+  SmolLM2 also has to hold when such answers count as wrong. Added before any training.
+- **Same passages as SmolLM2:** they were built again on the laptop. The hash of all prompts is the one from the
+  baseline run (`c61ce5a45918`).
+- The rules are in `configs/train_answer.yaml`. The 4-bit loss is measured afterwards, in task 7.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

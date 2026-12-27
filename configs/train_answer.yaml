@@ -1,0 +1,26 @@
+# Phase 2, task 6: CortexAnswer in two sizes. Ettin-17M fits into Core next to whole Granite (39.86 MB), Ettin-32M does not.
+# Rules, written on 2026-12-27 before any training:
+# 1. For each size, the learning rate with the better F1 on the held-out SQuAD articles is kept.
+# 2. How sure an answer has to be, and when a second one is shown, is chosen per size on cortexbench-dev, by strictly
+#    correct answers: a right answer does not count if a value from another time stands next to it.
+# 3. Both sizes are scored on cortexbench-test, once each. Gate row 3: more correct answers than untrained SmolLM2-135M on
+#    the same questions and passages, with the 95% interval above zero, both for correct and for strictly correct.
+# 4. Ettin-17M ships if it passes, even if Ettin-32M is better. If only Ettin-32M passes, the user decides about the limit.
+models:
+  answer-17m: {name: ettin-encoder-17m, repo: jhu-clsp/ettin-encoder-17m, commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c}
+  answer-32m: {name: ettin-encoder-32m, repo: jhu-clsp/ettin-encoder-32m, commit: 1b8ba06455dd44f80fc9c1ca9e22806157a57379}
+learning_rates: [5.0e-5, 1.0e-4]
+data: data/answer
+batch: 48
+epochs: 2
+warmup: 0.1
+seed: 13
+log_every: 100
+save_every: 1000
+probe_steps: 100
+max_minutes: 60      # for each of the four trainings
+output: runs/answer
+baseline: runs/answers/c61ce5a45918/SmolLM2-135M-Instruct-Q4_K_M.jsonl
+bench: runs/bench
+least: [-12, -9, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 8, 10, 12, 15]
+margin: [0, 1, 2, 3, 4, 6, 8]
