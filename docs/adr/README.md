@@ -13,3 +13,4 @@ A decision changes by adding a new file that replaces the old one, never by edit
 | [0006](0006-trimmed-vocabulary.md) | Trim the generators' vocabulary | Accepted for Qwen3, replaced for the others by 0008 |
 | [0007](0007-no-armv9-cpu-libraries.md) | Leave llama.cpp's armv9 CPU libraries out of the app | Accepted |
 | [0008](0008-generators.md) | Qwen3-0.6B for Standard, SmolLM2-135M for Lite | Accepted, Lite depends on Phase 4 |
+| [0010](0010-core-pack.md) | Core uses the stock Granite search model and our own CortexAnswer | Accepted |

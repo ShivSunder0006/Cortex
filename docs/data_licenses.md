@@ -47,6 +47,9 @@ train splits only, Stack Exchange, and the open part of PubMed Central, Wikipedi
 also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json)
 and [forum_pairs.json](../reports/data/forum_pairs.json).
 
+**In CortexAnswer** (`configs/answer_data.yaml`, `configs/answer_data_notes.yaml`): SQuAD 2.0 and HotpotQA, train splits only, and our
+synthetic notes. The other sets above were used for search models that are not shipped, or are not used yet.
+
 ## Evaluation only, never trained on
 
 | Dataset | Declared license |
@@ -80,8 +83,8 @@ Vocabulary trimming counts which pieces occur in these texts. No text or model w
 
 | Model | Role | License |
 |---|---|---|
-| `ibm-granite/granite-embedding-small-english-r2` | Search teacher, not shipped | Apache-2.0 |
-| `jhu-clsp/ettin-encoder-17m`, `-32m` | Shipped search model and encoder | MIT |
+| `ibm-granite/granite-embedding-small-english-r2` | Search model of the Core pack, not changed except for its size | Apache-2.0 |
+| `jhu-clsp/ettin-encoder-17m`, `-32m` | 17m: base of CortexAnswer. 32m: its teacher, not shipped | MIT |
 | `HuggingFaceTB/SmolLM2-135M-Instruct` | Lite candidate | Apache-2.0 |
 | `ibm-granite/granite-4.0-350m` | Lite candidate | Apache-2.0 |
 | `Qwen/Qwen3-0.6B`, `Qwen/Qwen3.5-0.8B` | Standard candidates | Apache-2.0 |

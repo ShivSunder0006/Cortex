@@ -122,8 +122,8 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
 | 6 | CortexAnswer | Kaggle | **Done.** Gate row 3. First training: Ettin-32M passes, Ettin-17M does not, and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training: Ettin-17M passes,** see [below](#cortexanswer-result-of-the-second-training) |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | **Done.** Gate rows 5 to 7 pass. Core is 39.26 MB, see [below](#core-files) |
-| 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
-| 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
+| 8 | Reranker, if hours are left | Kaggle | **Skipped** (user's decision, 2026-12-27). It does not fit into Core |
+| 9 | Model cards, results, ship-or-not decision | Laptop | **Done:** [decision 0010](../adr/0010-core-pack.md), [model cards](../model_cards/). Publishing the weights needs a separate approval |
 
 ### Training setup
 
@@ -519,6 +519,19 @@ questions) and 2,000 questions of SQuAD 2.0 validation. No test question was use
 - **Not checked yet:** the app does not build the answer model's input itself. Kotlin gets that code in Phase 3, with files that
   compare it with `cortex_ml/generation/spans.py`.
 - **The 4-bit search model** passed on 2026-12-27, see [above](#whole-granite-with-fewer-word-pieces).
+
+### Gate G2, final state
+
+| Check | Result |
+|---|---|
+| Teacher | **Fail** in three trainings. Stock Granite was used as teacher |
+| CortexEmbed | **Fail** in three trainings. Stock Granite with keywords passes the same check and ships |
+| CortexAnswer | **Pass** in the second training, with only the newer answer shown |
+| Reranker | Skipped |
+| Smaller files | **Pass** on the choosing sets, on the laptop and on the S24 FE |
+| Size | **Pass,** 39.26 MB |
+| Same results on the phone | **Pass** at F16 for the stock models on the S24 FE (Phase 0). CortexAnswer at F16 matches in llama.cpp on the laptop. Its shipped 6-bit file was checked on the phone by its answers |
+| Published | Open, needs an approval and a license for the weights |
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

@@ -3,9 +3,9 @@
 An offline "second brain" for Android. Import documents, search them by meaning, and get short answers with
 citations. Every model runs on the phone. Nothing is sent to a server.
 
-> **Status: Phase 2, training the search models.** There is no usable app yet and no trained model.
-> Results so far cover existing models only: [search baselines](reports/retrieval/) and the effect of
-> [smaller vocabularies](docs/adr/0006-trimmed-vocabulary.md).
+> **Status: Phase 2 is finished except for publishing the models.** There is no usable app yet.
+> The Core pack is 39.26 MB: IBM's Granite for search, and [CortexAnswer](docs/model_cards/cortex-answer.md), which we trained,
+> for short answers. Our own search models did not pass their tests, so they do not ship. [Why](docs/adr/0010-core-pack.md).
 
 ## What makes it different
 
@@ -21,6 +21,7 @@ citations. Every model runs on the phone. Nothing is sent to a server.
 | [docs/plans/roadmap.md](docs/plans/roadmap.md) | The plan: phases, experiments, and the gate each phase must pass |
 | [docs/plans/phase-0.md](docs/plans/phase-0.md), [phase-1.md](docs/plans/phase-1.md), [phase-2.md](docs/plans/phase-2.md) | What is done right now, and what is not |
 | [docs/adr/](docs/adr/) | Why things are built this way |
+| [docs/model_cards/](docs/model_cards/) | What each model does, how well, and where it fails |
 | [docs/data_licenses.md](docs/data_licenses.md) | Every dataset and model, with its license |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | The original project brief |
 
