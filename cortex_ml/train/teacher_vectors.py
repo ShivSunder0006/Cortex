@@ -3,8 +3,9 @@
     python -m cortex_ml.train.teacher_vectors configs/train_embed.yaml --part 0 --parts 2   # one per GPU
     python -m cortex_ml.train.teacher_vectors configs/train_embed.yaml --parts 2 --join
 
-The teacher has more numbers per vector than the small model. They are turned so that the first ones hold most
-of the information, and the rest is cut off. The small model can then learn to give the same vectors.
+If the teacher has more numbers per vector than the small model, `size` in the config shortens its vectors:
+they are turned so that the first ones hold most of the information, and the rest is cut off. The small model
+can then learn to give the same vectors.
 """
 
 from __future__ import annotations
@@ -81,16 +82,18 @@ def main() -> None:
     full = np.empty((len(texts), parts[0].shape[1]), dtype=np.float32)
     for i, part in enumerate(parts):
         full[i :: args.parts] = part  # fails if a part belongs to other texts
-    sample = np.random.default_rng(config["seed"]).permutation(len(full))[:100_000]
-    axes, kept = main_axes(full[sample], teacher["size"])
-    short = shorten(full, axes)
+    size, short, kept = teacher.get("size") or full.shape[1], full, 1.0
+    if size != full.shape[1]:
+        sample = np.random.default_rng(config["seed"]).permutation(len(full))[:100_000]
+        axes, kept = main_axes(full[sample], size)
+        short = shorten(full, axes)
     if not np.isfinite(short).all():
         raise SystemExit("Some teacher vectors are not numbers")
     np.save(folder / "vectors.npy", short.astype(np.float16))
     for i in range(args.parts):
         (folder / f"part-{i}.npy").unlink()
-    write_report(folder / "report.json", config, texts=len(texts), size=teacher["size"], kept=kept)
-    print(f"{len(texts):,} vectors with {teacher['size']} numbers, which hold {kept:.1%} of the teacher's")
+    write_report(folder / "report.json", config, texts=len(texts), size=size, kept=kept)
+    print(f"{len(texts):,} vectors with {size} numbers, which hold {kept:.1%} of the teacher's")
 
 
 if __name__ == "__main__":

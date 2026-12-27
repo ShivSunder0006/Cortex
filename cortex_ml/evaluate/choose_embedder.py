@@ -28,11 +28,16 @@ from cortex_ml.train.common import write_report
 BENCH = "cortexbench-dev"
 
 
-def choose(results: dict[str, dict[str, dict]], max_loss: float, close: float) -> str | None:
+def choose(
+    results: dict[str, dict[str, dict]], max_loss: float, close: float, smaller: dict | None = None
+) -> str | None:
     """`results[candidate][set]` holds the score and the difference to keywords alone.
 
     A candidate must not lose more than `max_loss` on a public set. Those within `close` of the best score on
     our own questions count as equal there, and the public sets decide between them.
+
+    `smaller` holds `models`, from small to large, and `allow`. The winner is replaced by the best candidate
+    of the smallest model that stays within `allow` of it, on our own questions and on the public average.
     """
     allowed = {
         name: by_set
@@ -45,10 +50,23 @@ def choose(results: dict[str, dict[str, dict]], max_loss: float, close: float) -
     equal = {n: by_set for n, by_set in allowed.items() if by_set[BENCH]["ndcg@10"] >= best - close}
 
     def public(name: str) -> float:
-        scores = [r["ndcg@10"] for s, r in equal[name].items() if s != BENCH]
+        scores = [r["ndcg@10"] for s, r in allowed[name].items() if s != BENCH]
         return sum(scores) / len(scores)
 
-    return max(equal, key=public)
+    winner = max(equal, key=public)
+    if smaller:
+        near = [
+            n
+            for n, by_set in allowed.items()
+            if by_set[BENCH]["ndcg@10"] >= allowed[winner][BENCH]["ndcg@10"] - smaller["allow"]
+            and public(n) >= public(winner) - smaller["allow"]
+        ]
+        for model in smaller["models"]:
+            if model == winner.partition("@")[0]:
+                break
+            if own := [n for n in near if n.partition("@")[0] == model]:
+                return max(own, key=public)
+    return winner
 
 
 def main() -> None:
@@ -56,7 +74,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--report", type=Path, default=Path("reports/retrieval/embed/choice.json"))
+    parser.add_argument("--report", type=Path, default=Path("reports/retrieval/embed-short/choice.json"))
     parser.add_argument("--only", nargs="*", help="only compute and keep the vectors of these models")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -101,7 +119,7 @@ def main() -> None:
         for weight in config["keyword_weights"]:
             mixed = {n: hybrid_run(keywords[n], found[n], weight) for n in sets}
             results[f"{name}@{weight}"] = compared(f"{name}@{weight}", scores(mixed))
-    chosen = choose(results, config["max_loss"], config["close"])
+    chosen = choose(results, config["max_loss"], config["close"], config.get("smaller"))
     print(f"chosen: {chosen}")
     model, _, weight = (chosen or "").partition("@")
     sizes = {n: {"questions": len(d.questions), "documents": len(d.documents)} for n, d in sets.items()}

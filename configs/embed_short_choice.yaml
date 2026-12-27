@@ -1,0 +1,18 @@
+# Which shortened Granite is scored on the test sets, and how much keywords count next to it.
+# Rule, written before training, nDCG@10 of keywords and vectors together:
+# 1. to 3. as in configs/embed_choice.yaml.
+# 4. If the smaller model has a candidate within 2 points of the winner, on cortexbench-dev and on the public average,
+#    the smaller model wins. This is the project's rule for sizes.
+# If none is left after rule 1, nothing is scored on the test sets.
+base: configs/retrieval_teacher.yaml
+models:
+  short-4: {path: runs/embed-short/short-4, pooling: CLS, max_tokens: 512}
+  short-6: {path: runs/embed-short/short-6, pooling: CLS, max_tokens: 512}
+keyword_weights: [0.25, 0.5, 1]
+max_loss: 0.01
+close: 0.01
+smaller: {models: [short-4, short-6], allow: 0.02}
+splits:
+  scifact: train
+  nfcorpus: dev
+  fiqa: dev

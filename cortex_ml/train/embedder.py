@@ -37,6 +37,7 @@ from cortex_ml.data.hub import model_folder
 from cortex_ml.data.retrieval_sets import read_jsonl
 from cortex_ml.train.common import Budget, HubMirror, latest_checkpoint, mark_complete, write_report
 from cortex_ml.train.distill import DistillLoss
+from cortex_ml.train.shorten import shorten_model
 from cortex_ml.train.teacher_vectors import passage_text, question_rows
 
 PREFIX = "checkpoint"  # The trainer's own name for its folders.
@@ -46,6 +47,11 @@ def build(config: dict, state: PartialState) -> SentenceTransformer:
     m = config["model"]
     with state.main_process_first():
         folder = Path(m["path"]) if "path" in m else model_folder(m["name"], m["repo"], m["commit"])
+    if "layers" in m:  # start from a part of the model
+        if state.is_main_process:
+            shorten_model(folder, m["layers"], Path(config["output"]) / "shortened")
+        state.wait_for_everyone()
+        folder = Path(config["output"]) / "shortened"
     if shape := config.get("tiny_random_model"):  # lets the test suite run this file on a CPU in seconds
         tiny = Path(config["output"]) / "tiny"
         if state.is_main_process:

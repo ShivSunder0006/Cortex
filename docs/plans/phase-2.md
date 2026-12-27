@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2. **First training: no version was good enough to be tested,** see [below](#cortexembed-first-result) |
+| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). **Second training is ready:** `kaggle/07_train_embed_short.ipynb`, see [below](#cortexembed-from-a-part-of-granite) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -292,6 +292,32 @@ sets.** Every version lost more than 1 point against keywords alone on NFCorpus 
 - **The gate can be reached.** Stock Granite with keywords beats keywords alone on CortexBench test by 0.021 (interval 0.005 to
   0.037) and on all three public sets.
 - Reports: `reports/retrieval/embed/`.
+
+### CortexEmbed from a part of Granite
+
+Ettin-17M was never trained for search. Granite was, so the second attempt keeps some of its 12 layers and trains them to
+behave like the whole model.
+
+**Sizes,** measured with `llama-quantize` on 2026-12-27. The last column adds Ettin-32M for answers, all in 4 bits (19.7 MB):
+
+| Search model | 8-bit, 4-bit word table | All 4-bit | Core, all 4-bit |
+|---|---:|---:|---:|
+| Ettin-17M | 13.2 MB | 11.2 MB | 30.9 MB |
+| Granite, 4 layers | 22.7 MB | 18.0 MB | **37.7 MB** |
+| Granite, 6 layers | 27.7 MB | 20.6 MB | **40.4 MB** |
+
+- **Both models have to be stored in 4 bits.** For the whole Granite this cost nothing on CortexBench dev (+0.002, interval
+  -0.021 to +0.024) and 0.006 on NFCorpus (-0.012 to 0.000), measured in llama.cpp. For the answer model it is not measured.
+- **With 6 layers Core is 0.4 MB too large.** The word table would have to be trimmed too. The limit stays at 40 MB.
+- **Which layers:** every third layer of Granite reads the whole text, the others only nearby words, and llama.cpp expects
+  that rhythm. Of the combinations that keep it, those closest to whole Granite on 300 training questions were taken: 0, 1, 2,
+  9 and 0, 1, 2, 3, 10, 11. Without any training they put the right passage first for 76% and 81% (whole Granite: 92%).
+- **Training:** copy Granite's vectors, now with all 384 numbers, and sort passages like Granite. There is no contrastive
+  part, because training on our questions made the teacher lose general topics. Same data as before.
+- **Laptop trial,** 1,920 rows, 60 small steps and shorter texts, vectors alone. NFCorpus: 6 layers from 0.206 to 0.235, 4
+  layers from 0.196 to 0.208. CortexBench dev: 6 layers from 0.605 to 0.626, 4 layers from 0.587 down to 0.562. On NFCorpus
+  both are already ahead of the fully trained Ettin-17M (0.130 at best), on CortexBench dev still behind it (0.686).
+- **Choosing:** `configs/embed_short_choice.yaml`, written before training. The 4-layer model wins if it is within 2 points.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
