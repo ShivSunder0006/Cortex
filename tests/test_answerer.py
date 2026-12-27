@@ -12,7 +12,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
 from cortex_ml.generation.spans import Window  # noqa: E402
-from cortex_ml.train.answerer import batches, loss_of, target  # noqa: E402
+from cortex_ml.train.answerer import batches, loss_of, target, teacher_loss  # noqa: E402
 
 HERE = Path(__file__).parents[1]
 
@@ -36,6 +36,13 @@ def test_marks_inside_the_question_do_not_change_the_loss():
     before = loss_of(x, [part], [3], [4])
     x[0, 1] = 50
     assert torch.equal(before, loss_of(x, [part], [3], [4]))
+
+
+def test_teacher_loss_is_zero_for_the_same_marks():
+    part = Window([1, 5, 2, 7, 8, 2], 3, [(0, 1), (2, 3)])
+    x = torch.randn(1, 6, 2)
+    assert teacher_loss(x, x, [part], 2.0).item() == pytest.approx(0, abs=1e-5)
+    assert teacher_loss(x, x + torch.arange(6).view(1, 6, 1), [part], 2.0).item() > 0
 
 
 @pytest.mark.skipif(not (HERE / "models/hf/ettin-encoder-17m").exists(), reason="needs the Ettin files")
@@ -72,3 +79,13 @@ def test_trains_continues_and_scores(tmp_path):
     done = subprocess.run([*held, "--run", folder.name], cwd=HERE, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert 0 <= json.loads((folder / "held.json").read_text())["f1"]["all"] <= 1
+    # A second training reads two files and learns from the first model.
+    config |= {
+        "trainings": {"taught": {"model": "answer-17m", "lr": 1e-3, "epochs": 1, "teacher": folder.name}},
+        "files": {"train.jsonl": 1, "held.jsonl": 2}, "teacher_share": 0.5, "temperature": 2.0,
+    }  # fmt: skip
+    file.write_text(yaml.safe_dump(config), encoding="utf-8")
+    run = [sys.executable, "-m", "cortex_ml.train.answerer", "--config", str(file), "--training", "taught"]
+    done = subprocess.run(run, cwd=HERE, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert json.loads((tmp_path / "out/taught/train_report.json").read_text())["rows"] == 72

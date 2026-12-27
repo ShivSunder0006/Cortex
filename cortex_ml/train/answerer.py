@@ -1,6 +1,10 @@
 """Trains one CortexAnswer model on one GPU: an encoder plus one small layer that marks the answer.
 
     python -m cortex_ml.train.answerer --config configs/train_answer.yaml --model answer-17m --lr 5e-5
+    python -m cortex_ml.train.answerer --config configs/train_answer_notes.yaml --training 17m-taught
+
+The second form reads model, learning rate and epochs from `trainings` in the config. With a `teacher`, a
+part of the loss compares the marks with those of an already trained model.
 
 Saves regularly and continues from the last save. It stops early if the loss is not a number, or if the first
 steps show that the time limit is too short.
@@ -84,7 +88,7 @@ def target(parts: list[Window], start: int, end: int) -> tuple[Window, int, int]
 
 def examples(rows: list[dict], tokenizer) -> tuple[list[tuple[Window, int, int]], int]:
     """One example per row. Place 0, the [CLS] piece, stands for "no answer"."""
-    texts = [passage_text(r["title"], r["text"]) for r in rows]
+    texts = [passage_text(r["title"], r["text"], r.get("day", "")) for r in rows]
     out, lost = [], 0
     for row, text, parts in zip(
         rows, texts, windows(tokenizer, [r["question"] for r in rows], texts), strict=True
@@ -114,13 +118,26 @@ def batches(sizes: list[int], batch: int, seed: int) -> list[list[int]]:
     return [b for b in out if len(b) == batch]
 
 
-def loss_of(logits: torch.Tensor, parts: list[Window], first: list[int], last: list[int]) -> torch.Tensor:
+def only_passage(logits: torch.Tensor, parts: list[Window]) -> torch.Tensor:
     """Only the passage and [CLS] can be marked, not the question."""
     allowed = torch.zeros(logits.shape[:2], dtype=torch.bool)
     allowed[:, 0] = True
     for i, p in enumerate(parts):
         allowed[i, p.first : p.first + len(p.offsets)] = True
-    scores = logits.float().masked_fill(~allowed.to(logits.device).unsqueeze(-1), -1e9)
+    return logits.float().masked_fill(~allowed.to(logits.device).unsqueeze(-1), -1e9)
+
+
+def teacher_loss(
+    logits: torch.Tensor, taught: torch.Tensor, parts: list[Window], heat: float
+) -> torch.Tensor:
+    """How far the marks are from the teacher's. A higher `heat` also shows what the teacher nearly marked."""
+    own = (only_passage(logits, parts) / heat).log_softmax(1)
+    goal = (only_passage(taught, parts) / heat).log_softmax(1)
+    return nn.functional.kl_div(own, goal, log_target=True, reduction="sum") / len(parts) / 2 * heat**2
+
+
+def loss_of(logits: torch.Tensor, parts: list[Window], first: list[int], last: list[int]) -> torch.Tensor:
+    scores = only_passage(logits, parts)
     goals = torch.tensor([first, last], device=logits.device)
     return (
         nn.functional.cross_entropy(scores[..., 0], goals[0])
@@ -133,12 +150,19 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--lr", type=float, required=True)
+    parser.add_argument("--model")
+    parser.add_argument("--lr", type=float)
+    parser.add_argument("--training")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     budget = Budget(config["max_minutes"])
-    run = f"{args.model}-lr{args.lr:g}"
+    if args.training:
+        chosen = config["trainings"][args.training]
+        run, size, lr = args.training, chosen["model"], chosen["lr"]
+    else:
+        chosen = {"epochs": config["epochs"]}
+        run, size, lr = f"{args.model}-lr{args.lr:g}", args.model, args.lr
+    epochs, teacher_run = chosen["epochs"], chosen.get("teacher")
     folder = Path(config["output"]) / run
     if (folder / "train_report.json").exists():
         print(f"{run}: already finished")
@@ -146,28 +170,34 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(config["seed"])
 
-    m = config["models"][args.model]
+    m = config["models"][size]
     source = model_folder(m["name"], m["repo"], m["commit"])
     tokenizer = load_tokenizer(str(source / "tokenizer.json"))
-    data = Path(config["data"]) / "train.jsonl"
-    rows = read_jsonl(data)[: config.get("limit")]
+    files = {Path(config["data"]) / f: times for f, times in config.get("files", {"train.jsonl": 1}).items()}
+    rows = [r for f, times in files.items() for r in read_jsonl(f)[: config.get("limit")] * times]
     kept, lost = examples(rows, tokenizer)
     del rows
     plan = [
         b
-        for e in range(config["epochs"])
+        for e in range(epochs)
         for b in batches([len(x[0].ids) for x in kept], config["batch"], config["seed"] + e)
     ]
     print(f"{run}: {len(kept):,} rows, {lost} answers lost, {len(plan):,} steps on {device}", flush=True)
 
-    settings = {k: config[k] for k in ("batch", "epochs", "warmup", "seed")} | {"model": m, "lr": args.lr}
-    digest = hashlib.sha256(data.read_bytes()).hexdigest()
+    settings = {k: config[k] for k in ("batch", "warmup", "seed")} | {"model": m, "lr": lr, "epochs": epochs}
+    digest = {f.name: [hashlib.sha256(f.read_bytes()).hexdigest(), times] for f, times in files.items()}
+    teacher = None
+    if teacher_run:
+        settings |= {k: config[k] for k in ("teacher_share", "temperature")} | {"teacher": teacher_run}
+        teacher = (
+            SpanModel.load(Path(config["output"]) / teacher_run / "model").to(device).requires_grad_(False)
+        )
     key = hashlib.sha256(json.dumps([settings, digest, len(kept)], sort_keys=True).encode()).hexdigest()[:16]
     model = SpanModel(str(source), config.get("tiny_random_model")).to(device)
     plain = [p for p in model.parameters() if p.ndim < 2]
     decayed = [p for p in model.parameters() if p.ndim >= 2]
     groups = [{"params": decayed, "weight_decay": 0.01}, {"params": plain, "weight_decay": 0.0}]
-    optimizer = torch.optim.AdamW(groups, lr=args.lr)
+    optimizer = torch.optim.AdamW(groups, lr=lr)
     warm = max(1, round(config["warmup"] * len(plan)))
     schedule = torch.optim.lr_scheduler.LambdaLR(
         optimizer, lambda s: min((s + 1) / warm, max(0.0, (len(plan) - s) / max(1, len(plan) - warm)))
@@ -194,6 +224,11 @@ def main() -> None:
         with torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
             logits = model(ids.to(device), mask.to(device))
         loss = loss_of(logits, parts, [x[1] for x in picked], [x[2] for x in picked])
+        if teacher:
+            with torch.no_grad(), torch.autocast(device, dtype=torch.float16, enabled=device == "cuda"):
+                taught = teacher(ids.to(device), mask.to(device))
+            share = config["teacher_share"]
+            loss = (1 - share) * loss + share * teacher_loss(logits, taught, parts, config["temperature"])
         scaler.scale(loss).backward()
         scaler.unscale_(optimizer)
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)

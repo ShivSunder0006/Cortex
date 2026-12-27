@@ -1,0 +1,53 @@
+{
+  "finished_at": "2026-12-27T13:54:41+00:00",
+  "git_commit": "70e3f1724faa3db57d452e53ba256467a7077db4",
+  "config": {
+    "notes": "data/notes",
+    "others": 3,
+    "held_libraries": 12,
+    "seed": 13,
+    "out": "data/answer",
+    "report": "reports/data/answer_notes.json"
+  },
+  "sha256": {
+    "notes-train.jsonl": "bc750be953d5b898a002801c1e01ba93e47183a1b065c7e2951f52b9dc1af94c",
+    "notes-held.jsonl": "2dc7d011dbf89a1f5534f0f6fca62361b1e819275631d7068b2d84f42ca5c6d0"
+  },
+  "rows": {
+    "notes-train": {
+      "answer": 5188,
+      "other": 15375
+    },
+    "notes-held": {
+      "answer": 494,
+      "other": 1488
+    }
+  },
+  "questions": {
+    "single": 194,
+    "updated": 1143,
+    "multi": 2134,
+    "temporal": 479,
+    "unanswerable": 1484
+  },
+  "dropped": {
+    "asks for advice": 374,
+    "one loose word as answer": 664,
+    "no usable note": 1280,
+    "odd characters": 21
+  },
+  "notes": {
+    "all": 4957,
+    "usable": 3643
+  },
+  "found_in_a_test_set": 0,
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "remaining_leaks": 0
+}

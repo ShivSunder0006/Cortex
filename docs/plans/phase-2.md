@@ -120,7 +120,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
-| 6 | CortexAnswer | Kaggle | Gate row 3. **Ettin-32M passes, Ettin-17M does not,** and only Ettin-17M fits into 40 MB. Both rarely say "not found". See [below](#cortexanswer-first-result) |
+| 6 | CortexAnswer | Kaggle | Gate row 3. **Ettin-32M passes, Ettin-17M does not,** and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training is ready:** `kaggle/10_train_answer_notes.ipynb`, see [below](#cortexanswer-second-training) |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
@@ -441,6 +441,23 @@ CortexBench test, 420 questions, against untrained SmolLM2-135M:
 - **Two documents** are the weakest type (32% and 27%). Each passage is read alone, so "the town of the builder in charge" is
   not visible in the passage about the town.
 - By rule 4 the size limit is now a decision for the user. Reports: `reports/answers/cortex-answer/`.
+
+### CortexAnswer, second training
+
+- **Filtered notes are added** (`cortex_ml/data/answer_notes.py`). Left out are questions about a single fact with a loose word as
+  answer, questions that ask for advice, and all notes with odd dates. Of the 51 questions read by hand, the filter keeps 31 good
+  and 4 bad ones (before: 41 and 10). The rule was made from the same 51, so the real share may be lower than 89%.
+- **22,545 rows from notes,** 5,682 with the answer and 16,863 without, 12 of 125 collections held out. The planned value gives
+  the place of the answer. A question about today also accepts a note with an older value, because one passage alone cannot
+  show that it is outdated. Notes are shown three times per epoch.
+- **The large model teaches the small one.** Ettin-32M is trained first. For Ettin-17M, half of the loss is then the distance to
+  its marks. A small model without a teacher is trained for comparison. The small ones get 4 epochs instead of 2.
+- **Showing only the newer of two answers** is a new option. Dev decides whether it is used.
+- **Gate row 3 now limits false answers:** at most 35% on the test questions, and at most 25% on dev when the limits are chosen.
+- **The test questions stay closed** unless the best small model is at least 5 points ahead of SmolLM2-135M on dev (42.9% correct,
+  42.4% strictly). It would be their second use for the small size. The large one is scored only if the small one does not pass.
+- The rules are in `configs/train_answer_notes.yaml`. Together with the first run this may go over the 2 GPU hours planned for
+  CortexAnswer. The rest comes from the hours for repeats.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

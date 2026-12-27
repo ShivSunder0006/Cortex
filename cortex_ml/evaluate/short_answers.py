@@ -2,10 +2,12 @@
 
     python -m cortex_ml.evaluate.short_answers held --config CONFIG --run answer-17m-lr5e-05
     python -m cortex_ml.evaluate.short_answers gate --config CONFIG
+    python -m cortex_ml.evaluate.short_answers dev-gate --config configs/train_answer_notes.yaml
 
 `held` scores one trained model on articles of SQuAD that were kept out of training. `gate` keeps the better
 learning rate of each size, chooses the two limits on cortexbench-dev, and then scores each size once on
-cortexbench-test.
+cortexbench-test. `dev-gate` follows the rules of the second attempt: the dev questions decide which model is
+scored on the test questions, and whether any is.
 """
 
 from __future__ import annotations
@@ -74,7 +76,10 @@ class Reader:
         return [best_span(text, p, [next(found) for _ in p]) for text, p in zip(passages, parts, strict=True)]
 
     def squad(self, rows: list[dict]) -> list[Span]:
-        return self([r["question"] for r in rows], [passage_text(r["title"], r["text"]) for r in rows])
+        return self(
+            [r["question"] for r in rows],
+            [passage_text(r["title"], r["text"], r.get("day", "")) for r in rows],
+        )
 
 
 def load_questions(folder: Path) -> tuple[dict[str, dict], dict[str, list[dict]]]:
@@ -113,8 +118,16 @@ def average(values: dict[str, float]) -> float:
     return sum(values.values()) / len(values)
 
 
-def compose(spans: dict[str, list[Span]], sources: dict[str, list], least: float, margin: float) -> dict:
-    return {q: answer_text(s, [x["day"] for x in sources[q]], least, margin) for q, s in spans.items()}
+def compose(
+    spans: dict[str, list[Span]],
+    sources: dict[str, list],
+    least: float,
+    margin: float,
+    newest: bool = False,
+) -> dict:
+    return {
+        q: answer_text(s, [x["day"] for x in sources[q]], least, margin, newest) for q, s in spans.items()
+    }
 
 
 def choose_limits(spans: dict, questions: dict, sources: dict, config: dict) -> tuple[float, float]:
@@ -128,14 +141,32 @@ def choose_limits(spans: dict, questions: dict, sources: dict, config: dict) -> 
     )  # fmt: skip
 
 
+def choose_careful_limits(spans: dict, questions: dict, sources: dict, config: dict) -> tuple:
+    """Most strictly correct answers among the settings that rarely answer what cannot be answered."""
+    best = None
+    for least in config["least"]:
+        for margin in config["margin"]:
+            for newest in config["newest"]:
+                got = score(compose(spans, sources, least, margin, newest), questions, sources)
+                wrong = average(got["false_answer"])
+                # Without a careful setting, the most careful one is taken. It then fails later.
+                careful = min(0.0, config["max_false_dev"] - wrong)
+                key = (round(careful, 6), round(average(got["strict"]), 6), -margin, least)
+                if best is None or key > best[0]:
+                    best = (key, (least, margin, newest))
+    return best[1]
+
+
 def held(config: dict, run: str) -> None:
-    folder = Path(config["output"]) / run
-    rows = read_jsonl(Path(config["data"]) / "held.jsonl")
-    if config.get("limit"):
-        rows = rows[: config["limit"]]
-    spans = Reader(folder / "model").squad(rows)
-    least = least_for_f1(spans, rows)
-    result = {"f1": squad_scores(spans, rows, least), "least": least}
+    folder, result = Path(config["output"]) / run, {}
+    reader = Reader(folder / "model")
+    for name in config.get("held", ["held.jsonl"]):
+        rows = read_jsonl(Path(config["data"]) / name)[: config.get("limit")]
+        spans = reader.squad(rows)
+        least = least_for_f1(spans, rows)
+        result[name] = {"f1": squad_scores(spans, rows, least), "least": least}
+    if "held" not in config:
+        result = result["held.jsonl"]
     (folder / "held.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(run, result, flush=True)
 
@@ -186,6 +217,75 @@ def gate(config: dict) -> None:
     print(table(results))
 
 
+def dev_gate(config: dict) -> None:
+    out = Path(config["output"])
+    bench = {split: load_questions(Path(config["bench"]) / split) for split in ("dev", "test")}
+    groups = {s: {n: q["thread"] for n, q in bench[s][0].items()} for s in bench}
+    old = {}
+    for split, file in config["baseline"].items():
+        answers = {r["id"]: r["answer"] for r in read_jsonl(Path(file))}
+        old[split] = score(answers, *bench[split])
+
+    def result(split: str, spans: dict, limits: tuple) -> tuple[dict, dict]:
+        answers = compose(spans, bench[split][1], *limits)
+        scores = score(answers, *bench[split])
+        gains = {m: paired_difference(scores[m], old[split][m], groups[split]) for m in ("correct", "strict")}
+        return summary(scores, split) | {"gain": {m: vars(g) for m, g in gains.items()}}, answers
+
+    def summary(scores: dict, split: str) -> dict:
+        kinds: dict[str, dict[str, float]] = {}
+        for name, value in scores["correct"].items():
+            kinds.setdefault(bench[split][0][name]["type"], {})[name] = value
+        return {m: vars(mean_interval(v, groups[split])) for m, v in scores.items()} | {
+            "correct_by_type": {k: average(v) for k, v in sorted(kinds.items())}
+        }
+
+    validation = read_jsonl(Path(config["data"]) / "validation.jsonl")[: config.get("limit")]
+    readers, dev, limits = {}, {}, {}
+    for run in [*config["small"], config["large"]]:
+        readers[run] = Reader(out / run / "model")
+        spans = read_all(readers[run], *bench["dev"])
+        limits[run] = choose_careful_limits(spans, *bench["dev"], config)
+        dev[run] = result("dev", spans, limits[run])[0]
+        least = json.loads((out / run / "held.json").read_text())["held.jsonl"]["least"]
+        dev[run]["squad_validation_f1"] = squad_scores(readers[run].squad(validation), validation, least)
+        dev[run]["ready"] = (
+            all(g["mean"] >= config["dev_lead"] for g in dev[run]["gain"].values())
+            and dev[run]["false_answer"]["mean"] <= config["max_false_dev"]
+        )
+        print(f"{run}: limits {limits[run]}, ready for the test questions: {dev[run]['ready']}", flush=True)
+
+    test: dict[str, dict] = {}
+
+    def try_test(run: str) -> bool:
+        if not dev[run]["ready"]:
+            return False
+        test[run], answers = result("test", read_all(readers[run], *bench["test"]), limits[run])
+        test[run]["passed"] = (
+            all(g["low"] > 0 for g in test[run]["gain"].values())
+            and test[run]["false_answer"]["mean"] <= config["max_false_test"]
+        )
+        lines = [json.dumps({"id": q, "answer": a}, ensure_ascii=False) + "\n" for q, a in answers.items()]
+        (out / f"{run}-test-answers.jsonl").write_text("".join(lines), encoding="utf-8", newline="\n")
+        return test[run]["passed"]
+
+    small = max(config["small"], key=lambda r: (dev[r]["ready"], dev[r]["strict"]["mean"]))
+    passed = small if try_test(small) else None
+    if not passed:
+        try_test(config["large"])
+    name = "smollm2-135m, untrained"
+    dev = {name: summary(old["dev"], "dev")} | dev
+    if test:
+        test = {name: summary(old["test"], "test")} | test
+    write_report(
+        out / "gate.json", config, limits={k: list(v) for k, v in limits.items()}, small=small, passed=passed,
+        dev=dev, test=test,
+    )  # fmt: skip
+    print("\nDev questions\n\n" + table(dev))
+    print("Test questions\n\n" + table(test) if test else "Nothing was scored on the test questions.")
+    print(f"ships: {passed}")
+
+
 def table(results: dict[str, dict]) -> str:
     percent = lambda r: f"{r['mean'] * 100:.1f} [{r['low'] * 100:.1f}, {r['high'] * 100:.1f}]"  # noqa: E731
     lines = [
@@ -211,15 +311,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("action", choices=["held", "gate"])
+    parser.add_argument("action", choices=["held", "gate", "dev-gate"])
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--run")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if args.action == "held":
         held(config, args.run)
-    else:
+    elif args.action == "gate":
         gate(config)
+    else:
+        dev_gate(config)
 
 
 if __name__ == "__main__":

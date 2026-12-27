@@ -1,0 +1,9 @@
+# The synthetic notes as examples for CortexAnswer, after a strict filter. The rules follow the 51 questions read by hand
+# (reports/notes_review.json): questions about a single fact with a loose word as answer were good in only 1 of 5 cases,
+# all other answerable ones in 29 of 33.
+notes: data/notes
+others: 3            # notes without the answer, for each question
+held_libraries: 12   # of 125 people's collections, never trained on
+seed: 13
+out: data/answer
+report: reports/data/answer_notes.json

@@ -1,0 +1,42 @@
+# Phase 2, task 6, second attempt: CortexAnswer with filtered notes, and a small model that learns from the large one.
+# Rules, written on 2026-12-27 before this training:
+# 1. The limits of each model are chosen on cortexbench-dev: most strictly correct answers, among those settings that answer
+#    at most 25% of the unanswerable questions. "newest" shows only the newer of two different answers.
+# 2. The two small models compete on cortexbench-dev with those limits, by strictly correct answers.
+# 3. The better one is scored on cortexbench-test only if it is at least 5 points ahead of untrained SmolLM2-135M on dev, both
+#    for correct and for strictly correct. This is the second use of the test questions for the small size.
+# 4. Gate row 3: more correct and more strictly correct answers than SmolLM2-135M, both intervals above zero, and at most 35%
+#    of the unanswerable questions answered (the first attempt: 91%). If it passes, it ships.
+# 5. The large model is the teacher. It is scored on the test questions only if the small one does not pass, with the same
+#    rules, so that the user can decide about the size limit.
+models:
+  answer-17m: {name: ettin-encoder-17m, repo: jhu-clsp/ettin-encoder-17m, commit: 987607455c61e7a5bbc85f7758e0512ea6d0ae4c}
+  answer-32m: {name: ettin-encoder-32m, repo: jhu-clsp/ettin-encoder-32m, commit: 1b8ba06455dd44f80fc9c1ca9e22806157a57379}
+# Learning rates are the better ones of the first attempt.
+trainings:
+  32m-notes: {model: answer-32m, lr: 5.0e-5, epochs: 2}
+  17m-notes: {model: answer-17m, lr: 1.0e-4, epochs: 4}
+  17m-taught: {model: answer-17m, lr: 1.0e-4, epochs: 4, teacher: 32m-notes}
+small: [17m-notes, 17m-taught]
+large: 32m-notes
+data: data/answer
+files: {train.jsonl: 1, notes-train.jsonl: 3}   # how often each file is shown per epoch
+held: [held.jsonl, notes-held.jsonl]
+teacher_share: 0.5   # half of the loss comes from the teacher's marks
+temperature: 2.0
+batch: 48
+warmup: 0.1
+seed: 13
+log_every: 200
+save_every: 1000
+probe_steps: 100
+max_minutes: 75      # for each training
+output: runs/answer-notes
+baseline: {dev: runs/answers/a9da61fdc1cf/SmolLM2-135M-Instruct-Q4_K_M.jsonl, test: runs/answers/c61ce5a45918/SmolLM2-135M-Instruct-Q4_K_M.jsonl}
+bench: runs/bench
+least: [-15, -12, -9, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 8, 10]
+margin: [0, 1, 2, 3, 4, 6, 8, 12]
+newest: [false, true]
+max_false_dev: 0.25
+max_false_test: 0.35
+dev_lead: 0.05

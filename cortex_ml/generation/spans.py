@@ -85,10 +85,13 @@ def best_span(passage: str, parts: Sequence[Window], logits: Sequence[np.ndarray
     return best
 
 
-def answer_text(spans: Sequence[Span], days: Sequence[str], least: float, margin: float) -> str:
+def answer_text(
+    spans: Sequence[Span], days: Sequence[str], least: float, margin: float, newest: bool = False
+) -> str:
     """At most two answers, each with the number of its passage, the newer passage first.
 
     `least` is the score an answer needs. A second, different answer is shown if it is at most `margin` worse.
+    With `newest`, only the one from the newer passage is shown.
     """
     order = sorted((i for i, s in enumerate(spans) if s.score >= least), key=lambda i: -spans[i].score)
     if not order:
@@ -101,4 +104,4 @@ def answer_text(spans: Sequence[Span], days: Sequence[str], least: float, margin
             shown.append(i)
             break
     shown.sort(key=lambda i: days[i], reverse=True)
-    return " ".join(f"{spans[i].text} [{i + 1}]." for i in shown)
+    return " ".join(f"{spans[i].text} [{i + 1}]." for i in (shown[:1] if newest else shown))
