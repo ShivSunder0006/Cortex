@@ -1,0 +1,30 @@
+# Whole Granite for search, in a Core pack of 40 MB or less. Both encoders use the same 50,280 word pieces, so one shorter
+# list serves both, and CortexAnswer is trained with it later.
+# Rule, written on 2026-12-27 before any score was measured: on every choosing set below, the trimmed 4-bit file of Granite
+# with vectors alone loses at most 1 point of nDCG@10 (mean) against PyTorch, and both encoder files together stay within
+# `max_megabytes`. No test question is used. The untrimmed 4-bit file is scored only to see where a loss comes from.
+# Result: failed on SciFact, NFCorpus and FiQA, see docs/plans/phase-2.md. Nothing ships with this list.
+pieces: 33000
+max_megabytes: 40.0
+max_loss: 0.01
+tokenizer:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+kept: configs/vocab/core-encoders.txt
+# What is counted. Each group has the same say, so that rare but useful pieces of notes and code are not outvoted.
+# The passages were checked against all test sets (reports/data/wide.json).
+count:
+  passages: {file: data/wide/passages.jsonl, every: 5}
+  notes: {file: data/notes/notes.jsonl, every: 1}
+  code: [third_party/llama.cpp/src/*.cpp, third_party/llama.cpp/common/*.cpp, third_party/llama.cpp/conversion/*.py]
+files:
+  granite: runs/short/gguf/granite12-f16.gguf
+  ettin-32m: runs/short/gguf/ettin32-f16.gguf
+untrimmed: runs/short/gguf/granite12-q4t4.gguf
+out: runs/core
+base: configs/retrieval_teacher.yaml
+splits: {scifact: train, nfcorpus: dev, fiqa: dev}
+# FiQA has 57,638 documents, too many for the laptop. All right answers stay, plus this many others drawn at random.
+sample: {fiqa: 8000}
+seed: 13

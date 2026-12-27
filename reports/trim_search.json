@@ -1,0 +1,249 @@
+{
+  "finished_at": "2026-12-27T11:56:56+00:00",
+  "git_commit": "be3845d052bded0db1022cbbbd662ed940ebba9d",
+  "config": {
+    "pieces": 33000,
+    "max_megabytes": 40.0,
+    "max_loss": 0.01,
+    "tokenizer": {
+      "name": "granite-embedding-small",
+      "repo": "ibm-granite/granite-embedding-small-english-r2",
+      "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33"
+    },
+    "kept": "configs/vocab/core-encoders.txt",
+    "count": {
+      "passages": {
+        "file": "data/wide/passages.jsonl",
+        "every": 5
+      },
+      "notes": {
+        "file": "data/notes/notes.jsonl",
+        "every": 1
+      },
+      "code": [
+        "third_party/llama.cpp/src/*.cpp",
+        "third_party/llama.cpp/common/*.cpp",
+        "third_party/llama.cpp/conversion/*.py"
+      ]
+    },
+    "files": {
+      "granite": "runs/short/gguf/granite12-f16.gguf",
+      "ettin-32m": "runs/short/gguf/ettin32-f16.gguf"
+    },
+    "untrimmed": "runs/short/gguf/granite12-q4t4.gguf",
+    "out": "runs/core",
+    "base": "configs/retrieval_teacher.yaml",
+    "splits": {
+      "scifact": "train",
+      "nfcorpus": "dev",
+      "fiqa": "dev"
+    },
+    "sample": {
+      "fiqa": 8000
+    },
+    "seed": 13
+  },
+  "sets": {
+    "cortexbench-dev": {
+      "questions": 182,
+      "documents": 217
+    },
+    "scifact": {
+      "questions": 807,
+      "documents": 5183
+    },
+    "nfcorpus": {
+      "questions": 323,
+      "documents": 3633
+    },
+    "fiqa": {
+      "questions": 500,
+      "documents": 9238
+    }
+  },
+  "bytes": {
+    "granite": 24240704,
+    "ettin-32m": 15358304
+  },
+  "pieces": {
+    "untrimmed": {
+      "texts": 309,
+      "different_pieces": 0,
+      "not_restored": 0,
+      "examples": []
+    },
+    "trimmed": {
+      "texts": 309,
+      "different_pieces": 0,
+      "not_restored": 0,
+      "examples": []
+    }
+  },
+  "results": {
+    "untrimmed": {
+      "cortexbench-dev": {
+        "vectors": {
+          "pytorch": 0.6851854288029408,
+          "ndcg@10": 0.6934611818429406,
+          "gain": {
+            "mean": 0.008275753039999853,
+            "low": -0.014682494811010817,
+            "high": 0.02932961139613504
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.7230426277836042,
+          "ndcg@10": 0.7338225837116853,
+          "gain": {
+            "mean": 0.010779955928081137,
+            "low": -0.003982178422477794,
+            "high": 0.02967574005766443
+          }
+        }
+      },
+      "scifact": {
+        "vectors": {
+          "pytorch": 0.7632986595792121,
+          "ndcg@10": 0.7582425298360345,
+          "gain": {
+            "mean": -0.005056129743177484,
+            "low": -0.01146113385125976,
+            "high": 0.0012715547787501894
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.7612618553205727,
+          "ndcg@10": 0.7567154141233194,
+          "gain": {
+            "mean": -0.004546441197253223,
+            "low": -0.009682706634327415,
+            "high": 0.00035786650676843915
+          }
+        }
+      },
+      "nfcorpus": {
+        "vectors": {
+          "pytorch": 0.3353106553764866,
+          "ndcg@10": 0.3289052584058025,
+          "gain": {
+            "mean": -0.0064053969706841,
+            "low": -0.012689069003034062,
+            "high": -2.250032271352228e-05
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.3428860818375185,
+          "ndcg@10": 0.3384095146342384,
+          "gain": {
+            "mean": -0.004476567203280056,
+            "low": -0.00946539191562925,
+            "high": 0.0006615908753544058
+          }
+        }
+      },
+      "fiqa": {
+        "vectors": {
+          "pytorch": 0.5862497745318742,
+          "ndcg@10": 0.5824129663786766,
+          "gain": {
+            "mean": -0.003836808153197775,
+            "low": -0.01156665373159191,
+            "high": 0.0038085359147700644
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.5363886549338697,
+          "ndcg@10": 0.5400341840391841,
+          "gain": {
+            "mean": 0.0036455291053143772,
+            "low": -0.0026055636233684727,
+            "high": 0.010236496949605661
+          }
+        }
+      }
+    },
+    "trimmed": {
+      "cortexbench-dev": {
+        "vectors": {
+          "pytorch": 0.6851854288029408,
+          "ndcg@10": 0.6878351804898297,
+          "gain": {
+            "mean": 0.002649751686888961,
+            "low": -0.01971630653695625,
+            "high": 0.02572058953573811
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.7230426277836042,
+          "ndcg@10": 0.7322137780200536,
+          "gain": {
+            "mean": 0.009171150236449425,
+            "low": -0.010886972524238103,
+            "high": 0.03159144686730812
+          }
+        }
+      },
+      "scifact": {
+        "vectors": {
+          "pytorch": 0.7632986595792121,
+          "ndcg@10": 0.7507263196523908,
+          "gain": {
+            "mean": -0.012572339926821118,
+            "low": -0.02087108953867202,
+            "high": -0.004357266528233497
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.7612618553205727,
+          "ndcg@10": 0.7556584209427418,
+          "gain": {
+            "mean": -0.0056034343778307814,
+            "low": -0.01127149926912913,
+            "high": -0.0002490342612642139
+          }
+        }
+      },
+      "nfcorpus": {
+        "vectors": {
+          "pytorch": 0.3353106553764866,
+          "ndcg@10": 0.32118317172531935,
+          "gain": {
+            "mean": -0.014127483651167248,
+            "low": -0.021141306344156924,
+            "high": -0.006940952566678141
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.3428860818375185,
+          "ndcg@10": 0.335997495254055,
+          "gain": {
+            "mean": -0.006888586583463522,
+            "low": -0.013187031343210873,
+            "high": -0.0002760048205587407
+          }
+        }
+      },
+      "fiqa": {
+        "vectors": {
+          "pytorch": 0.5862497745318742,
+          "ndcg@10": 0.5522898536357539,
+          "gain": {
+            "mean": -0.03395992089612036,
+            "low": -0.047063614852129884,
+            "high": -0.021050539891561967
+          }
+        },
+        "with keywords": {
+          "pytorch": 0.5363886549338697,
+          "ndcg@10": 0.5242093872138968,
+          "gain": {
+            "mean": -0.012179267719972948,
+            "low": -0.02092629036861165,
+            "high": -0.0032259504108208387
+          }
+        }
+      }
+    }
+  },
+  "passed": false
+}

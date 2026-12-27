@@ -380,6 +380,25 @@ is no better than keywords alone.
 - **No fourth training** without a new decision, as written above.
 - Reports: `reports/retrieval/embed-wide/`.
 
+### Whole Granite with fewer word pieces
+
+Whole Granite passes gate row 2, but in 4 bits it makes Core 48.4 MB together with Ettin-32M. Both models use the same 50,280
+word pieces, so one list of the 33,000 most common ones was kept for both. That gives **39.6 MB**. The rule in
+`configs/trim_search.yaml` was written before any score: at most 1 point lost on every choosing set, vectors alone. **It
+fails on three of the four sets.** nDCG@10, difference to PyTorch with the 95% interval:
+
+| Choosing set | PyTorch | 4-bit, all pieces | 4-bit, 33,000 pieces | The same, with keywords |
+|---|---:|---:|---:|---:|
+| CortexBench dev | 0.685 | +0.008 (-0.015 to +0.029) | +0.003 (-0.020 to +0.026) | +0.009 (-0.011 to +0.032) |
+| SciFact | 0.763 | -0.005 (-0.011 to +0.001) | **-0.013** (-0.021 to -0.004) | -0.006 (-0.011 to -0.000) |
+| NFCorpus | 0.335 | -0.006 (-0.013 to -0.000) | **-0.014** (-0.021 to -0.007) | -0.007 (-0.013 to -0.000) |
+| FiQA, 8,000 other documents | 0.586 | -0.004 (-0.012 to +0.004) | **-0.034** (-0.047 to -0.021) | **-0.012** (-0.021 to -0.003) |
+
+- **4 bits are not the problem, the missing pieces are.** With all pieces, 4 bits stay within 1 point on every set.
+- With keywords, as the app searches, the loss is smaller, but FiQA is still outside the limit.
+- Text needs 1.9% more pieces, and code 6.0%. llama.cpp splits all 309 checked texts like the tokenizer file.
+- No test question was used. Report: `reports/trim_search.json`.
+
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
 ## Risks
