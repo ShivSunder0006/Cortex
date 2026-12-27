@@ -214,9 +214,17 @@ JNI_FN(void, nativeReset)(JNIEnv *, jobject, jlong handle) {
     if (s->sampler) llama_sampler_reset(s->sampler);
 }
 
+// A file without a word list would make llama.cpp stop the whole app.
+bool has_words(JNIEnv * env, const llama_vocab * vocab) {
+    if (llama_vocab_type(vocab) != LLAMA_VOCAB_TYPE_NONE) return true;
+    throw_state(env, "This model has no word list. Use the search model to turn text into tokens");
+    return false;
+}
+
 JNI_FN(jintArray, nativeTokenize)(JNIEnv * env, jobject, jlong model, jbyteArray text,
                                   jboolean add_special, jboolean parse_special) {
     const llama_vocab * vocab = llama_model_get_vocab(as_model(model));
+    if (!has_words(env, vocab)) return nullptr;
     const std::string input = to_string(env, text);
     const auto length = static_cast<int32_t>(input.size());
     std::vector<llama_token> tokens(input.size() + 8);
@@ -240,6 +248,7 @@ JNI_FN(jintArray, nativeTokenize)(JNIEnv * env, jobject, jlong model, jbyteArray
 // collect bytes before decoding them as UTF-8.
 JNI_FN(jbyteArray, nativeTokenBytes)(JNIEnv * env, jobject, jlong model, jint token) {
     const llama_vocab * vocab = llama_model_get_vocab(as_model(model));
+    if (!has_words(env, vocab)) return nullptr;
     std::string piece(64, '\0');
     int32_t n = llama_token_to_piece(vocab, token, &piece[0], static_cast<int32_t>(piece.size()), 0, false);
     if (n < 0) {

@@ -1,0 +1,13 @@
+# Speed of the two models of the Core pack. The 4-bit answer model did not pass its quality check, the 6-bit one did. Use with --models runs/core.
+# The answer model is the untrained Ettin-17M: same size and speed as CortexAnswer, and no trained weights leave the laptop.
+runs: 10
+threads: [2, 4]
+models:
+  search-q4: {file: granite-q4.gguf}
+  answer-q4: {file: ettin-17m-q4.gguf}
+  answer-q6: {file: ettin-17m-q6.gguf}
+cases:
+  - {name: question, mode: encode, pooling: CLS, tokens: 24, models: [search-q4]}    # one question, before each search
+  - {name: chunk, mode: encode, pooling: CLS, tokens: 320, models: [search-q4]}      # one passage, during import
+  - {name: passage, mode: encode, pooling: NONE, tokens: 300, models: [answer-q4, answer-q6]}   # typical in CortexBench; an answer reads 4
+  - {name: longest, mode: encode, pooling: NONE, tokens: 384, models: [answer-q4, answer-q6]}

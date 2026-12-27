@@ -1,0 +1,26 @@
+# Phase 2, task 7, second attempt: CortexAnswer without its own word list (cortex_ml/export/share_words.py).
+# The first attempt (configs/answer_file.yaml) found that 4 bits everywhere lose too much, and that the 8-bit file with a 4-bit
+# word table passes but is too big. The word list is the same as in the search model's file, so the app needs it only once.
+# Rules, written on 2026-12-27 before any 6-bit file was made:
+# 1. Limits, questions and allowed losses are the same as in configs/answer_file.yaml.
+# 2. There is one candidate, so nothing is picked by score: 6 bits (Q6_K) for the layers, 4 bits (Q4_K) for the word table.
+# 3. It ships if it passes and is at most 40 MB together with the search model. If not, the limit is a decision for the user.
+# No cortexbench-test question is used. F16 is scored again only as a check of the setup.
+model: runs/answer2/answer2/17m-taught/model
+held: runs/answer2/answer2/17m-taught/held.json
+out: runs/core
+files: {f16: cortex-answer-f16.gguf, q6: cortex-answer-q6.gguf}
+# llama-server cannot run a file without a word list, so its twin with the list is scored. The weights are the same.
+shipped: {q6: cortex-answer-q6-shared.gguf}
+search_file: runs/short/gguf/granite12-q4t4.gguf
+bench: runs/bench/dev
+squad: data/answer/validation.jsonl
+squad_questions: 2000
+seed: 13
+least: [-15, -12, -9, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 8, 10]
+margin: [0, 1, 2, 3, 4, 6, 8, 12]
+newest: [false]
+max_false_dev: 0.25
+max_loss: 0.01
+max_megabytes: 40.0
+min_cosine: 0.999

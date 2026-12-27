@@ -84,6 +84,24 @@ class LlamaModelTest {
         }
     }
 
+    /** The Core pack holds one word list, in the search model's file. */
+    @Test
+    fun answerModelWorksWithTheWordListOfTheSearchModel() {
+        val question = "How hot should the kiln get? [SEP] Porcelain is fired at 1,300 degrees."
+        val tokens = load(SEARCH_SMALL).use { it.tokenize(question) }
+        fun vectors(name: String) = load(name).use { model ->
+            model.newEncoderSession(maxTokens = 64, threads = 2, pooling = Pooling.NONE).use {
+                it.encode(tokens, unitLength = false)
+            }
+        }
+        assertArrayEquals(vectors(ANSWER), vectors(ANSWER_SHARED), 0f)
+        load(ANSWER).use { assertArrayEquals(tokens, it.tokenize(question)) }
+        load(ANSWER_SHARED).use { model ->
+            assertThrows(IllegalStateException::class.java) { model.tokenize("text") }
+            assertThrows(IllegalStateException::class.java) { model.detokenize(tokens) }
+        }
+    }
+
     @Test
     fun textThatIsTooLongIsRejected() = load(EMBEDDER).use { model ->
         model.newEncoderSession(maxTokens = 64, threads = 2, pooling = Pooling.CLS).use { session ->
@@ -141,6 +159,9 @@ class LlamaModelTest {
     private companion object {
         const val EMBEDDER = "granite-embedding-small-f16.gguf"
         const val ENCODER = "ettin-encoder-17m-f16.gguf"
+        const val SEARCH_SMALL = "granite-q4.gguf"
+        const val ANSWER = "cortex-answer-q6.gguf"
+        const val ANSWER_SHARED = "cortex-answer-q6-shared.gguf"
         const val GENERATOR = "SmolLM2-135M-Instruct-Q4_K_M.gguf"
     }
 }

@@ -23,7 +23,7 @@ from pathlib import Path
 import yaml
 
 from cortex_ml.device import REMOTE_DIR
-from scripts.bench_device import CASE_FIELDS, device_slug, summary_table, write_summary
+from scripts.bench_device import CASE_FIELDS, device_slug, tables, write_summary
 from scripts.device_probe import parse_cpu_features
 
 APP = Path("android/app/build/outputs/apk/debug/app-debug.apk")
@@ -57,6 +57,7 @@ def make_plan(
             for case in chosen
             for t in threads
             for name, model in models.items()
+            if name in case.get("models", models)
         ],
     }
 
@@ -79,7 +80,7 @@ def import_results(pulled: Path, out: Path, runs: int) -> Path:
             "source": "Firebase Test Lab",
         }
         (folder / path.name).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        print(summary_table([result]).splitlines()[-1])
+        print(tables([result]).splitlines()[-1])
     ram_kb = int(re.search(r"MemTotal:\s+(\d+)", (pulled / "meminfo.txt").read_text("utf-8"))[1])
     phone = {
         "device": f"{props['ro.product.manufacturer']} {props['ro.product.model']}",

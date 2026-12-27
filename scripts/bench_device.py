@@ -19,7 +19,7 @@ import yaml
 
 from cortex_ml.device import Device
 
-CASE_FIELDS = ("ctx", "prompt", "gen", "repack", "mmap", "kvq8")
+CASE_FIELDS = ("mode", "ctx", "prompt", "gen", "repack", "mmap", "kvq8", "tokens", "pooling")
 
 
 def median(result: dict, field: str) -> float:
@@ -46,6 +46,33 @@ def summary_table(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def encoder_table(results: list[dict]) -> str:
+    """For search and answer models: the time to read one text."""
+    lines = [
+        "| Model | Tokens | Threads | File MB | Load ms | First ms | Then ms | Slowest ms | Peak RSS MB "
+        "| Unreclaimable MB | Heat |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in results:
+        head = f"| {r['name']} | {r['tokens']} | {r['threads']} |"
+        if "failure" in r:
+            lines.append(f"{head} | | | | | | | {r['failure']} |")
+            continue
+        end = r["memory_end"]
+        lines.append(
+            f"{head} {r['model_bytes'] / 1e6:.1f} | {r['load_ms']:.0f} | {r['first_ms']:.0f} "
+            f"| {median(r, 'encode_ms'):.0f} | {max(x['encode_ms'] for x in r['runs']):.0f} "
+            f"| {end['peak_rss_mb']} | {end['rss_anon_mb']} | {r['thermal_before']}→{r['thermal_after']} |"
+        )
+    return "\n".join(lines)
+
+
+def tables(results: list[dict]) -> str:
+    kinds = {True: encoder_table, False: summary_table}
+    parts = {k: [r for r in results if (r.get("mode") == "encode") == k] for k in (False, True)}
+    return "\n\n".join(kinds[k](rows) for k, rows in parts.items() if rows)
+
+
 def device_slug(manufacturer: str, model: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", f"{manufacturer} {model}".lower()).strip("-")
 
@@ -56,7 +83,7 @@ def write_summary(folder: Path, runs: int) -> None:
     (folder / "summary.md").write_text(
         f"# Benchmark: {folder.name}\n\nMedian of {runs} runs per case. Raw data is in this folder.\n"
         "Peak RSS includes model pages mapped from disk. Unreclaimable is private memory that Android\n"
-        f"cannot take back.\n\n{summary_table(saved)}\n",
+        f"cannot take back.\n\n{tables(saved)}\n",
         encoding="utf-8",
     )
 
@@ -87,6 +114,8 @@ def main() -> None:
             continue
         remote = device.push(args.models / model["file"])
         for case in config["cases"]:
+            if name not in case.get("models", [name]):
+                continue
             if args.cases and case["name"] not in args.cases:
                 continue
             for threads in args.threads or config["threads"]:
@@ -95,7 +124,7 @@ def main() -> None:
                 extras = {k: case[k] for k in CASE_FIELDS if k in case}
                 try:
                     result = device.run_harness(
-                        mode="generate", model=remote, threads=threads, runs=config["runs"], **extras
+                        **({"mode": "generate"} | extras), model=remote, threads=threads, runs=config["runs"]
                     )
                 except (RuntimeError, TimeoutError) as e:
                     result = {"failure": str(e), **extras}
@@ -108,7 +137,7 @@ def main() -> None:
                 path = folder / f"{name}__{case['name']}__t{threads}.json"
                 path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
                 results.append(result)
-                print(summary_table([result]).splitlines()[-1], flush=True)
+                print(tables([result]).splitlines()[-1], flush=True)
 
     write_summary(folder, config["runs"])
     print(f"\nSaved {len(results)} results to {folder}")

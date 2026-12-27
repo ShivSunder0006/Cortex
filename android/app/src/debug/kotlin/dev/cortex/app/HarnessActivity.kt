@@ -40,6 +40,7 @@ class HarnessActivity : ComponentActivity() {
                     when (val mode = intent.getStringExtra("mode")) {
                         "generate" -> generate()
                         "embed" -> embed()
+                        "encode" -> encode()
                         else -> error("Unknown mode $mode")
                     }
                 }.getOrElse {
@@ -130,6 +131,32 @@ class HarnessActivity : ComponentActivity() {
                 }
                 common(model).put("pooling", pooling.name).put("total_ms", totalMs)
                     .put("memory_end", memory()).put("items", items)
+            }
+        }
+    }
+
+    /** Speed of a search or answer model: reads a text of `tokens` pieces `runs` times. */
+    private fun encode(): JSONObject {
+        val tokens = intent.getIntExtra("tokens", 384)
+        val pooling = Pooling.valueOf(intent.getStringExtra("pooling") ?: "MODEL_DEFAULT")
+        val threads = intent.getIntExtra("threads", LlamaRuntime.suggestedThreads)
+        val runs = intent.getIntExtra("runs", 10)
+        val thermalBefore = thermalStatus()
+        val memoryBefore = memory()
+        val (loadMs, model) = timed { LlamaModel.load(this, modelFile()) }
+        return model.use {
+            val (contextMs, session) = timed { model.newEncoderSession(tokens, threads, pooling) }
+            session.use {
+                val text = promptOf(model, tokens)
+                val (firstMs, _) = timed { session.encode(text) }
+                val samples = JSONArray()
+                repeat(runs) { samples.put(JSONObject().put("encode_ms", timed { session.encode(text) }.first)) }
+                common(model)
+                    .put("mode", "encode").put("tokens", tokens).put("pooling", pooling.name).put("threads", threads)
+                    .put("load_ms", loadMs).put("context_ms", contextMs).put("first_ms", firstMs)
+                    .put("runs", samples)
+                    .put("memory_before", memoryBefore).put("memory_end", memory())
+                    .put("thermal_before", thermalBefore).put("thermal_after", thermalStatus())
             }
         }
     }

@@ -15,6 +15,7 @@ MODELS = [
     "ettin-encoder-17m-f16.gguf",
     "SmolLM2-135M-Instruct-Q4_K_M.gguf",
 ]
+CORE = ["granite-q4.gguf", "cortex-answer-q6.gguf", "cortex-answer-q6-shared.gguf"]
 
 
 def main() -> None:
@@ -23,6 +24,7 @@ def main() -> None:
     )
     parser.add_argument("--serial")
     parser.add_argument("--folder", type=Path, default=Path("models"))
+    parser.add_argument("--core", type=Path, default=Path("runs/core"), help="skipped if not built yet")
     args = parser.parse_args()
     missing = [m for m in MODELS if not (args.folder / m).exists()]
     if missing:
@@ -30,6 +32,9 @@ def main() -> None:
     device = Device.pick(args.serial)
     for name in MODELS:
         print(device.push(args.folder / name))
+    for name in CORE:
+        if (args.core / name).exists():
+            print(device.push(args.core / name))
 
 
 if __name__ == "__main__":

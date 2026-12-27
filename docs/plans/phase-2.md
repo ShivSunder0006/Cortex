@@ -121,7 +121,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
 | 6 | CortexAnswer | Kaggle | **Done.** Gate row 3. First training: Ettin-32M passes, Ettin-17M does not, and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training: Ettin-17M passes,** see [below](#cortexanswer-result-of-the-second-training) |
-| 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
+| 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. **Smaller files and size pass,** Core is 39.26 MB, see [below](#core-files). Check on the S24 FE is open |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
 
@@ -487,6 +487,32 @@ enough on dev. The one with the teacher was chosen (68.1% strictly correct on de
   topics and names. The test questions have now been used twice for this size.
 - The files here are full PyTorch weights. The 4-bit loss and the speed on the phone come in task 7.
 - Reports: `reports/answers/cortex-answer-notes/`.
+
+### Core files
+
+The app shows up to two answers (user's decision, 2026-12-27). This setting was compared on dev only. The rules were written
+before each comparison: `configs/answer_file.yaml` and `configs/answer_file_shared.yaml`. Everything below is from dev (210
+questions) and 2,000 questions of SQuAD 2.0 validation. No test question was used.
+
+| CortexAnswer | Correct | Strictly correct | SQuAD F1 | False answers | Core with search | Result |
+|---|---:|---:|---:|---:|---:|---|
+| PyTorch | 74.8% | 68.1% | 72.2 | 10.7% | | |
+| F16 in llama.cpp | 75.2% | 68.1% | 72.2 | 10.7% | 64.00 MB | Same as PyTorch, cosine at least 0.9999 |
+| 8-bit, 4-bit word table | 74.3% | 67.1% | 71.8 | 10.7% | 41.81 MB | Passes, too big |
+| 4-bit | 71.0% | 63.8% | 69.4 | 17.9% | 39.86 MB | **Fails,** up to 4.3 points lost |
+| **6-bit, 4-bit word table, shared word list** | 77.1% | 69.0% | 72.1 | 10.7% | **39.26 MB** | **Pass, ships** |
+
+- **The 6-bit file is not better than the full model.** Its higher numbers on dev are five questions. On SQuAD it is equal
+  (-0.1 points, -0.9 to +0.8).
+- **One word list for both models.** Both files held the same list, 1.77 MB. `cortex_ml/export/share_words.py` removes it from the
+  answer model and stops if the lists differ. The app must turn text into tokens with the search model. On the emulator the
+  file gives exactly the same vectors with and without its list, and asking it for tokens gives an error instead of a crash.
+- **Consequence:** the two files belong together. A new search model with other word pieces needs a new answer model.
+- `llama-server` cannot run the file without a list, so its twin with the list was scored. The weights are the same.
+- **Speed on the 3 GB phone** (Moto G Play 2021, Firebase, 4 threads, untrained weights of the same size): the search model needs
+  50 ms for a question and 586 ms for a passage of 320 tokens. The 6-bit answer model reads 300 tokens in 208 ms, the
+  4-bit one in 114 ms. A question with 4 passages takes about 0.9 s in both models, without loading and database search.
+- **The 4-bit search model** passed on 2026-12-27, see [above](#whole-granite-with-fewer-word-pieces).
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

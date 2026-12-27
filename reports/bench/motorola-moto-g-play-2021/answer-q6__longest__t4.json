@@ -1,0 +1,82 @@
+{
+  "model": "ettin-17m-q6.gguf",
+  "model_description": "modern-bert ?B Q6_K",
+  "model_bytes": 12408256,
+  "parameters": 16797440,
+  "vocabulary": 50368,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | REPACK = 1 |",
+  "device": "motorola moto g play (2021)",
+  "chip": "qcom",
+  "android_api": 30,
+  "total_ram_mb": 2726,
+  "available_ram_mb_end": 1172,
+  "core_max_mhz": [
+    1804,
+    1804,
+    1804,
+    1804,
+    1612,
+    1612,
+    1612,
+    1612
+  ],
+  "mode": "encode",
+  "tokens": 384,
+  "pooling": "NONE",
+  "threads": 4,
+  "load_ms": 206.961687,
+  "context_ms": 5.632031,
+  "first_ms": 263.423255,
+  "runs": [
+    {
+      "encode_ms": 287.307372
+    },
+    {
+      "encode_ms": 262.117057
+    },
+    {
+      "encode_ms": 259.624973
+    },
+    {
+      "encode_ms": 259.587942
+    },
+    {
+      "encode_ms": 258.900391
+    },
+    {
+      "encode_ms": 258.137109
+    },
+    {
+      "encode_ms": 257.66513
+    },
+    {
+      "encode_ms": 256.62216
+    },
+    {
+      "encode_ms": 256.576223
+    },
+    {
+      "encode_ms": 257.230806
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 125,
+    "rss_mb": 125,
+    "rss_anon_mb": 28,
+    "rss_file_mb": 97,
+    "pss_mb": 55
+  },
+  "memory_end": {
+    "peak_rss_mb": 179,
+    "rss_mb": 176,
+    "rss_anon_mb": 54,
+    "rss_file_mb": 120,
+    "pss_mb": 97
+  },
+  "thermal_before": 0,
+  "thermal_after": 0,
+  "name": "answer-q6",
+  "case": "longest",
+  "measured_at": "2026-12-27T16:25:32+00:00",
+  "source": "Firebase Test Lab"
+}

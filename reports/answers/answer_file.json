@@ -1,0 +1,169 @@
+{
+  "finished_at": "2026-12-27T16:14:27+00:00",
+  "git_commit": "78ddcb6004cb3995b5d6e03c037c464334698a97",
+  "config": {
+    "model": "runs/answer2/answer2/17m-taught/model",
+    "held": "runs/answer2/answer2/17m-taught/held.json",
+    "out": "runs/core",
+    "files": {
+      "f16": "cortex-answer-f16.gguf",
+      "q8": "cortex-answer-q8.gguf",
+      "q4": "cortex-answer-q4.gguf"
+    },
+    "search_file": "runs/short/gguf/granite12-q4t4.gguf",
+    "bench": "runs/bench/dev",
+    "squad": "data/answer/validation.jsonl",
+    "squad_questions": 2000,
+    "seed": 13,
+    "least": [
+      -15,
+      -12,
+      -9,
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10
+    ],
+    "margin": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      12
+    ],
+    "newest": [
+      false
+    ],
+    "max_false_dev": 0.25,
+    "max_loss": 0.01,
+    "max_megabytes": 40.0,
+    "min_cosine": 0.999
+  },
+  "limits": [
+    -7,
+    4,
+    false
+  ],
+  "pytorch": {
+    "correct": 0.7476190476190476,
+    "strict": 0.680952380952381,
+    "false_answer": 0.10714285714285714,
+    "false_refusal": 0.10989010989010989,
+    "squad_f1": 0.7218080700439911
+  },
+  "results": {
+    "f16": {
+      "bytes": 35376192,
+      "with_search_mb": 63.99648,
+      "scores": {
+        "correct": 0.7523809523809524,
+        "strict": 0.680952380952381,
+        "false_answer": 0.10714285714285714,
+        "false_refusal": 0.10989010989010989,
+        "squad_f1": 0.7218080700439911
+      },
+      "change": {
+        "correct": {
+          "mean": 0.004761904761904762,
+          "low": 0.0,
+          "high": 0.014285714285714285
+        },
+        "strict": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "squad_f1": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        }
+      },
+      "cosine_min": 0.9999707341194153,
+      "cosine_mean": 1.0,
+      "passed": true,
+      "fits": false
+    },
+    "q8": {
+      "bytes": 13185920,
+      "with_search_mb": 41.806208,
+      "scores": {
+        "correct": 0.7428571428571429,
+        "strict": 0.6714285714285714,
+        "false_answer": 0.10714285714285714,
+        "false_refusal": 0.12087912087912088,
+        "squad_f1": 0.7182987383454179
+      },
+      "change": {
+        "correct": {
+          "mean": -0.004761904761904762,
+          "low": -0.023809523809523808,
+          "high": 0.014285714285714285
+        },
+        "strict": {
+          "mean": -0.009523809523809525,
+          "low": -0.02857142857142857,
+          "high": 0.009523809523809525
+        },
+        "squad_f1": {
+          "mean": -0.0035093316985731846,
+          "low": -0.01099002155932303,
+          "high": 0.0038398233738655553
+        }
+      },
+      "cosine_min": 0.47677502036094666,
+      "cosine_mean": 0.9990646243095398,
+      "passed": true,
+      "fits": false
+    },
+    "q4": {
+      "bytes": 11236224,
+      "with_search_mb": 39.856512,
+      "scores": {
+        "correct": 0.7095238095238096,
+        "strict": 0.638095238095238,
+        "false_answer": 0.17857142857142858,
+        "false_refusal": 0.11538461538461539,
+        "squad_f1": 0.6940418973770824
+      },
+      "change": {
+        "correct": {
+          "mean": -0.0380952380952381,
+          "low": -0.07142857142857142,
+          "high": -0.004761904761904762
+        },
+        "strict": {
+          "mean": -0.04285714285714286,
+          "low": -0.0761904761904762,
+          "high": -0.004761904761904762
+        },
+        "squad_f1": {
+          "mean": -0.027766172666908673,
+          "low": -0.04072881549448256,
+          "high": -0.014796153200937658
+        }
+      },
+      "cosine_min": 0.024333298206329346,
+      "cosine_mean": 0.9945237040519714,
+      "passed": false,
+      "fits": true
+    }
+  },
+  "f16_matches": true,
+  "ships": null
+}

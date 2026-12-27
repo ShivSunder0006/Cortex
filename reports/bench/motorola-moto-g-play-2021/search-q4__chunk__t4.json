@@ -1,0 +1,82 @@
+{
+  "model": "granite-q4.gguf",
+  "model_description": "modern-bert 47M Q4_0",
+  "model_bytes": 28620288,
+  "parameters": 47662464,
+  "vocabulary": 50368,
+  "cpu_features": "CPU : NEON = 1 | ARM_FMA = 1 | REPACK = 1 |",
+  "device": "motorola moto g play (2021)",
+  "chip": "qcom",
+  "android_api": 30,
+  "total_ram_mb": 2726,
+  "available_ram_mb_end": 1161,
+  "core_max_mhz": [
+    1804,
+    1804,
+    1804,
+    1804,
+    1612,
+    1612,
+    1612,
+    1612
+  ],
+  "mode": "encode",
+  "tokens": 320,
+  "pooling": "CLS",
+  "threads": 4,
+  "load_ms": 237.500909,
+  "context_ms": 7.684844,
+  "first_ms": 596.493965,
+  "runs": [
+    {
+      "encode_ms": 587.683757
+    },
+    {
+      "encode_ms": 586.509954
+    },
+    {
+      "encode_ms": 586.429694
+    },
+    {
+      "encode_ms": 585.90235
+    },
+    {
+      "encode_ms": 585.408235
+    },
+    {
+      "encode_ms": 587.34485
+    },
+    {
+      "encode_ms": 585.914069
+    },
+    {
+      "encode_ms": 585.459641
+    },
+    {
+      "encode_ms": 587.906465
+    },
+    {
+      "encode_ms": 586.10985
+    }
+  ],
+  "memory_before": {
+    "peak_rss_mb": 125,
+    "rss_mb": 125,
+    "rss_anon_mb": 27,
+    "rss_file_mb": 97,
+    "pss_mb": 55
+  },
+  "memory_end": {
+    "peak_rss_mb": 211,
+    "rss_mb": 207,
+    "rss_anon_mb": 71,
+    "rss_file_mb": 135,
+    "pss_mb": 129
+  },
+  "thermal_before": 0,
+  "thermal_after": 0,
+  "name": "search-q4",
+  "case": "chunk",
+  "measured_at": "2026-12-27T16:17:26+00:00",
+  "source": "Firebase Test Lab"
+}
