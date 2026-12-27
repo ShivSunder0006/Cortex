@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). **Third training is ready:** `kaggle/08_train_embed_wide.ipynb`, see [below](#cortexembed-with-texts-from-many-fields) |
+| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -355,6 +355,30 @@ fails on SciFact only. nDCG@10 on the choosing sets, "with" means with keywords 
   whole notebook. The 3 planned GPU hours for CortexEmbed are used up, so this comes from the 2 hours for repeats.
 - **Choosing:** the same rule and the same keyword weights as before (`configs/embed_wide_choice.yaml`). If the model fails
   again, there is no fourth training without a new decision.
+
+### CortexEmbed with texts from many fields, result
+
+The training finished in 35 minutes. The model passed the choosing rule, with keywords at equal weight, and was scored on the
+test sets, their first use for CortexEmbed. **It fails gate row 2:** it passes on all three public sets, but on CortexBench it
+is no better than keywords alone.
+
+| nDCG@10, with keywords | Keywords alone | CortexEmbed | Difference | 95% interval | Gate | Whole Granite |
+|---|---:|---:|---:|---|---|---:|
+| CortexBench test | 0.739 | 0.736 | -0.004 | -0.017 to +0.011 | **Fail** | 0.760 |
+| SciFact | 0.687 | 0.722 | +0.034 | +0.009 to +0.059 | Pass | 0.745 |
+| NFCorpus | 0.322 | 0.345 | +0.023 | +0.010 to +0.036 | Pass | 0.374 |
+| FiQA | 0.250 | 0.297 | +0.047 | +0.031 to +0.063 | Pass | 0.374 |
+
+- **The wider texts came with the gain they were meant to bring.** On the choosing sets, SciFact went from 0.685 to 0.705 with
+  keywords. CortexBench dev did not move (0.721 and 0.723).
+- **Where it loses on CortexBench test:** questions about a single fact (0.825 against 0.853 for keywords alone) and about
+  earlier times (0.764 against 0.800). It gains on changed facts (0.717 against 0.657) and on several documents (0.495
+  against 0.479). These differences by type were not tested.
+- **The choosing rule let it through** because it only asks that a model is not clearly worse than keywords on the public
+  sets. CortexBench dev already showed no gain (-0.005, interval -0.030 to +0.021), but whole Granite showed none there either
+  and still passed the test. With 182 questions, dev cannot decide this.
+- **No fourth training** without a new decision, as written above.
+- Reports: `reports/retrieval/embed-wide/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

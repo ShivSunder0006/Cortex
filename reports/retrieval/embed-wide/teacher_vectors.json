@@ -1,0 +1,46 @@
+{
+  "finished_at": "2026-12-27T09:46:17+00:00",
+  "git_commit": "fefbf48bc3f3756bca2a5746674eca8c1e69206b",
+  "config": {
+    "batch_per_gpu": 128,
+    "epochs": 1,
+    "hub_repo": null,
+    "learning_rate": 0.0001,
+    "log_every": 20,
+    "max_minutes": 90,
+    "max_tokens": 320,
+    "mini_batch": 64,
+    "model": {
+      "path": "/kaggle/input/cortex-train-wide2-zip/start",
+      "pooling": "CLS",
+      "sha256": "2857111bbc5b733f428005f34527fe0c38b43b0a76fb32dd7216fffad1693330"
+    },
+    "negatives": 1,
+    "output": "runs/embed-wide",
+    "pairs": "/kaggle/input/cortex-train-wide2-zip/hard.jsonl",
+    "passages": "/kaggle/input/cortex-train-wide2-zip/passages.jsonl",
+    "probe_steps": 60,
+    "repeat": {
+      "notes": 2
+    },
+    "run": "short-6-wide",
+    "save_every": 500,
+    "scale": 20.0,
+    "seed": 13,
+    "teacher": {
+      "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+      "name": "granite-embedding-small",
+      "pooling": "CLS",
+      "repo": "ibm-granite/granite-embedding-small-english-r2"
+    },
+    "vectors": "/kaggle/tmp/teacher-vectors",
+    "warmup": 0.1,
+    "weights": {
+      "copy": 5,
+      "rank": 1
+    }
+  },
+  "texts": 748035,
+  "size": 384,
+  "kept": 1.0
+}
