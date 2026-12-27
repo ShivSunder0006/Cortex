@@ -1,0 +1,34 @@
+# Phase 2, step 3, third attempt: the 6-layer part of Granite learns on from texts of many fields.
+# After the second attempt its vectors were close to Granite's on the topics it was trained on, but not on science and
+# medicine. New texts: configs/open_texts.yaml. The model starts from the result of configs/train_embed_short.yaml.
+run: short-6-wide
+model:
+  path: runs/embed-short/embed-short/short-6
+  sha256: 2857111bbc5b733f428005f34527fe0c38b43b0a76fb32dd7216fffad1693330   # of model.safetensors
+  pooling: CLS
+teacher:
+  name: granite-embedding-small
+  repo: ibm-granite/granite-embedding-small-english-r2
+  commit: 2ab6fa8ea2d674564defd37171ae19079b864b33
+  pooling: CLS
+vectors: runs/teacher-vectors-wide
+pairs: data/wide/hard.jsonl
+passages: data/wide/passages.jsonl
+negatives: 1
+repeat:
+  notes: 2
+weights: {copy: 5, rank: 1}
+seed: 13
+batch_per_gpu: 128
+mini_batch: 64
+max_tokens: 320
+scale: 20.0
+learning_rate: 1.0e-4
+warmup: 0.1
+epochs: 1
+log_every: 20
+save_every: 500
+probe_steps: 60
+max_minutes: 90
+output: runs/embed-wide
+hub_repo: null

@@ -1,0 +1,14 @@
+# Whether the third CortexEmbed is scored on the test sets, and how much keywords count next to it.
+# Rule, written before training: the same as in configs/embed_choice.yaml, with the same keyword weights. Weight 2 is
+# left out on purpose. It would have let the second attempt pass without a better model.
+# If no candidate is left after rule 1, nothing is scored on the test sets.
+base: configs/retrieval_teacher.yaml
+models:
+  short-6-wide: {path: runs/embed-wide/short-6-wide, pooling: CLS, max_tokens: 512}
+keyword_weights: [0.25, 0.5, 1]
+max_loss: 0.01
+close: 0.01
+splits:
+  scifact: train
+  nfcorpus: dev
+  fiqa: dev

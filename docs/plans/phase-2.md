@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). **Second training: much better, but still too weak on science,** see [below](#cortexembed-from-a-part-of-granite-result) |
+| 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). **Third training is ready:** `kaggle/08_train_embed_wide.ipynb`, see [below](#cortexembed-with-texts-from-many-fields) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -340,6 +340,21 @@ fails on SciFact only. nDCG@10 on the choosing sets, "with" means with keywords 
 - The notebook was interrupted and continued. Both reports were written again after that, so the loss curves and the real
   training times are missing. The models themselves are complete (1,235 of 1,235 steps).
 - Reports: `reports/retrieval/embed-short/`.
+
+### CortexEmbed with texts from many fields
+
+- **New texts:** 187,195 examples with 334,390 passages from openly licensed PubMed papers, Wikipedia articles and arXiv abstracts. Learning to copy
+  Granite needs no questions. Each example is a title or a sentence, and two passages of 40 to 200 words.
+- **Leakage:** everything that shares many word runs with a test set was removed. SciFact and NFCorpus consist of scientific
+  abstracts, so this matters here. Counts are in `reports/data/open_texts.json`.
+- **Not independent of the choosing sets.** Science and medicine were added because the last model was weak on SciFact and
+  NFCorpus. That is what choosing sets are for, but it makes the test sets of the same name a little less strict too. FiQA got
+  nothing of its own.
+- **Joined** with a part of the earlier data: 299,414 rows in all, 112,219 of them from before (`reports/data/wide.json`).
+- **Training** goes on from the 6-layer model of the second attempt, with the same loss. One pass, limit 180 minutes for the
+  whole notebook. The 3 planned GPU hours for CortexEmbed are used up, so this comes from the 2 hours for repeats.
+- **Choosing:** the same rule and the same keyword weights as before (`configs/embed_wide_choice.yaml`). If the model fails
+  again, there is no fourth training without a new decision.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 

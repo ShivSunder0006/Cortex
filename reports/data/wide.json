@@ -1,0 +1,35 @@
+{
+  "finished_at": "2026-12-27T09:06:00+00:00",
+  "git_commit": "864a0d6ba75fe631a100835ded9ad27347ca087e",
+  "config": {
+    "folders": [
+      "data/joined",
+      "data/open"
+    ],
+    "at_most": {
+      "squad": 30000,
+      "hotpot": 30000
+    },
+    "wrong": 1,
+    "seed": 13
+  },
+  "made_from": {
+    "joined/hard.jsonl": "3590b0ca49c8b31d69a1aab34829feed3ac72ccb003bd2edc4fef12cac782b60",
+    "joined/passages.jsonl": "ee0284b1235b672131256b2a6aec0f54e00c5961fc6d3c669583a9818195e149",
+    "open/hard.jsonl": "c0d8016f44e78f43498b5a9dad2439e5ff1c18babd4d61342cbb1b44a085bb08",
+    "open/passages.jsonl": "06dbaaca38948c88ead75dc06deed7ab0eedac467528e45ae801d782e938cbfd"
+  },
+  "rows": {
+    "squad": 30000,
+    "hotpot": 30000,
+    "notes": 8255,
+    "forum": 43964,
+    "pubmed": 73635,
+    "wikipedia": 73560,
+    "arxiv": 40000
+  },
+  "sha256": {
+    "hard.jsonl": "0b073114e4cd866e2fa8671b733f13ac79739527115c46a1573eb78384596b7f",
+    "passages.jsonl": "972aee57d0760f440c75082b815b4fc99390cd4697d70e84032cda46484e3a01"
+  }
+}

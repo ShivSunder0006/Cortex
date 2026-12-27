@@ -1,0 +1,33 @@
+# Texts from many fields for CortexEmbed, third training. Sources and licenses: docs/data_licenses.md.
+# Only the first megabytes of every file are read. Files were spread over each source, because neighbours are similar.
+seed: 13
+sources:
+  pubmed:
+    repo: common-pile/pubmed_filtered
+    commit: c156f0569a92d8f2edc33cebe1f72f7d3e1cae84
+    licenses: [/licenses/by/, /licenses/by-sa/, /publicdomain/zero/]
+    files: [licensed_pubmed-0001.json.gz, licensed_pubmed-0003.json.gz, licensed_pubmed-0005.json.gz, licensed_pubmed-0007.json.gz,
+            licensed_pubmed-0009.json.gz, licensed_pubmed-0011.json.gz, licensed_pubmed-0013.json.gz, licensed_pubmed-0015.json.gz]
+    megabytes: 60
+    per_document: 2
+    examples: 80000
+  wikipedia:
+    repo: common-pile/wikimedia_filtered
+    commit: 0641bb84bd9b7162bcddf8be7836822161a9a342
+    licenses: [/licenses/by-sa/]
+    only: {namespace: "0", wiki: wikipedia.com}
+    files: [wikimedia-0010.json.gz, wikimedia-0014.json.gz, wikimedia-0018.json.gz, wikimedia-0021.json.gz, wikimedia-0024.json.gz,
+            wikimedia-0027.json.gz, wikimedia-0030.json.gz, wikimedia-0033.json.gz]
+    megabytes: 50
+    titles: true
+    per_document: 1
+    examples: 80000
+  arxiv:
+    repo: common-pile/arxiv_abstracts_filtered
+    commit: dc1ceab4755eb037ec61e49cf1350dab7ceee6e7
+    licenses: [/publicdomain/zero/]
+    files: [arxiv-abstracts-dolma-0000.json.gz, arxiv-abstracts-dolma-0001.json.gz]
+    megabytes: 100
+    one_passage: true
+    per_document: 1
+    examples: 40000

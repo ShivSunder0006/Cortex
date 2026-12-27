@@ -107,6 +107,12 @@ def test_training_never_uses_a_test_repository():
             assert all("train" in f for f in source["files"])
 
 
+def test_open_texts_do_not_come_from_a_test_repository():
+    test_sets = yaml.safe_load(Path("configs/retrieval_baselines.yaml").read_text())["datasets"].values()
+    sources = yaml.safe_load(Path("configs/open_texts.yaml").read_text())["sources"].values()
+    assert not {s["repo"] for s in sources} & {s.get("repo") for s in test_sets}
+
+
 def test_forum_sites_behind_a_test_set_are_not_used():
     files = yaml.safe_load(Path("configs/forum_pairs.yaml").read_text())["sources"]["forum"]["files"]
     assert not [f for f in files if f.startswith(("data/money.", "data/quant."))]

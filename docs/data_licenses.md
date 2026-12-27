@@ -11,6 +11,9 @@ Checked against each source on 2026-12-25. A dataset is added here **before** an
 | SQuAD 2.0 | Answers, search | CC-BY-SA-4.0 | `rajpurkar/squad_v2` |
 | HotpotQA (train split) | Search, answers | CC-BY-SA-4.0 | `hotpotqa/hotpot_qa` |
 | Stack Exchange answers, 56 sites | Search, broad topics | CC-BY-SA-4.0 | `HuggingFaceH4/stack-exchange-preferences` |
+| PubMed Central papers, open part | Search, plain texts | CC-BY-4.0, CC-BY-SA-4.0 or CC0, per paper | `common-pile/pubmed_filtered` |
+| Wikipedia (English) | Search, plain texts | CC-BY-SA-4.0 | `common-pile/wikimedia_filtered` |
+| arXiv abstracts | Search, plain texts | CC0-1.0 | `common-pile/arxiv_abstracts_filtered` |
 | MuSiQue | Multi-step answers | CC-BY-4.0 | `StonyBrookNLP/musique` on GitHub |
 | 2WikiMultihopQA | Multi-step answers | Apache-2.0 | `xanhho/2WikiMultihopQA` |
 | FEVER | Search, contradiction | CC-BY-SA-3.0 and GPL-3.0 | `fever/fever` |
@@ -35,8 +38,12 @@ release is 58 GB, so [Phase 2](plans/phase-2.md) starts without it.
 documents of the FiQA test set come from the personal finance site. Another copy, by `flax-sentence-embeddings`, declares a
 non-commercial license and is not used.
 
-**In use now** (`configs/training_pairs.yaml`, `configs/forum_pairs.yaml`): SQuAD 2.0 and HotpotQA, train splits only, and
-Stack Exchange. What was removed because it
+**Common Pile:** PubMed, Wikipedia and arXiv texts come from this collection of openly licensed text. It names the license and
+the address of every document. `configs/open_texts.yaml` accepts only the licenses above, and license and address of every
+passage are kept in `data/open/credits.jsonl`. The collection warns that single documents can carry a wrong license.
+
+**In use now** (`configs/training_pairs.yaml`, `configs/forum_pairs.yaml`, `configs/open_texts.yaml`): SQuAD 2.0 and HotpotQA,
+train splits only, Stack Exchange, and the open part of PubMed Central, Wikipedia and arXiv abstracts. What was removed because it
 also appears in a test set is counted in [reports/data/pairs.json](../reports/data/pairs.json)
 and [forum_pairs.json](../reports/data/forum_pairs.json).
 

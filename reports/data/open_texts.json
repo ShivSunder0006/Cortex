@@ -1,0 +1,105 @@
+{
+  "finished_at": "2026-12-27T09:05:34+00:00",
+  "git_commit": "864a0d6ba75fe631a100835ded9ad27347ca087e",
+  "config": {
+    "seed": 13,
+    "sources": {
+      "pubmed": {
+        "repo": "common-pile/pubmed_filtered",
+        "commit": "c156f0569a92d8f2edc33cebe1f72f7d3e1cae84",
+        "licenses": [
+          "/licenses/by/",
+          "/licenses/by-sa/",
+          "/publicdomain/zero/"
+        ],
+        "files": [
+          "licensed_pubmed-0001.json.gz",
+          "licensed_pubmed-0003.json.gz",
+          "licensed_pubmed-0005.json.gz",
+          "licensed_pubmed-0007.json.gz",
+          "licensed_pubmed-0009.json.gz",
+          "licensed_pubmed-0011.json.gz",
+          "licensed_pubmed-0013.json.gz",
+          "licensed_pubmed-0015.json.gz"
+        ],
+        "megabytes": 60,
+        "per_document": 2,
+        "examples": 80000
+      },
+      "wikipedia": {
+        "repo": "common-pile/wikimedia_filtered",
+        "commit": "0641bb84bd9b7162bcddf8be7836822161a9a342",
+        "licenses": [
+          "/licenses/by-sa/"
+        ],
+        "only": {
+          "namespace": "0",
+          "wiki": "wikipedia.com"
+        },
+        "files": [
+          "wikimedia-0010.json.gz",
+          "wikimedia-0014.json.gz",
+          "wikimedia-0018.json.gz",
+          "wikimedia-0021.json.gz",
+          "wikimedia-0024.json.gz",
+          "wikimedia-0027.json.gz",
+          "wikimedia-0030.json.gz",
+          "wikimedia-0033.json.gz"
+        ],
+        "megabytes": 50,
+        "titles": true,
+        "per_document": 1,
+        "examples": 80000
+      },
+      "arxiv": {
+        "repo": "common-pile/arxiv_abstracts_filtered",
+        "commit": "dc1ceab4755eb037ec61e49cf1350dab7ceee6e7",
+        "licenses": [
+          "/publicdomain/zero/"
+        ],
+        "files": [
+          "arxiv-abstracts-dolma-0000.json.gz",
+          "arxiv-abstracts-dolma-0001.json.gz"
+        ],
+        "megabytes": 100,
+        "one_passage": true,
+        "per_document": 1,
+        "examples": 40000
+      }
+    }
+  },
+  "checked_against": [
+    "scifact",
+    "nfcorpus",
+    "fiqa",
+    "cortexbench-dev",
+    "cortexbench-test",
+    "squad-validation"
+  ],
+  "sources": {
+    "pubmed": {
+      "examples": 73635,
+      "documents": 40735,
+      "repeated": 177,
+      "found in nfcorpus, question": 26
+    },
+    "wikipedia": {
+      "examples": 73560,
+      "documents": 309806,
+      "repeated": 312,
+      "found in nfcorpus, question": 6,
+      "found in squad-validation, question": 2
+    },
+    "arxiv": {
+      "examples": 40000,
+      "documents": 444265,
+      "found in nfcorpus, question": 2
+    }
+  },
+  "sha256": {
+    "passages.jsonl": "06dbaaca38948c88ead75dc06deed7ab0eedac467528e45ae801d782e938cbfd",
+    "hard.jsonl": "c0d8016f44e78f43498b5a9dad2439e5ff1c18babd4d61342cbb1b44a085bb08",
+    "credits.jsonl": "bc256f626e2c8b7982c48fc0a14549946848003a9e52c30019d41183db162380"
+  },
+  "remaining_leaks": 0
+}
