@@ -120,7 +120,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
 | 5 | CortexEmbed | Kaggle | Gate row 2. First training: no version was good enough to be tested, see [below](#cortexembed-first-result). Second training: much better, but still too weak on science, see [below](#cortexembed-from-a-part-of-granite-result). Third training: passes on all public sets, but **fails gate row 2** on CortexBench test, see [below](#cortexembed-with-texts-from-many-fields-result) |
-| 6 | CortexAnswer | Kaggle | Gate row 3. **Ettin-32M passes, Ettin-17M does not,** and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training is ready:** `kaggle/10_train_answer_notes.ipynb`, see [below](#cortexanswer-second-training) |
+| 6 | CortexAnswer | Kaggle | **Done.** Gate row 3. First training: Ettin-32M passes, Ettin-17M does not, and only Ettin-17M fits into 40 MB. Both rarely say "not found", see [below](#cortexanswer-first-result). **Second training: Ettin-17M passes,** see [below](#cortexanswer-result-of-the-second-training) |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
 | 9 | Model cards, results, ship-or-not decision | Laptop | Decision record written |
@@ -458,6 +458,35 @@ CortexBench test, 420 questions, against untrained SmolLM2-135M:
   42.4% strictly). It would be their second use for the small size. The large one is scored only if the small one does not pass.
 - The rules are in `configs/train_answer_notes.yaml`. Together with the first run this may go over the 2 GPU hours planned for
   CortexAnswer. The rest comes from the hours for repeats.
+
+### CortexAnswer, result of the second training
+
+Training took 29 minutes each for Ettin-32M and Ettin-17M alone, and 43 for Ettin-17M with the teacher. All three were good
+enough on dev. The one with the teacher was chosen (68.1% strictly correct on dev, 67.1% without) and scored on CortexBench test:
+
+| | SmolLM2-135M | Ettin-17M, first | Ettin-17M, with notes and teacher |
+|---|---:|---:|---:|
+| Correct | 45.5% | 58.1% | **71.4%** |
+| Strictly correct | 45.0% | 46.9% | **71.4%** |
+| Strict gain | | +1.9 (-3.6 to +7.6) | **+26.4 (+20.5 to +32.1)** |
+| Answers although there is none | 100% | 91.1% | **7.1%** (4 of 56) |
+| Refuses although there is an answer | 0% | 0.5% | 7.4% |
+| F1 on SQuAD 2.0 validation | | 69.4 | 71.4 |
+| **Gate row 3** | | Fail | **Pass** |
+
+- **CortexAnswer is Ettin-17M, trained with notes and the teacher.** The laptop computed the same scores from the saved answers.
+  By rule 5 the large model was not scored on test.
+- **The gain cannot be split into its parts.** Notes, more epochs, the teacher and the new limits came together. The teacher's own
+  part is not proven: on dev +1.0 strictly (-5.2 to +7.6). The interval includes zero.
+- **It never shows both sides of a contradiction** (0 of 28 on test). The chosen setting shows only the newer answer. On dev, showing
+  up to two is equally good strictly (68.1%), has more correct answers (74.8% against 68.1%) and finds 57% of the contradictions.
+  The rule prefers the smaller margin when two settings are equal, so it took the other one. Two answers were not tested on the
+  test questions with this model.
+- **Weak spots on test:** questions about an earlier time, 52%. Showing only the newer value costs some of these too.
+- **Not measured on real notes.** CortexBench is synthetic and made with the same method as the training notes, though with other
+  topics and names. The test questions have now been used twice for this size.
+- The files here are full PyTorch weights. The 4-bit loss and the speed on the phone come in task 7.
+- Reports: `reports/answers/cortex-answer-notes/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
