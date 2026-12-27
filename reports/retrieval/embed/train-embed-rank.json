@@ -1,0 +1,91 @@
+{
+  "finished_at": "2026-12-27T05:25:11+00:00",
+  "git_commit": "aff18a4a57ffefe8b9b1b57fd21ed7a90fad9516",
+  "config": {
+    "at_most": {
+      "forum": 40000,
+      "hotpot": 40000,
+      "squad": 40000
+    },
+    "batch_per_gpu": 128,
+    "epochs": 1,
+    "hub_repo": null,
+    "learning_rate": 5e-05,
+    "log_every": 20,
+    "max_minutes": 60,
+    "max_tokens": 320,
+    "mini_batch": 64,
+    "model": {
+      "commit": "987607455c61e7a5bbc85f7758e0512ea6d0ae4c",
+      "name": "ettin-encoder-17m",
+      "pooling": "MEAN",
+      "repo": "jhu-clsp/ettin-encoder-17m"
+    },
+    "negatives": 2,
+    "output": "/kaggle/tmp/embed-rank",
+    "pairs": "/kaggle/input/cortex-train-wide/hard.jsonl",
+    "passages": "/kaggle/input/cortex-train-wide/passages.jsonl",
+    "probe_steps": 60,
+    "repeat": {
+      "notes": 3
+    },
+    "run": "embed-rank",
+    "save_every": 500,
+    "scale": 20.0,
+    "seed": 13,
+    "teacher": {
+      "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+      "name": "granite-embedding-small",
+      "pooling": "CLS",
+      "repo": "ibm-granite/granite-embedding-small-english-r2",
+      "size": 256
+    },
+    "vectors": "/kaggle/tmp/teacher-vectors",
+    "warmup": 0.1,
+    "weights": {
+      "contrast": 1,
+      "rank": 1
+    }
+  },
+  "fingerprint": "76ba800704b5e307",
+  "processes": 2,
+  "device": "Tesla T4",
+  "rows": 144765,
+  "resumed_from": 0,
+  "final_step": 565,
+  "planned_steps": 565,
+  "finished": true,
+  "projected_minutes": 15.072480999389995,
+  "minutes": 15.271797860266664,
+  "peak_gpu_memory_gb": 2.075395072,
+  "losses": [
+    6.927961730957032,
+    6.220030975341797,
+    4.4138671875,
+    3.471378707885742,
+    3.2364505767822265,
+    3.095581817626953,
+    3.0186336517333983,
+    2.963131904602051,
+    2.9391517639160156,
+    2.9099498748779298,
+    2.8596221923828127,
+    2.8548810958862303,
+    2.8253761291503907,
+    2.830815887451172,
+    2.801031494140625,
+    2.784457778930664,
+    2.7809261322021483,
+    2.7494779586791993,
+    2.7438385009765627,
+    2.7228229522705076,
+    2.723199462890625,
+    2.72194881439209,
+    2.737799644470215,
+    2.7181344985961915,
+    2.7150442123413088,
+    2.6923627853393555,
+    2.696186828613281,
+    2.704717826843262
+  ]
+}

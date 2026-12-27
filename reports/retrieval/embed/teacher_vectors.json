@@ -1,0 +1,39 @@
+{
+  "finished_at": "2026-12-27T04:30:24+00:00",
+  "git_commit": "aff18a4a57ffefe8b9b1b57fd21ed7a90fad9516",
+  "config": {
+    "batch_per_gpu": 128,
+    "epochs": 1,
+    "hub_repo": null,
+    "log_every": 20,
+    "max_minutes": 60,
+    "max_tokens": 320,
+    "mini_batch": 64,
+    "model": {
+      "commit": "987607455c61e7a5bbc85f7758e0512ea6d0ae4c",
+      "name": "ettin-encoder-17m",
+      "pooling": "MEAN",
+      "repo": "jhu-clsp/ettin-encoder-17m"
+    },
+    "output": "runs/embed",
+    "pairs": "/kaggle/input/cortex-train-wide/hard.jsonl",
+    "passages": "/kaggle/input/cortex-train-wide/passages.jsonl",
+    "probe_steps": 60,
+    "run": "embed",
+    "save_every": 500,
+    "scale": 20.0,
+    "seed": 13,
+    "teacher": {
+      "commit": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+      "name": "granite-embedding-small",
+      "pooling": "CLS",
+      "repo": "ibm-granite/granite-embedding-small-english-r2",
+      "size": 256
+    },
+    "vectors": "/kaggle/tmp/teacher-vectors",
+    "warmup": 0.1
+  },
+  "texts": 414433,
+  "size": 256,
+  "kept": 0.9689016907142335
+}

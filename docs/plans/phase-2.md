@@ -119,7 +119,7 @@ minutes, prints the expected total, and stops if it is over the limit. Export an
 | 2 | Synthetic notes: topics, new question mix, name check | Laptop, then Kaggle | **Done for search training,** see [below](#what-came-out). Not good enough yet for training answers |
 | 3 | Hard negatives | Laptop, fast enough | **Done,** see [below](#hard-negatives). Of 100 read by hand, 2 were really correct answers. The limit was 5 |
 | 4 | Teacher | Kaggle | **Failed gate row 1 three times, last on FiQA only,** see [below](#teacher-result-of-the-second-training). By the roadmap's rule, stock Granite is the teacher for task 5 |
-| 5 | CortexEmbed | Kaggle | Gate row 2. **Ready to run:** `kaggle/06_train_embed.ipynb`, see [below](#cortexembed-training) |
+| 5 | CortexEmbed | Kaggle | Gate row 2. **First training: no version was good enough to be tested,** see [below](#cortexembed-first-result) |
 | 6 | CortexAnswer | Kaggle | Gate row 3 |
 | 7 | Export, smaller files, phone check | Laptop, S24 FE | Rows 5 to 7. Speed on the 3 GB phone through Firebase |
 | 8 | Reranker, if hours are left | Kaggle | Gate row 4 |
@@ -269,6 +269,29 @@ this version was scored on the test sets, their third use for the teacher. **It 
   training. It uses keywords and vectors together, like the app. Only the chosen one is scored on the test sets, as their
   first use for CortexEmbed.
 - **Time:** the notebook has a limit of 180 minutes.
+
+### CortexEmbed, first result
+
+All three trainings ran to the end in 52 minutes together. **None passed the choosing rule, so nothing was scored on the test
+sets.** Every version lost more than 1 point against keywords alone on NFCorpus and SciFact. nDCG@10 on the choosing sets:
+
+| System | CortexBench dev | FiQA | NFCorpus | SciFact |
+|---|---:|---:|---:|---:|
+| Keywords alone | 0.728 | 0.268 | 0.291 | 0.701 |
+| Stock Granite, vectors alone | 0.685 | 0.411 | 0.335 | 0.763 |
+| Stage A, vectors alone | 0.584 | 0.089 | 0.054 | 0.323 |
+| Stages A and B, vectors alone | 0.668 | 0.124 | 0.128 | 0.472 |
+| Stage B only, vectors alone | 0.686 | 0.159 | 0.130 | 0.479 |
+| Stage B only, with keywords, equal weight | 0.723 | 0.263 | 0.242 | 0.619 |
+
+- **Stage A was not worth its time.** Stage B alone was as good or better on every set, without a test of the difference.
+- **Not a scoring error.** Our scoring code and the training library give the same vectors.
+- **The model falls behind on its own training texts too.** Among 2,330 passages it puts the right one first for 76% of the
+  SQuAD and 60% of the forum questions (Granite: 91% and 90%). It is ahead only on our notes (52% against 37%). So more
+  varied text alone would not be enough. Whether it needs more training or is too small is not known.
+- **The gate can be reached.** Stock Granite with keywords beats keywords alone on CortexBench test by 0.021 (interval 0.005 to
+  0.037) and on all three public sets.
+- Reports: `reports/retrieval/embed/`.
 
 **You run** the notebooks for tasks 2 to 6 and bring back the results. **You also read** the samples in tasks 2 and 3.
 
