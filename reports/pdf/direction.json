@@ -1,0 +1,33 @@
+{
+  "photos": 56,
+  "device": "samsung-sm-s721b",
+  "rules": "fixtures/pages/direction.yaml",
+  "old_program": {
+    "wrong": [
+      {
+        "file": "en_paper_13_indoor_irregular-light_top_wrinkle.JPEG",
+        "turn": 0,
+        "turned": 180
+      },
+      {
+        "file": "hi_book_17_indoor_light_top_crease_bend-in.JPEG",
+        "turn": 0,
+        "turned": 180
+      },
+      {
+        "file": "hi_book_37_indoor_light_left_bend-in.JPEG",
+        "turn": 90,
+        "turned": 270
+      },
+      {
+        "file": "hi_book_47_indoor_light_shadow_down_wrinkle.JPEG",
+        "turn": 180,
+        "turned": 0
+      }
+    ]
+  },
+  "new_program": {
+    "wrong": []
+  },
+  "passed": true
+}

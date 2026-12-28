@@ -8,7 +8,7 @@ import pytest
 from cortex_ml.data.retrieval_sets import load_bench
 from cortex_ml.evaluate.retrieval_baselines import document_run, keyword_run, passages, summarize, table
 from cortex_ml.retrieval.dense import quantize, vector_search
-from cortex_ml.retrieval.fusion import fuse
+from cortex_ml.retrieval.fusion import fuse, is_devanagari, join
 from cortex_ml.retrieval.keyword import KeywordIndex, fts_query
 from cortex_ml.retrieval.text import Chunk, chunk, clean, embedding_text
 
@@ -139,6 +139,14 @@ def test_equal_vectors_keep_their_order():
 
 def test_fusion_rewards_agreement():
     assert fuse([["a", "b"], ["b", "c"]], 3) == ["b", "a", "c"]
+
+
+def test_for_hindi_questions_the_keywords_come_first():
+    assert join("दिल्ली कहाँ है?", ["a", "b"], ["c", "b", "d"], 4) == ["a", "b", "c", "d"]
+    assert join("Where is it?", ["a", "b"], ["c", "b", "d"], 4)[0] == "b"
+    assert is_devanagari("PDF में क्या लिखा है?")
+    assert not is_devanagari("What does नमस्ते mean?")
+    assert not is_devanagari("42?")
 
 
 def test_bench_set_is_searched_in_chunks_and_scored_by_document(tmp_path):

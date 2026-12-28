@@ -25,7 +25,7 @@ from cortex_ml.evaluate.search_files import OPTIONS, encode
 from cortex_ml.generation.server import llama_server
 from cortex_ml.generation.spans import load_tokenizer
 from cortex_ml.retrieval.dense import vector_search
-from cortex_ml.retrieval.fusion import CANDIDATES, fuse
+from cortex_ml.retrieval.fusion import CANDIDATES, join
 from cortex_ml.retrieval.keyword import KeywordIndex
 from cortex_ml.retrieval.text import chunk, clean
 from cortex_ml.train.common import write_report
@@ -134,7 +134,7 @@ def ranks(pages: list[dict], texts: list[str], words, server) -> dict[str, list[
     for (page, q), n in zip(asked, near, strict=True):
         k = index.search(q, CANDIDATES)
         row = {}
-        for name, found in {"both": fuse([k, n], 2 * CANDIDATES), "keywords": k}.items():
+        for name, found in {"both": join(q, k, n, 2 * CANDIDATES), "keywords": k}.items():
             order = list(dict.fromkeys(owners[i] for i in found))
             row[name] = order.index(page) + 1 if page in order else None
         out[page].append(row)

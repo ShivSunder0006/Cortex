@@ -31,7 +31,7 @@ from cortex_ml.generation.spans import (
     windows,
 )
 from cortex_ml.retrieval.dense import vector_search
-from cortex_ml.retrieval.fusion import fuse
+from cortex_ml.retrieval.fusion import join
 from cortex_ml.retrieval.keyword import KeywordIndex, fts_query
 from cortex_ml.retrieval.text import CHUNKER_VERSION, chunk, clean, embedding_text
 
@@ -216,7 +216,7 @@ def search_file() -> dict:
     index = KeywordIndex(range(len(owner)), [t for d in kept for t in d["search"]])
     vectors = np.array([v for d in kept for v in d["vectors"]], dtype=np.float32)
     queries = []
-    for i in range(120):
+    for i in range(150):
         words = " ".join(rng.choice(vocabulary) for _ in range(rng.choice([0, 1, 1, 2, 5])))
         near = None if i % 4 == 0 else rng.choice(shared) if i % 4 == 1 else vector()
         start = rng.choice([None, None, 300])
@@ -227,14 +227,18 @@ def search_file() -> dict:
             if d["captured_at"] >= (start or 0) and d["captured_at"] < (end or 9999)
             and (not only or d["kind"] in only)
         }  # fmt: skip
-        rankings = [index.search(words, len(owner))]
+        if i >= 120:
+            words = " ".join(
+                rng.choice(["पानी", "किताबें", "दलील", "दिल", "मिट्टी", "घर", "pots"]) for _ in range(3)
+            )
+        rankings = [index.search(words, len(owner)), []]
         if near:
             asked = np.array([near], dtype=np.float32)
-            rankings += vector_search(asked, vectors, range(len(owner)), len(owner))
+            rankings[1:] = vector_search(asked, vectors, range(len(owner)), len(owner))
         rankings = [[j for j in ranking if j in allowed] for ranking in rankings]
         queries.append({
             "text": words, "vector": near, "from": start, "before": end, "kinds": only,
-            "found": [j + 1 for j in fuse(rankings, 10)],  # chunk numbers in the database start at 1
+            "found": [j + 1 for j in join(words, *rankings, 10)],  # chunk numbers in the database start at 1
         })  # fmt: skip
     return {"kept": len(kept), "documents": documents, "queries": queries}
 

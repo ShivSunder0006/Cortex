@@ -29,7 +29,11 @@ data class SearchHit(
     val score: Double,
 )
 
-/** Keyword search (BM25) and vector search, joined with reciprocal rank fusion as in `fusion.py`. */
+/**
+ * Keyword search (BM25) and vector search, joined with reciprocal rank fusion as in `fusion.py`.
+ *
+ * The search model knows English only. For a question in Hindi the keywords therefore come first and the vectors only fill up.
+ */
 class Search internal constructor(private val database: CortexDatabase) {
     /** Without a [space] and [vector] it searches by keyword only. */
     fun find(
@@ -43,11 +47,12 @@ class Search internal constructor(private val database: CortexDatabase) {
         val allowed = conditions(filter)
         val values = mutableListOf<Any>()
         val rankings = mutableListOf<String>()
+        val keywordsFirst = isDevanagari(question)
         FtsQuery.from(question)?.let {
             values += it
             // The plus sign stops SQLite from running the whole keyword search once per allowed chunk.
             rankings += """
-                SELECT id, row_number() OVER (ORDER BY closeness, id) AS position FROM (
+                SELECT id, row_number() OVER (ORDER BY closeness, id) AS position, ${if (keywordsFirst) 1 else 0} AS bonus FROM (
                     SELECT rowid AS id, rank AS closeness FROM chunk_fts
                     WHERE chunk_fts MATCH ?${values.size} ${allowed?.let { ids -> "AND +rowid IN ($ids)" }.orEmpty()}
                     ORDER BY rank, rowid LIMIT $CANDIDATES
@@ -60,7 +65,7 @@ class Search internal constructor(private val database: CortexDatabase) {
             // extra candidates, the order is decided here. The plus sign hides that order from sqlite-vec, which
             // refuses any but its own.
             rankings += """
-                SELECT id, row_number() OVER (ORDER BY +distance, id) AS position FROM (
+                SELECT id, row_number() OVER (ORDER BY +distance, id) AS position, 0 AS bonus FROM (
                     SELECT chunk_id AS id, distance FROM ${space.table}
                     WHERE embedding MATCH vec_int8(?${values.size}) AND k = ${CANDIDATES + EXTRA_FOR_TIES}
                     ${allowed?.let { ids -> "AND chunk_id IN ($ids)" }.orEmpty()}
@@ -71,7 +76,7 @@ class Search internal constructor(private val database: CortexDatabase) {
         values += limit
         val sql = """
             WITH fused AS (
-                SELECT id, sum(1.0 / ($RRF_K + position)) AS score
+                SELECT id, ${if (keywordsFirst) "max" else "sum"}(bonus + 1.0 / ($RRF_K + position)) AS score
                 FROM (${rankings.joinToString(" UNION ALL ")})
                 WHERE position <= $CANDIDATES GROUP BY id
             )
@@ -155,18 +160,24 @@ class Search internal constructor(private val database: CortexDatabase) {
         return "SELECT chunk.id FROM chunk JOIN document ON document.id = document_id WHERE ${conditions.joinToString(" AND ")}"
     }
 
-    private companion object {
-        // The same as in fusion.py.
-        const val RRF_K = 60
-        const val CANDIDATES = 30
-        const val EXTRA_FOR_TIES = 30
-        const val COLUMNS = "chunk.id, document.id, title, kind, captured_at, page, start_at, end_at, heading, search_text"
+    internal companion object {
+        /** Most letters are Devanagari. Vowel signs are no letters. */
+        fun isDevanagari(question: String): Boolean {
+            val letters = question.codePoints().filter(Character::isLetter).toArray()
+            return 2 * letters.count { it in 0x0900..0x097F } > letters.size
+        }
 
-        const val OPEN = '\u0002'
-        const val CLOSE = '\u0003'
+        // The same as in fusion.py.
+        private const val RRF_K = 60
+        private const val CANDIDATES = 30
+        private const val EXTRA_FOR_TIES = 30
+        private const val COLUMNS = "chunk.id, document.id, title, kind, captured_at, page, start_at, end_at, heading, search_text"
+
+        private const val OPEN = '\u0002'
+        private const val CLOSE = '\u0003'
 
         // Only for the marks on the screen. The search itself uses all words, as it was measured.
-        val COMMON_WORDS = (
+        private val COMMON_WORDS = (
             "a an and are as at be by can did do does for from had has have how i in is it its me my of on or our that the " +
                 "their there they this to was we were what when where which who why will with you your"
         ).split(' ').toSet()

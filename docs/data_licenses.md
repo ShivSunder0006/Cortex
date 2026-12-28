@@ -57,6 +57,7 @@ synthetic notes. The other sets above were used for search models that are not s
 | [MDPBench](https://huggingface.co/datasets/Delores-Lin/MDPBench), 24 pages for scanned PDFs | Apache-2.0 for the set. The pages come from books and magazines of others, so only file names and results are published |
 | BEIR SciFact, NFCorpus, FiQA, HotpotQA (test) | CC-BY-SA-4.0 |
 | SQuAD 2.0 validation: answer tests, and as "saved web pages" that make CortexBench harder to search | CC-BY-SA-4.0 |
+| XQuAD (`google/xquad`), Hindi and English: how to search with Hindi questions | CC-BY-SA-4.0 |
 | CortexBench, our own. Written by `Qwen/Qwen3-14B-AWQ` from facts a program invents, plus the SQuAD articles above | CC-BY-SA-4.0 |
 | LongMemEval | MIT |
 | LoCoMo (optional) | CC-BY-NC-4.0 |
