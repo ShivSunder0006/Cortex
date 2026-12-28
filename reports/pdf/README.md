@@ -1,6 +1,6 @@
 # Experiment J: reading scanned pages on a Galaxy S24 FE
 
-**State: all limits hold on this phone since the third run.** The phones with 3 and 4 GB are not tested, and the reader is not in the app yet.
+**State: all limits hold on this phone since the third run, and pages are turned the right way since the fourth.** The phones with 3 and 4 GB are not tested, and the reader is not in the app yet.
 
 Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
 and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
@@ -15,6 +15,30 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 | Slowest page | 30 s | 9.8 s | passed |
 | Pages finished, three passes | 40 | 40 | passed |
 | **Peak memory** | 400 MB | **455 MB** | **failed** |
+
+## Fourth run, after the fix for pages turned the wrong way
+
+**Passed.** All 56 new photos were turned the right way, the program before turned one wrongly. All limits still hold.
+Rules, written before the photos were downloaded: [upright.yaml](../../fixtures/pages/upright.yaml). Raw numbers: [upright.json](upright.json),
+[samsung-sm-s721b-fourth.json](samsung-sm-s721b-fourth.json).
+
+| | Allowed | Before | After |
+|---|---:|---:|---:|
+| 56 new photos: turned wrongly | 1 | 1 | 0 |
+| 56 new photos: share of the text found | at most 0.5 points less | 50.46% | 50.68% |
+| 40 test pages: questions lost, clean scans | 2 of 40 | none | none |
+| 40 test pages: questions lost, phone photos | 8 of 40 | 1 | 1 |
+| 40 test pages: seconds per page, 95% of the pages | 5 | 3.3 | 3.0 |
+| 40 test pages: peak memory | 400 MB | 223 MB | 221 MB |
+
+- **The cause:** the direction was decided on the twelve widest boxes. On crowded pages these are often several lines in one box, which nobody can read, so
+  chance decided.
+- **The fix:** the most line-like boxes come first, and the program reads on, up to 48 lines, until one way is clearly better.
+- **The new photos alone are weak evidence,** because the program before made only one mistake on them. The four photos that it turned wrongly in the third run are
+  all right now, and so are the other 108 photos of the two earlier tests. But those photos were known when the fix was made.
+- **The pages were not new,** only the photos. Each page was in both earlier tests, in another photo.
+- **Still open:** when small text runs together and no separate lines are found, the direction is a guess. That happened on drawn practice pages, not on these photos.
+- On a phone that was already warm, 95% of the 56 photos took up to 5.9 s, and 5.8 s with the program before. The limit of 5 s is set for the 40 test pages.
 
 ## Third run, after the speed fix
 
@@ -35,8 +59,8 @@ Raw numbers: [samsung-sm-s721b-third.json](samsung-sm-s721b-third.json).
   0.5 points. All pages were turned the same way as before, and a page took 2.2 s instead of 3.0 s on average.
 - **An earlier version failed and was corrected before the new photos were read.** It asked only one reader during the direction check too, and turned two of the
   40 known pages upside down.
-- **The new photos also show that the direction check is not perfect:** 4 of the 56 came out upside down, in both versions, and gave no usable text. Three are English
-  pages. Together with the first 56 photos that is 4 of 112.
+- **The new photos also show that the direction check is not perfect:** 4 of the 56 were turned the wrong way, in both versions, and gave no usable text. Three are English
+  pages that came out upside down, the fourth is a Hindi page that lies on its side. Together with the first 56 photos that is 4 of 112.
 - **Most photos of this set are read badly.** Less than half of the five-letter pieces are found. Many photos are dark, crumpled or taken from far away.
 
 ## Second run, after three fixes

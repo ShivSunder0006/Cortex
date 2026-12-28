@@ -473,7 +473,7 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 **The third run holds all limits: 223 MB, and 95% of the pages within 3.3 s.**
 
 1. **Memory, done:** a pool of our own instead of the engine's.
-2. **Pages upside down, better but not perfect:** 108 of 112 unseen photos right. The four others give no usable text, so the app should let people turn a page by hand.
+2. **Pages upside down, done:** 56 of 56 new photos right, and all 112 of the earlier tests. The app should still let people turn a page by hand.
 3. **Hindi questions, done:** keywords first, in the app too.
 4. **Speed, done:** a line for each core, and one reader per page where its script is clear. The text on 56 unseen photos stayed the same within 0.1 points.
 5. **The 3 GB and 4 GB phones,** open.
