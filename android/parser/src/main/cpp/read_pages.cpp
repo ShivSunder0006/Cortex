@@ -107,7 +107,7 @@ template <class F> static void each_core(int n, F work) {
 // The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Twelve at a time are read until
 // one way is clearly better: on crowded pages the first twelve can all be unreadable.
 // If 90% speaks for one reader, the rest of the page is left to it.
-struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float gap() const { return abs(up - down); } };
+struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); } };
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
 static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w * y.h > y.w * x.h; }); Look a;
@@ -125,13 +125,13 @@ static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     return a;
 }
 // A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side.
-// Nonsense scores about the same both ways, so the side with the larger gap is right. The lines that were read here keep their text.
+// The two can have read a different number of lines, so the mean of a line decides. The lines that were read here keep their text.
 static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b, int& reader) {
     int flat = 0, tall = 0, quarters = 0; for (auto& l : b) if (l.h > 2 * l.w) tall++; else if (l.w > 2 * l.h) flat++;
     Look a = look(r, p, b);
     if (3 * tall > flat) {
         Picture q = turned(p, 1); auto c = lines(det, q.px.data(), q.w, q.h); Look s = look(r, q, c);
-        if (s.gap() > a.gap()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
+        if (s.mean() > a.mean()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
     }
     bool over = a.down > a.up;
     if (over) { p = turned(p, 2); quarters += 2; for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; }
