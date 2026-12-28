@@ -1,0 +1,64 @@
+# Does the faster reader still read as well? The same 56 pages as in direction.yaml, each in another photo (seed 10). Neither
+# these photos nor the text read from these pages were looked at before.
+# Rules, written on 2026-12-28 before the photos were downloaded. Old: commit 982cd6a. New: the commit that adds this file.
+# 1. Text: the share of five-letter pieces of the checked text that is found falls by at most 0.5 points, mean over the pages.
+# 2. Direction: the new program turns at most one page more wrongly than the old one. Pages on which they differ are looked at.
+# 3. Time: the 40 test pages of experiment J, three passes in a row, starting at 38.7 degrees or less: 95% within 5 s, memory 400 MB.
+# 4. All three must hold. The program is not changed after it has seen the photos.
+files:
+- en_book_1_indoor_light_top_wrinkle.JPEG
+- en_book_3_indoor_light_top_wrinkle.JPEG
+- en_book_4_outdoor_underexposure_flashlight-off_top_wrinkle.JPEG
+- en_book_5_indoor_light_top_bend-in.JPEG
+- en_book_6_indoor_light_top_wrinkle.JPEG
+- en_magazine_18_outdoor_light_oblique_crease.JPEG
+- en_magazine_19_indoor_light_top_wrinkle.JPEG
+- en_magazine_21_outdoor_light_oblique.JPEG
+- en_newspaper_25_indoor_irregular-light_top.JPEG
+- en_newspaper_26_indoor_light_down.JPEG
+- en_newspaper_28_outdoor_light_top_crease_bend-in.JPEG
+- en_newspaper_29_indoor_light_top_crease_blur.JPEG
+- en_newspaper_30_indoor_light_top_crease.JPEG
+- en_newspaper_31_indoor_light_down.JPEG
+- en_newspaper_49_indoor_light_top_wrinkle_bend-in.JPEG
+- en_note_33_indoor_irregular-light_top_wrinkle_bend-in.JPEG
+- en_paper_12_indoor_irregular-light_top.JPEG
+- en_paper_13_indoor_light_top_bend-in.JPEG
+- en_paper_37_indoor_light_top_bend-in.JPEG
+- en_paper_39_outdoor_underexposure_flashlight-on_top_wrinkle_blur.JPEG
+- en_paper_40_outdoor_underexposure_flashlight-on_top_wrinkle_blur.JPEG
+- en_paper_41_indoor_light_right_crease.JPEG
+- en_slide_34_outdoor_irregular-light_oblique_wrinkle_crease.JPEG
+- en_slide_35_indoor_light_top_bend-in.JPEG
+- en_slide_36_indoor_irregular-light_right_wrinkle.JPEG
+- en_slide_42_outdoor_irregular-light_oblique_crease.JPEG
+- en_textbook_10_outdoor_irregular-light_oblique.JPEG
+- en_textbook_8_indoor_light_top_bend-in.JPEG
+- hi_book_10_outdoor_underexposure_flashlight-on_top_bend-in_crease.JPEG
+- hi_book_11_indoor_light_top_wrinkle_bend-in.JPEG
+- hi_book_12_outdoor_underexposure_flashlight-on_right.JPEG
+- hi_book_13_indoor_light_top_crease.JPEG
+- hi_book_14_indoor_light_top_bend-out.JPEG
+- hi_book_15_indoor_light_top_crease.JPEG
+- hi_book_16_indoor_light_top_bend-in.JPEG
+- hi_book_17_indoor_light_top_crease.JPEG
+- hi_book_18_indoor_light_top_crease_bend-in_blur.JPEG
+- hi_book_19_outdoor_light_shadow_right_wrinkle.JPEG
+- hi_book_20_outdoor_light_shadow_left_bend-out.JPEG
+- hi_book_21_indoor_light_top_wrinkle.JPEG
+- hi_book_32_indoor_light_top_crease.JPEG
+- hi_book_37_outdoor_light_oblique_bend-in.JPEG
+- hi_book_38_indoor_light_top_crease_bend-in.JPEG
+- hi_book_39_outdoor_light_top_crease.JPEG
+- hi_book_40_indoor_light_top_bend-in_crease.JPEG
+- hi_book_41_outdoor_light_oblique_bend-in_blur.JPEG
+- hi_book_44_indoor_light_top_blur.JPEG
+- hi_book_45_indoor_light_top_wrinkle.JPEG
+- hi_book_46_outdoor_underexposure_flashlight-off_right_crease.JPEG
+- hi_book_47_indoor_light_down_wrinkle.JPEG
+- hi_book_49_indoor_light_top_wrinkle_bend-out.JPEG
+- hi_comicbook_27_indoor_light_top_crease_bend-out.JPEG
+- hi_comicbook_28_indoor_light_top_wrinkle.JPEG
+- hi_report_29_outdoor_light_oblique_crease.JPEG
+- hi_report_30_indoor_light_top_bend-in.JPEG
+- hi_report_31_indoor_light_top_bend-out.JPEG

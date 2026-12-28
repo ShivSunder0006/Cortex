@@ -21,7 +21,6 @@ import numpy as np
 import yaml
 
 from cortex_ml.data.public_pages import plain
-from cortex_ml.evaluate.search_files import OPTIONS, encode
 from cortex_ml.generation.server import llama_server
 from cortex_ml.generation.spans import load_tokenizer
 from cortex_ml.retrieval.dense import vector_search
@@ -117,6 +116,8 @@ def load_pages(own: Path, labels: Path, pdfs: Path) -> list[dict]:
 
 def ranks(pages: list[dict], texts: list[str], words, server) -> dict[str, list[dict[str, int | None]]]:
     """For each question the place of its page, by the search of the app and by keywords."""
+    from cortex_ml.evaluate.search_files import encode  # needs packages that the tests do without
+
     pieces = [
         (p["id"], c.text)
         for p, text in zip(pages, texts, strict=True)
@@ -194,6 +195,8 @@ def speed(logs: list[Path]) -> dict:
 
 
 def main() -> None:
+    from cortex_ml.evaluate.search_files import OPTIONS
+
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
