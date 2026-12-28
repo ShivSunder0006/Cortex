@@ -1,0 +1,28 @@
+- pdf: arxiv-attention
+  sha256: bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697
+  pages:
+  - 5
+  - 6
+  - 8
+  - 10
+- pdf: arxiv-two-columns
+  sha256: 5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e
+  pages:
+  - 3
+  - 5
+  - 11
+  - 14
+- pdf: irs-form
+  sha256: 46313fcddfb5c3f0d842c79f9a511e1aa61f5c561f02f7f29ed8e55aa43c269f
+  pages:
+  - 1
+  - 4
+  - 5
+  - 6
+- pdf: nist
+  sha256: 3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c
+  pages:
+  - 5
+  - 13
+  - 22
+  - 31

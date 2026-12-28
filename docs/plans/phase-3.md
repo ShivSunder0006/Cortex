@@ -413,17 +413,21 @@ photographed, with checked texts. `cortex_ml/data/public_pages.py` chose them by
 
 | Group | Pages | State |
 |---|---|---|
-| Digital, English | 16, from the PDFs of the parser check | To be chosen |
+| Digital, English | 16, four from each of four PDFs of the parser check | Chosen, listed in `fixtures/pages/digital_en.yaml` |
 | Digital, Hindi | 4 | Written |
 | Clean scans | 16 written by us, 4 real pages from MDPBench (2 English, 2 Hindi) | Written and chosen |
-| Phone photos | 20 real photos from MDPBench (10 English, 10 Hindi) | Chosen, two questions for each are open |
+| Phone photos | 20 real photos from MDPBench (10 English, 10 Hindi) | Chosen, with two questions each in `fixtures/pages/public_queries.yaml` |
 
 - **Our pages are easier than real ones:** clean type, about half a page of text, formulas on one line without stacked fractions, no handwriting.
 - **The photos are harder than daily use:** crumpled paper, hard shadows, blur, pages on their side. None mixes scripts by plan, unlike 0009.
 - **They also come in other kinds than 0009 names:** mostly books, magazines and newspapers, no invoices.
 - **The MDPBench pages are not in the repository,** only their file names. They come from books and magazines of others.
 - **Nothing is tuned on these pages.** Finding columns is built with the 20 pages that were written for our own photos and are not needed now.
-- **The Hindi texts still need a check** by a person who reads Hindi.
+- **The Hindi texts and the questions on Hindi pages still need a check** by a person who reads Hindi.
+- **The checked texts of MDPBench have small errors** and lack many spaces. Letters are therefore counted without spaces, and a few
+  "wrong" letters will be errors of the labels.
+- **The questions were written from the checked texts,** before any reader saw the pages. `public_pages.py --check` makes
+  sure that each answer is on its page and on no other real page.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found

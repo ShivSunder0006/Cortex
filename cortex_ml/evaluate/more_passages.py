@@ -1,6 +1,6 @@
 """Does reading more passages than 4 give more correct answers? The rules are in the config.
 
-    python -m cortex_ml.evaluate.more_passages --config configs/more_passages.yaml
+python -m cortex_ml.evaluate.more_passages --config configs/more_passages.yaml
 """
 
 from __future__ import annotations
@@ -23,9 +23,7 @@ def folds(questions: dict[str, dict], count: int, seed: int) -> list[set[str]]:
     threads = sorted({(q["library"], q["thread"]) for q in questions.values()})
     random.Random(seed).shuffle(threads)
     place = {thread: i % count for i, thread in enumerate(threads)}
-    return [
-        {n for n, q in questions.items() if place[q["library"], q["thread"]] == i} for i in range(count)
-    ]
+    return [{n for n, q in questions.items() if place[q["library"], q["thread"]] == i} for i in range(count)]
 
 
 def main() -> None:

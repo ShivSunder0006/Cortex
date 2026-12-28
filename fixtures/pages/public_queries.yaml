@@ -1,0 +1,75 @@
+# Two questions for each page in public.yaml, written on 2026-12-28 from the checked texts, before any reader saw the pages.
+# `a` is on the page as written here, apart from spaces. In the multiple-choice pages it is one of the printed options.
+# Check: python -m cortex_ml.data.public_pages --labels runs/mdp/public.json --check
+en_book_2:
+  - {q: "What is the number of Maschke's Theorem in the algebra book?", a: "Theorem 8.47"}
+  - {q: "For which characteristic of the field does the hypothesis of Maschke's Theorem always hold?", a: "characteristic 0"}
+en_exampaper_47:
+  - {q: "In which year was the painter Mary Cassatt born?", a: "1844"}
+  - {q: "Which art school did Mary Cassatt attend near her home?", a: "Pennsylvania Academy of Fine Arts"}
+en_financialpaper_38:
+  - {q: "How much protection did rufinamide give against strychnine-induced seizures?", a: "37.5%"}
+  - {q: "Up to which dose was phenytoin ineffective in the pentylenetetrazol test in mice?", a: "300 mg/kg"}
+en_magazine_46:
+  - {q: "Which Gartner research director predicted that one in three jobs would be converted to software?", a: "Peter Sondergaard"}
+  - {q: "Which cognitive computer is given as an example of cognitive augmentation?", a: "IBM's Watson"}
+en_newspaper_27:
+  - {q: "How much possible investment money do UK adults hold in cash savings according to Barclays?", a: "£430billion"}
+  - {q: "Who is director of savings and investments at Barclays Smart Investor?", a: "Clare Francis"}
+en_paper_11:
+  - {q: "With which method were the partial differential equations of the adsorber models solved?", a: "method of lines"}
+  - {q: "To whom is the analytical solution for checking the packed bed model attributed?", a: "Anzelius"}
+en_report_50:
+  - {q: "What is the main barrier to realizing the full potential of analytics in grocery?", a: "organizational maturity"}
+  - {q: "Who are named as decision makers that must understand the analytics solution?", a: "category managers"}
+en_slide_15:
+  - {q: "How many acres is the ISC digitizing for the Gypsy Moth program?", a: "70,000 acres"}
+  - {q: "Who is the editor of Water Resources Review?", a: "Jeff Cooper"}
+en_textbook_16:
+  - {q: "What is the connective tissue around each single skeletal muscle fiber called?", a: "endomysium"}
+  - {q: "Which muscle extends or straightens the arm at the elbow?", a: "triceps"}
+en_book_7:
+  - {q: "Which test is probably the easiest for the 3 by 3 positive definite matrix?", a: "determinant test"}
+  - {q: "Elimination is actually the same as which other method for a symmetric matrix?", a: "completing the square"}
+en_magazine_20:
+  - {q: "What was the price of gold per ounce on February 20th?", a: "2,026.7"}
+  - {q: "At how many points did the Nikkei 225 stand on February 21st?", a: "38,262.2"}
+en_newspaper_32:
+  - {q: "What does the eight day tour of Sicily cost per person?", a: "1,579"}
+  - {q: "Which phone number do I call to book the Riviera Travel tours?", a: "0808 291 4718"}
+hi_book_42:
+  - {q: "Which modern river is meant by the Sanskrit name in the Mandsor pillar inscription?", a: "Brahmaputra"}
+  - {q: "In which district is the other Mahendra mountain?", a: "Tinnevelly"}
+hi_exampaper_3:
+  - {q: "1760 के वांडीवाश युद्ध में कौन सा फ्रांसीसी सेनापति पराजित हुआ?", a: "काउंट लाली"}
+  - {q: "सिख राज्य का अंतिम राजा कौन था?", a: "दलीप सिंह"}
+hi_magazine_48:
+  - {q: "बसावन इंडिया पत्रिका के अतिथि संपादक कौन हैं?", a: "मिथलेश सिंह"}
+  - {q: "बसावन इंडिया का डिजाइन और ले-आउट किसने किया?", a: "इरफान खान"}
+hi_textbook_34:
+  - {q: "नेब्यूलाओं में मन, वाक् और प्राणों से कौन सी तरंगें उत्पन्न होती हैं?", a: "पलाश नामक तरंगें"}
+  - {q: "सूक्ष्म नाभिकों के निर्माण की प्रक्रिया किस चित्र में दिखाई गई है?", a: "चित्र ६.६"}
+hi_book_43:
+  - {q: "लेखक ने सूर्य के काले धब्बे कोरी आंखों से कहाँ देखे थे?", a: "कश्मीर"}
+  - {q: "लेखक ने सूर्य के धब्बे सुबह कितने बजे तक देखे?", a: "८ बजे"}
+hi_exampaper_1:
+  - {q: "बक्सर के युद्ध के समय दिल्ली का शासक कौन था?", a: "शाह आलम द्वितीय"}
+  - {q: "ईस्ट इंडिया कंपनी को बंगाल, बिहार और उड़ीसा की दीवानी किस तारीख को मिली?", a: "12 अगस्त 1765"}
+hi_magazine_0:
+  - {q: "बसावन इंडिया ने जातीय जनगणना में कितने गांवों की गणना की?", a: "15 गांवों"}
+  - {q: "सर्वे में वाराणसी के जयापुर गांव की कुल जनसंख्या कितनी है?", a: "2930"}
+hi_textbook_35:
+  - {q: "यज्ञ और अदिति की कथा का अनुवाद किसने किया है?", a: "डॉ. सुधाकर मालवीय"}
+  - {q: "कौन सी रश्मियां किसी बल के विपरीत उठने का सामर्थ्य देती हैं?", a: "उदान रश्मियां"}
+hi_book_33:
+  - {q: "दस महाविद्या तन्त्र महाशास्त्र के लेखक कौन हैं?", a: "राजेश दीक्षित"}
+  - {q: "दीप पब्लिकेशन किस शहर में है?", a: "आगरा"}
+hi_exampaper_4:
+  - {q: "यूक्लिड के रेखागणित का संस्कृत में अनुवाद किसने कराया?", a: "सवाई जयसिंह"}
+  - {q: "किस मंदिर में देवी शारदा की मूर्ति के लिए टीपू सुल्तान ने धन दिया?", a: "श्रृंगेरी मंदिर"}
+hi_magazine_7:
+  - {q: "तमिलनाडु के किस राज्यपाल ने विधेयकों को रोक रखा था?", a: "आर.एन. रवि"}
+  - {q: "तमिलनाडु में राज्यपाल ने कुल कितने विधेयक रोके थे?", a: "10 विधेयकों"}
+hi_textbook_23:
+  - {q: "विद्युत् चुम्बकीय तरंगों में कितने प्रकार के प्राणों का संचरण होता है?", a: "आठ प्रकार"}
+  - {q: "तारों के अन्दर कितने प्रकार के प्राण समूहों का संचरण होता है?", a: "तीन प्रकार"}
