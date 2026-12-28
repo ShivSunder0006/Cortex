@@ -1,0 +1,14 @@
+# How should the app search when a question is in Devanagari? The search model knows English only.
+# Rules, written on 2026-12-28 before the run:
+# 1. Data: XQuAD, 240 paragraphs and 1,190 questions, the same in Hindi and English. Test only, never for training.
+# 2. Ways: `both` (today: keywords and vectors joined), `keywords` (alone), `keywords_first` (keywords, then the vectors for the
+#    places that are left, so that something is found if no word matches).
+# 3. A new way replaces today's for these questions if, in the library with Hindi paragraphs, it finds the paragraph among the
+#    first five more often, with a 95% interval above zero (paragraphs drawn together with their questions), and if in the library
+#    with English paragraphs it loses at most 2 points.
+# 4. If both new ways pass, `keywords_first` is taken unless `keywords` is better by more than 1 point in one of the libraries.
+# 5. The library with both languages is reported only. There the paragraph counts in either language.
+repo: google/xquad
+commit: 51adfef1c1287aab1d2d91b5bead9bcfb9c68583
+search: runs/core/granite-q4.gguf
+tokenizer: runs/answer2/answer2/17m-taught/model/tokenizer.json
