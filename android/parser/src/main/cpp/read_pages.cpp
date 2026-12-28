@@ -102,31 +102,36 @@ template <class F> static void each_core(int n, F work) {
 #pragma omp parallel for schedule(dynamic) num_threads(4)
     for (int i = 0; i < n; i++) work(i);
 }
-// How well the longest lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not
-// enough, because the reader can be sure of nonsense. Both readers are asked here: with one of them, two test pages came out upside down.
+// How well lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not enough, because the
+// reader can be sure of nonsense. Both readers are asked here: with one of them, two test pages came out upside down.
+// The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Twelve at a time are read until
+// one way is clearly better: on crowded pages the first twelve can all be unreadable.
 // If 90% speaks for one reader, the rest of the page is left to it.
-struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float best() const { return max(up, down); } };
+struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float gap() const { return abs(up - down); } };
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
 static Look look(Reader* r, const Picture& p, vector<Line>& b) {
-    sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w > y.w; }); Look a;
-    int all = min<size_t>(12, b.size()); a.up_text.resize(all); a.down_text.resize(all);
-    each_core(2 * all, [&](int k) {
-        Line l = b[k / 2]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
-        (k % 2 ? a.down_text : a.up_text)[k / 2] = surer(r, p, l);
-    });
-    for (int i = 0; i < all; i++) a.up += weight(a.up_text[i]), a.down += weight(a.down_text[i]);
+    sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w * y.h > y.w * x.h; }); Look a;
+    int all = min<size_t>(48, b.size());
+    for (int from = 0; from < all && (max(a.up, a.down) < 40 || max(a.up, a.down) < 2 * min(a.up, a.down)); from += 12) {
+        int to = min(from + 12, all); a.up_text.resize(to); a.down_text.resize(to);
+        each_core(2 * (to - from), [&](int k) {
+            int i = from + k / 2; Line l = b[i]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
+            (k % 2 ? a.down_text : a.up_text)[i] = surer(r, p, l);
+        });
+        for (int i = from; i < to; i++) a.up += weight(a.up_text[i]), a.down += weight(a.down_text[i]);
+    }
     float votes[2] = {}; for (auto& t : a.down > a.up ? a.down_text : a.up_text) votes[t.reader] += weight(t);
     int most = votes[1] > votes[0]; if (votes[most] > 0 && votes[most] >= .9f * (votes[0] + votes[1])) a.reader = most;
     return a;
 }
 // A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side.
-// The lines that were read here keep their text.
+// Nonsense scores about the same both ways, so the side with the larger gap is right. The lines that were read here keep their text.
 static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b, int& reader) {
     int flat = 0, tall = 0, quarters = 0; for (auto& l : b) if (l.h > 2 * l.w) tall++; else if (l.w > 2 * l.h) flat++;
     Look a = look(r, p, b);
     if (3 * tall > flat) {
         Picture q = turned(p, 1); auto c = lines(det, q.px.data(), q.w, q.h); Look s = look(r, q, c);
-        if (s.best() > a.best()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
+        if (s.gap() > a.gap()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
     }
     bool over = a.down > a.up;
     if (over) { p = turned(p, 2); quarters += 2; for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; }
