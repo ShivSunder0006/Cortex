@@ -407,17 +407,22 @@ little to compare quality. It only shows what can run. Wrong letters are counted
 - **Not measured:** the 3 GB and 6 GB phones.
 - **Decision:** only PP-OCRv5 goes on, see [0014](../adr/0014-ncnn-for-scanned-pages.md).
 
-**The 60 pages.** 40 are written by us in `fixtures/pages`, with exact texts and two questions each. `cortex_ml/data/scanned_pages.py` draws them.
+**The 60 pages.** 20 are written by us in `fixtures/pages`, with exact texts and two questions each. `cortex_ml/data/scanned_pages.py` draws them.
+24 are real pages from [MDPBench](https://huggingface.co/datasets/Delores-Lin/MDPBench) (Apache-2.0), which has pages that were printed and
+photographed, with checked texts. `cortex_ml/data/public_pages.py` chose them by a fixed rule before any reader saw them.
 
 | Group | Pages | State |
 |---|---|---|
 | Digital, English | 16, from the PDFs of the parser check | To be chosen |
 | Digital, Hindi | 4 | Written |
-| Clean scans | 16 written by us, 4 real old article pages (2 English, 2 Hindi) | Written. The old pages are to be found |
-| Phone photos | 20, printed and photographed with the S24 FE | Written, photos are open |
+| Clean scans | 16 written by us, 4 real pages from MDPBench (2 English, 2 Hindi) | Written and chosen |
+| Phone photos | 20 real photos from MDPBench (10 English, 10 Hindi) | Chosen, two questions for each are open |
 
 - **Our pages are easier than real ones:** clean type, about half a page of text, formulas on one line without stacked fractions, no handwriting.
-- **Nothing is tuned on these pages.** Finding columns is built with other pages.
+- **The photos are harder than daily use:** crumpled paper, hard shadows, blur, pages on their side. None mixes scripts by plan, unlike 0009.
+- **They also come in other kinds than 0009 names:** mostly books, magazines and newspapers, no invoices.
+- **The MDPBench pages are not in the repository,** only their file names. They come from books and magazines of others.
+- **Nothing is tuned on these pages.** Finding columns is built with the 20 pages that were written for our own photos and are not needed now.
 - **The Hindi texts still need a check** by a person who reads Hindi.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
@@ -440,7 +445,7 @@ what tests do not: whether scrolling, typing and waiting feel right.
 ## What I need from you
 
 - Before packs are published: creating and keeping the signing key, the license of CortexAnswer, and approval to publish.
-- For experiment J: print the 20 pages of `runs/pages/print.pdf` and photograph them. Please also check the Hindi texts in `fixtures/pages`.
+- For experiment J: please check the Hindi texts in `fixtures/pages`.
 - The S24 FE by USB for tasks 8 and 10.
 
 ## Risks
