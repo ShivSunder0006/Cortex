@@ -56,7 +56,7 @@ static vector<Line> lines(ncnn::Net& det, const unsigned char* img, int w, int h
     out.release(); in.release(); ex.clear(); empty_pools();
     return found;
 }
-struct Text { string s; float sure; int n; int reader = 0; bool both = false; };  // sure: mean over the letters
+struct Text { string s; float sure; int n; int reader = 0; };  // sure: mean over the letters
 static Text read(Reader& r, const unsigned char* img, int w, int h, const Line& b) {
     int W = max(48, (int)lround(b.w * 48 / b.h)); ncnn::Mat in(W, 48, 3); float k = b.h / 48;
     for (int y = 0; y < 48; y++) for (int x = 0; x < W; x++) {
@@ -90,15 +90,12 @@ static Picture turned(const Picture& p, int quarters) {  // clockwise
 // The English reader skips Hindi letters and is then very sure of the few digits that are left, so the number of letters counts too.
 static Text surer(Reader* r, const Picture& p, const Line& b) {
     auto e = read(r[0], p.px.data(), p.w, p.h, b), f = read(r[1], p.px.data(), p.w, p.h, b); bool en = e.sure * e.n > f.sure * f.n;
-    Text t = en ? e : f; t.reader = en ? 0 : 1; t.both = true; return t;
+    Text t = en ? e : f; t.reader = en ? 0 : 1; return t;
 }
 // Once the page is known to use one script, only its reader is asked. Unless it is unsure or finds few letters for the length of the line.
-static Text one(Reader* r, const Picture& p, const Line& b, int reader) {
-    if (reader < 0) return surer(r, p, b);
-    Text t = read(r[reader], p.px.data(), p.w, p.h, b); t.reader = reader; return t;
-}
-static string careful(Reader* r, const Picture& p, const Line& b, const Text& t) {
-    return !t.both && (t.sure < .9f || t.n < .8f * b.w / b.h) ? surer(r, p, b).s : t.s;
+static string one(Reader* r, const Picture& p, const Line& b, int reader) {
+    if (reader >= 0) { Text t = read(r[reader], p.px.data(), p.w, p.h, b); if (t.sure >= .9f && t.n >= .8f * b.w / b.h) return t.s; }
+    return surer(r, p, b).s;
 }
 // Lines are small, so four cores with a line each are faster than four cores on one line. The engine uses one thread inside.
 template <class F> static void each_core(int n, F work) {
@@ -106,25 +103,20 @@ template <class F> static void each_core(int n, F work) {
     for (int i = 0; i < n; i++) work(i);
 }
 // How well the longest lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not
-// enough, because the reader can be sure of nonsense. After 4 lines the script of the page is settled if 90% speaks for one reader.
+// enough, because the reader can be sure of nonsense. Both readers are asked here: with one of them, two test pages came out upside down.
+// If 90% speaks for one reader, the rest of the page is left to it.
 struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float best() const { return max(up, down); } };
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
 static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w > y.w; }); Look a;
     int all = min<size_t>(12, b.size()); a.up_text.resize(all); a.down_text.resize(all);
-    for (int from = 0; from < all; from += 4) {
-        int to = min(from + 4, all);
-        each_core(2 * (to - from), [&](int k) {
-            Line l = b[from + k / 2]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
-            (k % 2 ? a.down_text : a.up_text)[from + k / 2] = one(r, p, l, a.reader);
-        });
-        for (int i = from; i < to; i++) a.up += weight(a.up_text[i]), a.down += weight(a.down_text[i]);
-        if (a.reader < 0) {
-            float votes[2] = {}; auto& texts = a.down > a.up ? a.down_text : a.up_text; for (int i = 0; i < to; i++) votes[texts[i].reader] += weight(texts[i]);
-            int most = votes[1] > votes[0]; if (votes[most] > 0 && votes[most] >= .9f * (votes[0] + votes[1])) a.reader = most;
-        }
-        if (to >= 8 && a.best() > 3 * min(a.up, a.down)) { a.up_text.resize(to); a.down_text.resize(to); break; }
-    }
+    each_core(2 * all, [&](int k) {
+        Line l = b[k / 2]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
+        (k % 2 ? a.down_text : a.up_text)[k / 2] = surer(r, p, l);
+    });
+    for (int i = 0; i < all; i++) a.up += weight(a.up_text[i]), a.down += weight(a.down_text[i]);
+    float votes[2] = {}; for (auto& t : a.down > a.up ? a.down_text : a.up_text) votes[t.reader] += weight(t);
+    int most = votes[1] > votes[0]; if (votes[most] > 0 && votes[most] >= .9f * (votes[0] + votes[1])) a.reader = most;
     return a;
 }
 // A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side.
@@ -138,7 +130,7 @@ static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b, int& 
     }
     bool over = a.down > a.up;
     if (over) { p = turned(p, 2); quarters += 2; for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; }
-    auto& text = over ? a.down_text : a.up_text; each_core(text.size(), [&](int i) { b[i].text = careful(r, p, b[i], text[i]); });
+    auto& text = over ? a.down_text : a.up_text; for (size_t i = 0; i < text.size(); i++) b[i].text = text[i].s;
     reader = a.reader; return quarters;
 }
 int main(int argc, char** argv) {
@@ -152,7 +144,7 @@ int main(int argc, char** argv) {
         p.px.resize((size_t)p.w * p.h * 3); size_t got = fread(p.px.data(), 1, p.px.size(), g); fclose(g); if (got != p.px.size()) { printf("%s is cut off\n", argv[a]); return 1; }
         t = now(); auto b = lines(det, p.px.data(), p.w, p.h); double t1 = now();
         int reader, quarters = upright(det, r, p, b, reader); double t2 = now();
-        each_core(b.size(), [&](int i) { auto& l = b[i]; if (l.text.empty()) l.text = careful(r, p, l, one(r, p, l, reader)); });
+        each_core(b.size(), [&](int i) { auto& l = b[i]; if (l.text.empty()) l.text = one(r, p, l, reader); });
         double t3 = now(); ofstream o(string(argv[a]) + ".lines");
         for (auto& l : b) o << l.cx << " " << l.cy << " " << l.ux << " " << l.uy << " " << l.w << " " << l.h << "\t" << l.text << "\n";
         ofstream(string(argv[a]) + ".txt") << layout::text(b, layout::reading_order(b));

@@ -4,6 +4,7 @@
 # 1. Text: the share of five-letter pieces of the checked text that is found falls by at most 0.5 points, mean over the pages.
 # 2. Direction: the new program turns at most one page more wrongly than the old one. Pages on which they differ are looked at.
 # 3. Time: the 40 test pages of experiment J, three passes in a row, starting at 38.7 degrees or less: 95% within 5 s, memory 400 MB.
+# New, corrected before any of these photos was read: the commit after 810e376. That one turned two of the 40 known pages upside down.
 # 4. All three must hold. The program is not changed after it has seen the photos.
 files:
 - en_book_1_indoor_light_top_wrinkle.JPEG
