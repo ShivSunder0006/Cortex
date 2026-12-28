@@ -1,0 +1,85 @@
+- id: articles-scan-mix-1
+  font: Nirmala UI
+  columns: 2
+  blocks:
+    - title: "छतों पर मधुमक्खियाँ: Urban beekeeping का नया दौर"
+    - text: "शहरों में मधुमक्खी पालन तेज़ी से बढ़ रहा है। रत्नपुर की Rooftop Hive Society के पास तीन साल पहले केवल 6 बक्से थे, आज 74 हैं।"
+    - text: "Society की संस्थापक Teresa Kujur बताती हैं कि शहर में फूल साल भर मिलते हैं और खेतों की तरह pesticides का ख़तरा कम रहता है।"
+    - text: "एक hive से साल में औसतन 9 kg शहद निकलता है। सबसे अच्छा मौसम फ़रवरी से अप्रैल है, जब सेमल और नीम खिलते हैं।"
+    - text: "What do beginners need? A veil, gloves, a smoker and one patient neighbour. The society lends the first box for a deposit of ₹1,500."
+    - text: "लेकिन सावधानी ज़रूरी है। छत पर पानी का बर्तन हमेशा भरा होना चाहिए, नहीं तो मधुमक्खियाँ पड़ोसियों की टंकी पर चली जाती हैं।"
+    - text: "The next training course begins on 5 October. It lasts four Sundays, और इसमें केवल 16 लोगों के लिए जगह है।"
+  queries:
+    - {q: "Rooftop Hive Society के पास आज कितने बक्से हैं?", a: "74"}
+    - {q: "How large is the deposit for the first beehive box?", a: "₹1,500"}
+- id: articles-photo-en-1
+  font: Times New Roman
+  columns: 2
+  blocks:
+    - title: "The lighthouse that moved"
+    - text: "When the cliff at Garran Point began to crumble, engineers gave the old lighthouse eleven years. The village gave it a new address instead."
+    - text: "Over nineteen days last summer, the tower of 640 tonnes travelled 52 metres inland on steel rails coated with ordinary dish soap. Hydraulic jacks pushed it forward by the length of a hand at a time."
+    - text: "\"We stopped whenever the wind passed 40 kilometres per hour,\" says site manager Ruta Balode. \"The tower did not mind. I did.\""
+    - text: "The cost, 1.9 million euros, was shared by the coast authority and more than two thousand small donors. One of them, a retired baker, sold gingerbread lighthouses and raised 8,400 euros alone."
+    - text: "The lamp was lit again on 30 September. Sailors had to be told that the light now stands slightly further east, and new charts were printed."
+    - text: "The empty foundation stays visible. Geologists have placed 14 sensors around it. They expect the sea to reach the spot in about 2037."
+    - text: "Visitors may climb the 128 steps on weekends. The former oil store holds a small museum with the original brass clockwork."
+  queries:
+    - {q: "How far inland was the lighthouse at Garran Point moved?", a: "52 metres"}
+    - {q: "Who managed the site while the lighthouse was moved?", a: "Ruta Balode"}
+- id: articles-photo-en-2
+  font: Cambria
+  columns: 2
+  blocks:
+    - title: "Why your sourdough sulks in winter"
+    - text: "A starter that doubles in four hours in July may need nine in January. The reason is not the flour. It is the kitchen."
+    - text: "Wild yeast works best at about 26 °C. At 18 °C it slows to less than half that speed, while the bacteria that make bread sour slow down less. Winter loaves are therefore flatter and sharper in taste."
+    - text: "Baker Ignatius Mbeki tested six warm places in an ordinary flat. The winner was the oven with only its lamp switched on, which held 27 °C all night. The top of the refrigerator reached 23 °C. The radiator shelf failed, because it swung between 19 and 38 °C."
+    - text: "His second tip costs nothing: use warmer water. For dough at 25 °C in a cold kitchen, he mixes with water at 34 °C."
+    - text: "Third, be patient. The dough is ready when it has grown by three quarters and wobbles, whatever the clock says."
+    - text: "And if the starter smells of nail varnish? It is hungry, not dead. Feed it twice a day, one part starter to five parts flour, and it recovers within three days."
+  queries:
+    - {q: "Which warm place won Ignatius Mbeki's test for sourdough?", a: "The oven with only its lamp switched on"}
+    - {q: "How warm should the water be for dough in a cold kitchen?", a: "34 °C"}
+- id: articles-photo-hi-1
+  font: Noto Serif Devanagari
+  columns: 2
+  blocks:
+    - title: "बावड़ी में लौटा पानी"
+    - text: "देवगाँव की तीन सौ साल पुरानी बावड़ी पिछले चालीस वर्षों से सूखी पड़ी थी। लोग उसमें कूड़ा फेंकते थे। आज उसमें 11 मीटर पानी है।"
+    - text: "बदलाव की शुरुआत शिक्षिका सुलोचना राठौड़ ने की। उन्होंने अपने विद्यार्थियों के साथ हर रविवार सीढ़ियों की सफ़ाई की। छह महीने में 90 ट्रॉली मलबा निकला।"
+    - text: "फिर पता चला कि बारिश का पानी लाने वाली पुरानी नाली एक सड़क के नीचे दब गई थी। गाँव वालों ने चंदा जमा किया और 160 मीटर लंबी नई नाली बनाई।"
+    - text: "पहली ही बरसात में बावड़ी की नीचे की बारह सीढ़ियाँ पानी में डूब गईं। आसपास के 23 कुओं का जलस्तर भी बढ़ गया।"
+    - text: "अब यहाँ हर साल शरद पूर्णिमा पर दीपोत्सव होता है। पिछले वर्ष 5,000 दीये जलाए गए।"
+    - text: "सुलोचना कहती हैं, \"हमने कुछ नया नहीं बनाया, बस पुराना रास्ता खोल दिया।\""
+  queries:
+    - {q: "देवगाँव की बावड़ी की सफ़ाई किसने शुरू की?", a: "सुलोचना राठौड़"}
+    - {q: "बावड़ी के लिए नई नाली कितनी लंबी है?", a: "160 मीटर"}
+- id: articles-photo-hi-2
+  font: Nirmala UI
+  columns: 2
+  blocks:
+    - title: "रेडियो की दुकान, जो आज भी खुली है"
+    - text: "पीपल चौक की गली में एक दुकान है जिसका बोर्ड 1968 से नहीं बदला: लता रेडियो हाउस। भीतर बैठे 79 वर्ष के इक़बाल मिर्ज़ा वाल्व वाले रेडियो ठीक करते हैं।"
+    - text: "वे बताते हैं कि पहले दिन में बीस ग्राहक आते थे, अब महीने में लगभग आठ आते हैं। फिर भी काम कम नहीं है, क्योंकि पुराने रेडियो दूर के शहरों से डाक से आते हैं।"
+    - text: "सबसे कठिन काम पुर्ज़े ढूँढना है। एक वाल्व के लिए उन्होंने एक बार सात महीने इंतज़ार किया।"
+    - text: "उनकी पोती सना ने पिछले साल दुकान का वीडियो बनाया, जिसे चार लाख लोगों ने देखा। उसके बाद तीन युवा काम सीखने आने लगे।"
+    - text: "मरम्मत का दाम 400 रुपये से शुरू होता है। पर अगर रेडियो किसी के पिता की निशानी हो, तो इक़बाल मियाँ केवल पुर्ज़े का दाम लेते हैं।"
+    - text: "दुकान शुक्रवार को बंद रहती है।"
+  queries:
+    - {q: "लता रेडियो हाउस में मरम्मत का दाम कितने से शुरू होता है?", a: "400 रुपये"}
+    - {q: "दुकान का वीडियो किसने बनाया?", a: "सना"}
+- id: articles-photo-mix-1
+  font: Nirmala UI
+  columns: 2
+  blocks:
+    - title: "Night school for coders: रात की पाठशाला"
+    - text: "रात के नौ बजे, जब बाज़ार बंद होता है, मोती गली के community hall में laptops खुलते हैं। यहाँ 38 लोग programming सीख रहे हैं।"
+    - text: "Most of them work during the day. Manjit drives a delivery van, और Shabnam एक दर्ज़ी की दुकान चलाती हैं।"
+    - text: "कक्षा के teacher Devdatt Pawar ने यह काम 2022 में दो पुराने computers से शुरू किया था। Fees हर महीने केवल 200 रुपये है।"
+    - text: "The first project is always the same: एक छोटा program जो दुकान का हिसाब रखता है। \"जो रोज़ काम आए, वही याद रहता है,\" Devdatt कहते हैं।"
+    - text: "Of the 61 people who finished the course so far, 17 have changed their jobs."
+    - text: "नया batch 12 जुलाई से शुरू होगा। Registration सिर्फ़ मंगलवार को होता है।"
+  queries:
+    - {q: "Night school की monthly fees कितनी है?", a: "200 रुपये"}
+    - {q: "How many people changed their jobs after the coding course?", a: "17"}

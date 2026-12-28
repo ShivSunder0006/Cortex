@@ -1,0 +1,173 @@
+- id: worksheets-scan-en-1
+  font: Times New Roman
+  blocks:
+    - title: "Physics worksheet 4: Motion on a slope"
+    - text: "A sledge of mass 24 kg starts from rest on a frozen slope of 15°. Take g = 9.81 m/s² and ignore friction."
+    - formula: "a = g · sin θ"
+    - formula: "v² = u² + 2as"
+    - formula: "Eₖ = ½mv²"
+    - text: "1. Show that the acceleration is about 2.54 m/s²."
+    - text: "2. Find the speed after 40 m."
+    - text: "3. A second sledge has twice the mass. Is it faster at the bottom? Give a reason."
+    - text: "4. With friction, the measured speed was 12.6 m/s. How much energy was lost?"
+    - text: "Hint for question 4: compare the kinetic energy with m · g · h."
+  queries:
+    - {q: "What is the mass of the sledge in the slope worksheet?", a: "24 kg"}
+    - {q: "What speed was measured for the sledge with friction?", a: "12.6 m/s"}
+- id: worksheets-scan-en-2
+  font: Cambria
+  blocks:
+    - title: "Chemistry: Titration of vinegar"
+    - text: "Name: ______________   Class 11C"
+    - formula: "CH₃COOH + NaOH → CH₃COONa + H₂O"
+    - formula: "c₁ · V₁ = c₂ · V₂"
+    - text: "Pour 25.0 mL of diluted vinegar into the flask and add 3 drops of phenolphthalein. Fill the burette with sodium hydroxide, 0.100 mol/L."
+    - table:
+        - ["Run", "Start (mL)", "End (mL)", "Used (mL)"]
+        - ["1", "0.00", "21.35", "21.35"]
+        - ["2", "0.20", "21.40", "21.20"]
+        - ["3", "1.10", "22.35", "21.25"]
+    - text: "a) Work out the mean volume used."
+    - text: "b) Calculate the concentration of the acid in the flask."
+    - text: "c) The vinegar was diluted 1 : 10. What was its concentration before?"
+    - text: "Stop when the pale pink colour stays for 30 seconds."
+  queries:
+    - {q: "How many drops of phenolphthalein go into the flask with vinegar?", a: "3 drops"}
+    - {q: "How long must the pink colour stay in the vinegar titration?", a: "30 seconds"}
+- id: worksheets-scan-hi-1
+  font: Nirmala UI
+  blocks:
+    - title: "गणित अभ्यास पत्र: क्षेत्रफल और परिमाप"
+    - text: "कक्षा 8, अधिकतम अंक: 20, समय: 40 मिनट"
+    - formula: "क्षेत्रफल = लंबाई × चौड़ाई"
+    - formula: "A = πr²"
+    - formula: "a² + b² = c²"
+    - text: "1. एक आयताकार खेत 45 मीटर लंबा और 28 मीटर चौड़ा है। उसका क्षेत्रफल ज्ञात कीजिए।"
+    - text: "2. एक गोल तालाब की त्रिज्या 10.5 मीटर है। उसके चारों ओर बाड़ लगाने का ख़र्च 60 रुपये प्रति मीटर की दर से निकालिए। (π = 22/7)"
+    - text: "3. एक सीढ़ी 13 मीटर लंबी है और उसका निचला सिरा दीवार से 5 मीटर दूर है। वह दीवार पर कितनी ऊँचाई तक पहुँचेगी?"
+    - text: "4. एक वर्ग का परिमाप 64 सेमी है। उसका क्षेत्रफल क्या होगा?"
+  queries:
+    - {q: "अभ्यास पत्र में गोल तालाब की त्रिज्या कितनी है?", a: "10.5 मीटर"}
+    - {q: "क्षेत्रफल और परिमाप के अभ्यास पत्र के लिए कितना समय है?", a: "40 मिनट"}
+- id: worksheets-scan-hi-2
+  font: Noto Serif Devanagari
+  blocks:
+    - title: "विज्ञान: विद्युत परिपथ"
+    - text: "प्रयोग 6, समूह के सदस्य: 3"
+    - formula: "V = I × R"
+    - formula: "P = V × I"
+    - text: "सामग्री: 1.5 V के चार सेल, 20 Ω का प्रतिरोधक, अमीटर, स्विच और तार।"
+    - table:
+        - ["सेल की संख्या", "V (वोल्ट)", "I (एम्पियर)"]
+        - ["1", "1.5", "0.075"]
+        - ["2", "3.0", "0.15"]
+        - ["3", "4.5", "0.225"]
+        - ["4", "6.0", "0.30"]
+    - text: "1. V और I का ग्राफ़ बनाइए। रेखा सीधी क्यों है?"
+    - text: "2. चार सेल लगाने पर प्रतिरोधक में कितनी शक्ति ख़र्च होती है?"
+    - text: "सावधानी: स्विच को 10 सेकंड से अधिक चालू न रखें, नहीं तो प्रतिरोधक गरम हो जाएगा।"
+  queries:
+    - {q: "विद्युत परिपथ के प्रयोग में प्रतिरोधक कितने ओम का है?", a: "20 Ω"}
+    - {q: "स्विच को कितने सेकंड से अधिक चालू नहीं रखना है?", a: "10 सेकंड"}
+- id: worksheets-scan-mix-1
+  font: Nirmala UI
+  blocks:
+    - title: "Biology worksheet: प्रकाश संश्लेषण (Photosynthesis)"
+    - formula: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"
+    - text: "1. Chlorophyll पत्ती के किस भाग में पाया जाता है?"
+    - text: "2. एक जलीय पौधे Hydrilla को lamp से अलग-अलग दूरी पर रखा गया और बुलबुले गिने गए:"
+    - table:
+        - ["Distance (cm)", "बुलबुले प्रति मिनट"]
+        - ["10", "46"]
+        - ["20", "31"]
+        - ["30", "17"]
+        - ["40", "9"]
+    - text: "ऊपर के आँकड़ों से graph बनाइए। What happens to the rate when the lamp moves away?"
+    - text: "3. पानी में थोड़ा baking soda (NaHCO₃) क्यों मिलाया जाता है?"
+    - text: "Submit by: 26 अगस्त, Lab 2, डॉ. Ishwari Bose"
+  queries:
+    - {q: "Hydrilla के प्रयोग में 30 cm पर कितने बुलबुले प्रति मिनट गिने गए?", a: "17"}
+    - {q: "To whom is the photosynthesis worksheet submitted?", a: "Ishwari Bose"}
+- id: worksheets-photo-en-1
+  font: Calibri
+  blocks:
+    - title: "Statistics: Mean, median and spread"
+    - formula: "x̄ = (x₁ + x₂ + … + xₙ) / n"
+    - formula: "s = √(Σ(xᵢ − x̄)² / (n − 1))"
+    - text: "The table shows how many minutes seven pupils needed for the same puzzle."
+    - table:
+        - ["Pupil", "A", "B", "C", "D", "E", "F", "G"]
+        - ["Minutes", "12", "9", "15", "11", "38", "10", "13"]
+    - text: "1. Find the mean and the median."
+    - text: "2. Pupil E had to answer the phone. Remove this value and calculate both again."
+    - text: "3. Which of the two changes more? Explain in one sentence."
+    - text: "4. Calculate s without pupil E, to two decimal places."
+    - text: "Homework for 14 October. You may use a calculator."
+  queries:
+    - {q: "How many minutes did the pupil need who had to answer the phone?", a: "38"}
+    - {q: "When is the homework on mean and median due?", a: "14 October"}
+- id: worksheets-photo-en-2
+  font: Georgia
+  blocks:
+    - title: "Algebra: Quadratic equations"
+    - formula: "x = (−b ± √(b² − 4ac)) / 2a"
+    - text: "Solve. Check each answer by putting it back into the equation."
+    - formula: "a) x² − 7x + 12 = 0"
+    - formula: "b) 2x² + 3x − 5 = 0"
+    - formula: "c) x² = 6x − 9"
+    - formula: "d) 3x² − 12 = 0"
+    - text: "Word problem: A rectangular garden is 4 m longer than it is wide. Its area is 96 m². Find both sides."
+    - text: "Extra: For which value of k does x² + kx + 16 = 0 have exactly one solution?"
+    - text: "Marks: 2 for each equation, 5 for the word problem, 3 for the extra question. Teacher: Ms. Villanueva"
+  queries:
+    - {q: "What is the area of the rectangular garden in the word problem?", a: "96 m²"}
+    - {q: "How many marks does the garden word problem give?", a: "5"}
+- id: worksheets-photo-hi-1
+  font: Nirmala UI
+  blocks:
+    - title: "रसायन विज्ञान: समीकरण संतुलित कीजिए"
+    - text: "नाम: ______________   अनुक्रमांक: ______"
+    - formula: "क) H₂ + O₂ → H₂O"
+    - formula: "ख) Fe + O₂ → Fe₂O₃"
+    - formula: "ग) CaCO₃ → CaO + CO₂"
+    - formula: "घ) Zn + HCl → ZnCl₂ + H₂"
+    - text: "प्रश्न 5. 50 ग्राम चूना पत्थर को 900 °C पर गरम किया गया। कितने ग्राम कार्बन डाइऑक्साइड निकलेगी?"
+    - text: "परमाणु भार: Ca = 40, C = 12, O = 16"
+    - text: "प्रश्न 6. लोहे में ज़ंग लगने से बचाने के दो उपाय लिखिए।"
+    - text: "यह अभ्यास पत्र 30 जनवरी तक अध्यापिका वसुधा जोशी के पास जमा करें।"
+  queries:
+    - {q: "चूना पत्थर को कितने तापमान पर गरम किया गया?", a: "900 °C"}
+    - {q: "समीकरण वाला अभ्यास पत्र किसके पास जमा करना है?", a: "वसुधा जोशी"}
+- id: worksheets-photo-hi-2
+  font: Noto Serif Devanagari
+  blocks:
+    - title: "गणित: साधारण और चक्रवृद्धि ब्याज"
+    - formula: "SI = (P × R × T) / 100"
+    - formula: "A = P(1 + R/100)ⁿ"
+    - text: "1. 12,500 रुपये पर 8% वार्षिक दर से 3 वर्ष का साधारण ब्याज ज्ञात कीजिए।"
+    - text: "2. कविता ने 20,000 रुपये 6% चक्रवृद्धि ब्याज पर जमा किए। 2 वर्ष बाद उसे कितने रुपये मिलेंगे?"
+    - text: "3. कितने वर्षों में 5,000 रुपये 10% साधारण ब्याज पर दोगुने हो जाएँगे?"
+    - text: "4. एक दुकानदार 4,800 रुपये की सिलाई मशीन 12 महीने की क़िस्त पर देता है। हर क़िस्त 440 रुपये है। वह कुल कितना ब्याज लेता है?"
+    - text: "संकेत: प्रश्न 2 में n = 2 रखिए।"
+  queries:
+    - {q: "सिलाई मशीन की हर क़िस्त कितने रुपये की है?", a: "440 रुपये"}
+    - {q: "कविता ने कितने रुपये चक्रवृद्धि ब्याज पर जमा किए?", a: "20,000 रुपये"}
+- id: worksheets-photo-mix-1
+  font: Nirmala UI
+  blocks:
+    - title: "Physics Lab: लेंस और focal length"
+    - formula: "1/f = 1/v − 1/u"
+    - formula: "m = v/u"
+    - text: "Aim: उत्तल लेंस (convex lens) की focal length ज्ञात करना।"
+    - table:
+        - ["क्रम", "u (cm)", "v (cm)", "f (cm)"]
+        - ["1", "−30.0", "30.2", "15.0"]
+        - ["2", "−40.0", "24.1", "15.0"]
+        - ["3", "−60.0", "20.1", "15.1"]
+    - text: "1. मोमबत्ती की जगह LED का उपयोग क्यों बेहतर है?"
+    - text: "2. If the object stands at 15 cm, where is the image? चित्र बनाकर समझाइए।"
+    - text: "3. लेंस की power dioptre में निकालिए: P = 100/f"
+    - text: "Safety: लेंस से कभी सूर्य को न देखें। Lens को मुलायम कपड़े से साफ़ करके box 7 में रखें।"
+  queries:
+    - {q: "लेंस को साफ़ करके किस box में रखना है?", a: "box 7"}
+    - {q: "What is v when u is −40.0 cm in the lens experiment?", a: "24.1"}

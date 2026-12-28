@@ -1,0 +1,130 @@
+- id: notes-scan-en-1
+  font: Georgia
+  blocks:
+    - right: "17 January 2026"
+    - text: "Dear Mr. Pellworth,"
+    - text: "Thank you for lending us the brass microscope for the science evening. Ninety-two visitors looked through it, and the slide with the onion skin was by far the most popular."
+    - text: "One small accident needs mentioning. The fine focus knob came loose at about half past seven. Our caretaker, Odile Brandt, tightened it the same evening with a 2 mm key, and it has held since. If you would rather have it checked by a workshop, we will pay up to £60 for the repair."
+    - text: "Could you collect the case on Thursday 29 January between 3 and 5 p.m.? It is locked in the cupboard of room 14. Please ring the bell at the side entrance, since the front door is being painted that week."
+    - text: "With kind regards,"
+    - text: "Harriet Ngo\nSecretary, Fennimore Hill School"
+  queries:
+    - {q: "Who tightened the loose knob on the borrowed microscope?", a: "Odile Brandt"}
+    - {q: "In which room is the microscope case locked away?", a: "room 14"}
+- id: notes-scan-en-2
+  font: Courier New
+  blocks:
+    - title: "Allotment committee, notes of 6 October"
+    - text: "Present: Bram Achterberg, Lucille Osei, Tomasz Wrona. Apologies from Dilys Parry."
+    - text: "1. The water tank behind plot 22 leaks at the seam. Tomasz has a quote of 185 euros for a new liner. Agreed. He will order it before the first frost."
+    - text: "2. Four people are on the waiting list. Plot 9 has not been worked since April. Lucille writes to the tenant and gives until 1 November to reply."
+    - text: "3. The shared shredder needs new blades, part number BX-771. Bram has a spare set at home and will fit them on Saturday."
+    - text: "4. Seed swap: Sunday 8 March, 10 to 13 h, in the parish hall. Tables cost nothing. Cakes are welcome."
+    - text: "Next meeting: 3 November, 19:30, at Lucille's house."
+  queries:
+    - {q: "What is the part number of the blades for the shared shredder?", a: "BX-771"}
+    - {q: "How much does the new liner for the leaking water tank cost?", a: "185 euros"}
+- id: notes-scan-hi-1
+  font: Noto Serif Devanagari
+  blocks:
+    - right: "4 नवंबर 2025"
+    - text: "प्रिय शालिनी दीदी,"
+    - text: "सादर प्रणाम। आपका भेजा हुआ पार्सल कल दोपहर मिल गया। ऊनी शॉल बहुत सुंदर है और माँ को उसका गहरा हरा रंग विशेष पसंद आया। अचार की एक शीशी रास्ते में टूट गई थी, पर बाकी तीनों ठीक हैं।"
+    - text: "यहाँ मकान की मरम्मत चल रही है। राजमिस्त्री का नाम गोविंद है और वह 650 रुपये रोज़ लेता है। रसोई की छत का काम 15 नवंबर तक पूरा हो जाएगा। उसके बाद आँगन की दीवार बनेगी।"
+    - text: "छोटू ने ज़िला स्तर की चित्रकला प्रतियोगिता में दूसरा स्थान पाया है। उसने नदी किनारे के मेले का चित्र बनाया था।"
+    - text: "आप दिसंबर में कब आ रही हैं? सूरजगढ़ की बस अब सुबह 7:20 पर चलती है, पहले की तरह 8 बजे नहीं।"
+    - text: "आपका भाई,\nनवीन"
+  queries:
+    - {q: "राजमिस्त्री गोविंद रोज़ कितने रुपये लेता है?", a: "650 रुपये"}
+    - {q: "छोटू को चित्रकला प्रतियोगिता में कौन सा स्थान मिला?", a: "दूसरा स्थान"}
+- id: notes-scan-hi-2
+  font: Nirmala UI
+  blocks:
+    - title: "ग्राम सभा की बैठक का कार्यवृत्त"
+    - text: "स्थान: पंचायत भवन, बेलखेड़ा\nदिनांक: 21 सितंबर 2025, समय: सुबह 11 बजे"
+    - text: "1. बैठक की अध्यक्षता सरपंच श्रीमती मीरा धुर्वे ने की। कुल 138 ग्रामवासी उपस्थित थे।"
+    - text: "2. पुराने तालाब की सफ़ाई के लिए 2,40,000 रुपये का प्रस्ताव पारित हुआ। काम 10 अक्टूबर से शुरू होगा और इसकी देखरेख हरिओम यादव करेंगे।"
+    - text: "3. प्राथमिक विद्यालय में दो नए कमरे बनाने की माँग रखी गई। इसका नक्शा अगली बैठक में दिखाया जाएगा।"
+    - text: "4. वार्ड 5 के हैंडपंप का पानी खारा हो गया है। पानी का नमूना जाँच के लिए ज़िला प्रयोगशाला भेजा जाएगा।"
+    - text: "अगली बैठक 26 अक्टूबर को इसी स्थान पर होगी।"
+  queries:
+    - {q: "तालाब की सफ़ाई के काम की देखरेख कौन करेंगे?", a: "हरिओम यादव"}
+    - {q: "किस वार्ड के हैंडपंप का पानी खारा हो गया है?", a: "वार्ड 5"}
+- id: notes-scan-mix-1
+  font: Nirmala UI
+  blocks:
+    - right: "Date: 2 मार्च 2026"
+    - text: "To,\nThe Branch Manager\nNeelgiri Sahakari Bank, शाखा रामनगर"
+    - text: "विषय: Request for new passbook"
+    - text: "महोदय,"
+    - text: "मेरा savings account नंबर 3047 1182 009 आपकी शाखा में है। मेरी passbook 24 फ़रवरी को बारिश में भीग गई और अब पढ़ी नहीं जा सकती। कृपया मुझे duplicate passbook जारी करें।"
+    - text: "मैंने application form B-12 भर दिया है और 50 रुपये का शुल्क counter 3 पर जमा कर दिया है। Receipt नंबर RN-6618 है।"
+    - text: "यदि किसी और document की आवश्यकता हो तो कृपया मुझे SMS से सूचित करें।"
+    - text: "धन्यवाद,\nFarida Contractor"
+  queries:
+    - {q: "duplicate passbook के शुल्क की receipt का नंबर क्या है?", a: "RN-6618"}
+    - {q: "Which application form was filled in for the wet passbook?", a: "B-12"}
+- id: notes-photo-en-1
+  font: Times New Roman
+  blocks:
+    - title: "Notice to all residents of Larch Court"
+    - text: "The lift will be out of service from Monday 11 May to Friday 15 May. The cable and both door motors are being replaced."
+    - text: "During this time a stair climber chair is available. Book it with the concierge, Mr. Adeyemi, at least two hours ahead. He can be reached on extension 407."
+    - text: "Deliveries heavier than 20 kg cannot be carried up. Please ask the sender to come after 18 May, or collect the parcel from the storeroom next to the bicycle rack."
+    - text: "The work costs 23,900 dollars and is paid from the reserve fund. Your monthly charge does not change."
+    - text: "We are sorry for the trouble."
+    - text: "Greta Lindqvist\nProperty management"
+  queries:
+    - {q: "On which extension can residents book the stair climber chair?", a: "407"}
+    - {q: "How much does replacing the lift cable and door motors cost?", a: "23,900 dollars"}
+- id: notes-photo-en-2
+  font: Segoe Print
+  blocks:
+    - title: "Packing list and plan, ridge walk"
+    - text: "Leave at 05:45 from the car park at Corrie Bridge. Yusuf drives, Anneke brings the maps."
+    - text: "Each person: 2.5 litres of water, head torch, warm hat, whistle, lunch. Shared: stove, 1 gas canister (230 g), first aid bag, 30 m rope."
+    - text: "Summit by 11:15 at the latest. If the cloud is below 800 m at the cairn, we turn round and take the forest track instead."
+    - text: "The hut warden is called Mairi. She keeps the key and wants 12 pounds per bed, cash only."
+    - text: "Emergency meeting point: the old sheepfold, grid reference NN 284 613."
+  queries:
+    - {q: "What does the hut warden charge per bed on the ridge walk?", a: "12 pounds"}
+    - {q: "What is the grid reference of the emergency meeting point?", a: "NN 284 613"}
+- id: notes-photo-hi-1
+  font: Nirmala UI
+  blocks:
+    - title: "सूचना"
+    - text: "आदर्श नगर आवासीय समिति"
+    - text: "सभी निवासियों को सूचित किया जाता है कि पानी की मुख्य टंकी की सफ़ाई के कारण बुधवार, 14 जनवरी को सुबह 9 बजे से शाम 4 बजे तक पानी की आपूर्ति बंद रहेगी।"
+    - text: "कृपया एक दिन पहले आवश्यक पानी भरकर रख लें। बुज़ुर्गों और बीमार लोगों के लिए गेट नंबर 2 पर पानी का टैंकर खड़ा रहेगा।"
+    - text: "सफ़ाई का काम जलधारा सेवा केंद्र को 7,300 रुपये में दिया गया है। यह ख़र्च रखरखाव कोष से होगा।"
+    - text: "किसी भी परेशानी में चौकीदार बलराम से बात करें।"
+    - text: "सचिव\nरुक्मिणी अय्यर"
+  queries:
+    - {q: "पानी का टैंकर किस गेट पर खड़ा रहेगा?", a: "गेट नंबर 2"}
+    - {q: "टंकी की सफ़ाई का काम कितने रुपये में दिया गया है?", a: "7,300 रुपये"}
+- id: notes-photo-hi-2
+  font: Kalam
+  blocks:
+    - title: "दादी के नुस्ख़े: आँवले का मुरब्बा"
+    - text: "सामग्री: आँवले 1 किलो, चीनी 1.5 किलो, इलायची 8, केसर थोड़ा सा, फिटकरी 1 छोटा चम्मच।"
+    - text: "आँवलों को काँटे से गोद लें और फिटकरी के पानी में रात भर भिगोएँ। सुबह साफ़ पानी से तीन बार धोएँ।"
+    - text: "उबलते पानी में 6 मिनट पकाएँ और कपड़े पर फैलाकर सुखा लें। चीनी की दो तार की चाशनी बनाएँ और आँवले उसमें डाल दें।"
+    - text: "धीमी आँच पर 40 मिनट पकाएँ। ठंडा होने पर इलायची और केसर मिलाएँ। काँच के मर्तबान में भरें और 10 दिन बाद खाएँ।"
+    - text: "बुआ कहती हैं कि चीनी की जगह मिश्री डालने से स्वाद और अच्छा आता है।"
+  queries:
+    - {q: "आँवले का मुरब्बा कितने दिन बाद खाना चाहिए?", a: "10 दिन"}
+    - {q: "मुरब्बे में चीनी की जगह क्या डालने से स्वाद अच्छा आता है?", a: "मिश्री"}
+- id: notes-photo-mix-1
+  font: Nirmala UI
+  blocks:
+    - title: "Office नोट: Website का काम"
+    - text: "Meeting 9 अप्रैल को हुई। शामिल: Rehana, Prakash, Joel."
+    - text: "1. Home page का नया design 17 अप्रैल तक तैयार होगा। ज़िम्मेदारी: Rehana."
+    - text: "2. Server हर रात 2:30 पर restart होता है, इसलिए backup अब 1:15 पर चलेगा।"
+    - text: "3. Contact form से आने वाले email spam folder में जा रहे हैं। Joel domain की settings देखेंगे।"
+    - text: "4. पुराने photos का size 4 MB से घटाकर 300 KB करना है। कुल 1,260 photos हैं।"
+    - text: "5. Hindi pages का अनुवाद बाहर से कराया जाएगा। Budget: 18,500 रुपये।"
+    - text: "अगली meeting: सोमवार, 20 अप्रैल, 10:45, room Kaveri."
+  queries:
+    - {q: "Hindi pages के अनुवाद का budget कितना है?", a: "18,500 रुपये"}
+    - {q: "अब backup कितने बजे चलेगा?", a: "1:15"}

@@ -387,6 +387,39 @@ it needs only the database, the parser and search. **It starts with a check that
 2. **Does it fit?** One page on the 3 GB phone, with time and memory. A reader that cannot finish is reported and not tuned further.
 3. **Commit** the page list, settings, time limit and memory limit per phone. Then run.
 
+**First check, 2026-12-28 (steps 1 and 2).** Two made-up pages as clean scans, one English invoice and one Hindi letter. This is far too
+little to compare quality. It only shows what can run. Wrong letters are counted without spaces.
+
+| | PP-OCRv5 mobile, ncnn | Qwen3.5-0.8B, 4-bit | PaddleOCR-VL-1.5, 8-bit, picture part 16-bit |
+|---|---|---|---|
+| Files | 10 MB (half precision, English and Hindi) | 679 MB | 1,380 MB |
+| One page on the S24 FE | **0.6 to 1.0 s** | 131 and 153 s, 88 s of it for the picture | **Stopped after 270 s,** the picture was not done |
+| Peak memory on the S24 FE | 246 MB | 1,552 MB | 1,656 MB |
+| Invoice on the laptop, wrong letters | 8.7%, nearly all from the order of two columns | 0.0% | 1.0%, the subtotal is missing |
+| Hindi letter on the laptop | 2.6% | 7.1% | 5.0% |
+| Invoice and Hindi letter on the S24 FE | 9.2% and 3.9% | no transcript, and 5.6% | none |
+
+- **On the S24 FE Qwen also wrote down its thoughts,** which cost time, and for the invoice no transcript came out. The test program could not switch that off. The 88 s for the picture stay.
+- **The small reader makes mistakes that look right:** on the phone, `₹8,750` became `३8,750`, which reads as 38,750. A page that was read this way needs the warning of decision 0009.
+- **It reads two columns across,** so it needs a step that finds columns.
+- **The test program is a little worse than the laptop** with the same models (3.9% against 2.6%). It cuts out lines in a simpler way and uses half precision.
+- **Engine:** the test program with ncnn has 2.6 MB packed, so it fits into the app.
+- **Not measured:** the 3 GB and 6 GB phones.
+- **Decision:** only PP-OCRv5 goes on, see [0014](../adr/0014-ncnn-for-scanned-pages.md).
+
+**The 60 pages.** 40 are written by us in `fixtures/pages`, with exact texts and two questions each. `cortex_ml/data/scanned_pages.py` draws them.
+
+| Group | Pages | State |
+|---|---|---|
+| Digital, English | 16, from the PDFs of the parser check | To be chosen |
+| Digital, Hindi | 4 | Written |
+| Clean scans | 16 written by us, 4 real old article pages (2 English, 2 Hindi) | Written. The old pages are to be found |
+| Phone photos | 20, printed and photographed with the S24 FE | Written, photos are open |
+
+- **Our pages are easier than real ones:** clean type, about half a page of text, formulas on one line without stacked fractions, no handwriting.
+- **Nothing is tuned on these pages.** Finding columns is built with other pages.
+- **The Hindi texts still need a check** by a person who reads Hindi.
+
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found
   mostly by keywords. The run on verified text shows how much is lost there. Otherwise the readers would be blamed for it.
@@ -407,8 +440,7 @@ what tests do not: whether scrolling, typing and waiting feel right.
 ## What I need from you
 
 - Before packs are published: creating and keeping the signing key, the license of CortexAnswer, and approval to publish.
-- For experiment J: 60 pages that may be public, or an agreement that only the results are published. Half of the 40 scanned
-  pages are phone photos. Please also check the transcripts, the Hindi ones above all.
+- For experiment J: print the 20 pages of `runs/pages/print.pdf` and photograph them. Please also check the Hindi texts in `fixtures/pages`.
 - The S24 FE by USB for tasks 8 and 10.
 
 ## Risks

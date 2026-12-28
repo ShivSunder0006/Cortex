@@ -1,0 +1,149 @@
+# An `items` table gets its amounts, the total and, if `tax` is given, the tax by calculation: [name, quantity, price].
+- id: tables-scan-en-1
+  font: Arial
+  blocks:
+    - title: "Invoice 7731-B"
+    - text: "Halvorsen Bicycle Repair, 3 Tannery Row, Eastwick\nCustomer: Priya Ramanathan\nDate: 22 June 2026"
+    - items: [["Brake pads, pair", 2, 11.90], ["Chain, 10 speed", 1, 27.50], ["Inner tube 28 inch", 3, 6.40], ["Labour, hours", 1.5, 48.00]]
+      head: ["Description", "Quantity", "Price", "Amount"]
+      tax: ["VAT 20%", 0.2]
+      total: ["Net", "Total"]
+      currency: "£"
+    - text: "Guarantee on labour: 6 months. The worn chain was returned to the customer. Next inspection recommended after 1,500 km."
+  queries:
+    - {q: "What did Halvorsen Bicycle Repair charge for the 10 speed chain?", a: "27.50"}
+    - {q: "After how many kilometres is the next bicycle inspection recommended?", a: "1,500 km"}
+- id: tables-scan-en-2
+  font: Calibri
+  blocks:
+    - title: "Rainfall and temperature, Station Moor End, 2025"
+    - table:
+        - ["Month", "Rain in mm", "Days with rain", "Mean °C", "Lowest °C"]
+        - ["January", "94.2", "17", "3.1", "-6.4"]
+        - ["February", "61.8", "12", "3.9", "-4.8"]
+        - ["March", "70.5", "14", "6.2", "-2.1"]
+        - ["April", "38.0", "9", "8.7", "0.3"]
+        - ["May", "55.6", "11", "12.4", "2.9"]
+        - ["June", "47.3", "8", "15.8", "7.0"]
+    - text: "The rain gauge was replaced on 4 March. Readings before that day may be up to 3% too low."
+    - text: "Observer: Callum Dewhurst. Height of the station: 212 m."
+  queries:
+    - {q: "How much rain fell at Station Moor End in April 2025?", a: "38.0"}
+    - {q: "What was the lowest temperature in February at Moor End?", a: "-4.8"}
+- id: tables-scan-hi-1
+  font: Nirmala UI
+  blocks:
+    - title: "बिल क्रमांक 1184"
+    - text: "अन्नपूर्णा किराना भंडार, गांधी मार्ग, सोनपुरी\nग्राहक: राधिका मेनन\nदिनांक: 8 अगस्त 2025"
+    - items: [["बासमती चावल, 5 किलो", 2, 540], ["सरसों का तेल, 1 लीटर", 3, 165], ["अरहर दाल, 1 किलो", 4, 142], ["गुड़, 500 ग्राम", 2, 38]]
+      head: ["सामान", "मात्रा", "दर", "राशि"]
+      total: ["", "कुल राशि"]
+      currency: "₹"
+    - text: "बिका हुआ माल 7 दिन के भीतर बिल दिखाने पर ही बदला जाएगा। घर पर सामान पहुँचाने की सेवा 1,000 रुपये से अधिक की ख़रीद पर मुफ़्त है।"
+  queries:
+    - {q: "अन्नपूर्णा किराना भंडार में सरसों के तेल की दर क्या है?", a: "165"}
+    - {q: "कितने दिन के भीतर बिका हुआ माल बदला जा सकता है?", a: "7 दिन"}
+- id: tables-scan-hi-2
+  font: Noto Serif Devanagari
+  blocks:
+    - title: "परीक्षा समय-सारणी, कक्षा 9"
+    - text: "विद्यालय: सरस्वती ज्ञान मंदिर, कटनीपुर"
+    - table:
+        - ["दिनांक", "दिन", "विषय", "समय", "कमरा"]
+        - ["3 मार्च", "मंगलवार", "हिंदी", "9:00 से 12:00", "12"]
+        - ["5 मार्च", "गुरुवार", "गणित", "9:00 से 12:00", "14"]
+        - ["9 मार्च", "सोमवार", "विज्ञान", "10:00 से 13:00", "12"]
+        - ["11 मार्च", "बुधवार", "भूगोल", "9:00 से 11:30", "8"]
+        - ["13 मार्च", "शुक्रवार", "संस्कृत", "10:00 से 12:30", "14"]
+    - text: "विद्यार्थी परीक्षा से 20 मिनट पहले पहुँचें। गणित की परीक्षा में कैलकुलेटर की अनुमति नहीं है।"
+  queries:
+    - {q: "कक्षा 9 की भूगोल की परीक्षा किस कमरे में है?", a: "8"}
+    - {q: "कक्षा 9 की विज्ञान की परीक्षा किस तारीख़ को है?", a: "9 मार्च"}
+- id: tables-scan-mix-1
+  font: Nirmala UI
+  blocks:
+    - title: "Tax Invoice / कर बीजक"
+    - text: "Vaibhav Electricals, स्टेशन रोड, मंगलपुर\nInvoice No.: VE/2025/0392\nदिनांक: 19 नवंबर 2025\nग्राहक: Samuel Ekka"
+    - items: [["LED बल्ब 9W", 10, 95], ["Switch board, 6 बटन", 2, 310], ["तार 1.5 mm, 90 m", 1, 1480], ["MCB 16 A", 3, 185]]
+      head: ["Item / सामान", "Qty / मात्रा", "Rate / दर", "Amount / राशि"]
+      tax: ["GST 18%", 0.18]
+      total: ["Subtotal", "Total / कुल"]
+      currency: "₹"
+    - text: "LED बल्ब पर 2 साल की warranty है। Warranty के लिए यह invoice सँभालकर रखें।"
+  queries:
+    - {q: "Vaibhav Electricals के बिल में MCB 16 A का rate क्या है?", a: "185"}
+    - {q: "LED बल्ब पर कितने साल की warranty है?", a: "2 साल"}
+- id: tables-photo-en-1
+  font: Courier New
+  blocks:
+    - title: "PINE STREET HARDWARE"
+    - text: "Receipt 004417   Till 2   Served by Moira\n12 Sept 2026 16:42"
+    - items: [["Wood screws 4x40, box", 2, 5.35], ["Sandpaper 120 grit", 6, 0.85], ["Oak dowel 12 mm", 4, 2.10], ["Wood glue 250 ml", 1, 7.95]]
+      head: ["Article", "Qty", "Each", "Sum"]
+      total: ["", "TOTAL"]
+      currency: "$"
+    - text: "Paid by card ending 5520. Returns within 30 days with this receipt. Cut timber cannot be returned."
+  queries:
+    - {q: "What did one oak dowel cost at Pine Street Hardware?", a: "2.10"}
+    - {q: "What are the last digits of the card used at the hardware shop?", a: "5520"}
+- id: tables-photo-en-2
+  font: Verdana
+  blocks:
+    - title: "Ferry timetable, Skerra to Hollin Bay"
+    - text: "Valid from 1 April to 31 October"
+    - table:
+        - ["Boat", "Leaves Skerra", "Arrives Hollin Bay", "Cars", "Runs"]
+        - ["MV Curlew", "06:50", "07:35", "yes", "daily"]
+        - ["MV Dunlin", "09:15", "10:10", "no", "Mon to Fri"]
+        - ["MV Curlew", "12:30", "13:15", "yes", "daily"]
+        - ["MV Dunlin", "15:40", "16:35", "no", "Sat and Sun"]
+        - ["MV Curlew", "18:20", "19:05", "yes", "daily"]
+    - text: "Single ticket 9.20, return 15.80, bicycle 3.00. Cars must be at the quay 25 minutes before departure."
+    - text: "In winds above force 8 no boat sails. Call the harbour office for news."
+  queries:
+    - {q: "When does the 15:40 ferry from Skerra arrive at Hollin Bay?", a: "16:35"}
+    - {q: "What does a return ticket for the Skerra ferry cost?", a: "15.80"}
+- id: tables-photo-hi-1
+  font: Nirmala UI
+  blocks:
+    - title: "दूध संग्रह केंद्र, मासिक हिसाब"
+    - text: "किसान: भोलाराम साहू, सदस्य संख्या 263\nमहीना: जुलाई 2025"
+    - table:
+        - ["सप्ताह", "दूध (लीटर)", "वसा %", "दर", "राशि"]
+        - ["पहला", "84", "4.2", "46", "3,864"]
+        - ["दूसरा", "79", "4.5", "48", "3,792"]
+        - ["तीसरा", "91", "4.1", "45", "4,095"]
+        - ["चौथा", "88", "4.4", "47", "4,136"]
+        - ["कुल", "342", "", "", "15,887"]
+    - text: "पशु आहार के 2,150 रुपये काटकर शेष 13,737 रुपये खाते में जमा किए गए।"
+  queries:
+    - {q: "भोलाराम साहू ने तीसरे सप्ताह में कितने लीटर दूध दिया?", a: "91"}
+    - {q: "पशु आहार के कितने रुपये काटे गए?", a: "2,150 रुपये"}
+- id: tables-photo-hi-2
+  font: Noto Serif Devanagari
+  blocks:
+    - title: "मरम्मत का बिल"
+    - text: "विश्वकर्मा मोटर्स, नहर चौराहा, धनौरी\nगाड़ी: ट्रैक्टर, मालिक: सुखदेव गिल\nदिनांक: 27 अक्टूबर 2025, बिल संख्या 509"
+    - items: [["इंजन ऑयल, लीटर", 7, 380], ["ऑयल फ़िल्टर", 1, 450], ["क्लच प्लेट", 1, 3250], ["मज़दूरी, घंटे", 5, 220]]
+      head: ["विवरण", "संख्या", "दर", "राशि"]
+      total: ["", "कुल"]
+      currency: "₹"
+    - text: "अगली सर्विस 250 घंटे चलने के बाद कराएँ। पुरानी क्लच प्लेट मालिक को लौटा दी गई है।"
+  queries:
+    - {q: "ट्रैक्टर की क्लच प्लेट की क़ीमत क्या है?", a: "3,250"}
+    - {q: "ट्रैक्टर की अगली सर्विस कितने घंटे चलने के बाद करानी है?", a: "250 घंटे"}
+- id: tables-photo-mix-1
+  font: Nirmala UI
+  blocks:
+    - title: "Clinic test report / जाँच रिपोर्ट"
+    - text: "Sanjeevani Diagnostic Centre, बड़ा बाज़ार\nPatient: Nafisa Ansari, उम्र 46\nSample date: 5 मई 2026"
+    - table:
+        - ["Test / जाँच", "Result / परिणाम", "Unit", "Normal / सामान्य"]
+        - ["Haemoglobin", "11.4", "g/dL", "12.0 to 15.5"]
+        - ["Fasting sugar / खाली पेट शुगर", "104", "mg/dL", "70 to 100"]
+        - ["Vitamin D", "18", "ng/mL", "30 to 100"]
+        - ["TSH", "3.62", "mIU/L", "0.4 to 4.5"]
+    - text: "नमूना सुबह 8:10 पर लिया गया। Report को अपने doctor को दिखाएँ। यह रिपोर्ट इलाज की सलाह नहीं है।"
+  queries:
+    - {q: "What is Nafisa Ansari's vitamin D result?", a: "18"}
+    - {q: "Nafisa Ansari का नमूना कितने बजे लिया गया?", a: "8:10"}
