@@ -467,6 +467,15 @@ comparison of 0009 cannot decide, and the rule needs fixed numbers. All question
 - **Phone photos (40 questions):** at most 8 fewer. Otherwise only clean scans are supported, and photos are imported as pictures.
 - **All pages must finish** without the program dying.
 
+**Result on the S24 FE, 2026-12-28: not passed,** see [the report](../../reports/pdf/README.md). Clean scans lost no question, photos 4 of 40, and 95% of the pages took at
+most 4.7 s. **Memory reached 455 MB, above the limit of 400 MB.** Of the answers on Hindi photos only half are readable. Next steps:
+
+1. **Memory:** start the engine again after some pages, and measure the 40 pages again. The text must stay the same.
+2. **Pages upside down:** two were not recognized. Build a better check with the development pages, then test it on **new** pages of MDPBench,
+   because these 40 have been seen now.
+3. **Hindi questions:** the search model pushes the right page down. Test keywords alone for questions in Devanagari, on other questions than these.
+4. **The 3 GB and 4 GB phones,** once 1 is done.
+
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found
   mostly by keywords. The run on verified text shows how much is lost there. Otherwise the readers would be blamed for it.

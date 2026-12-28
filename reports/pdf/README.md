@@ -1,0 +1,53 @@
+# Experiment J: reading scanned pages on a Galaxy S24 FE
+
+Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
+and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
+
+**Result: not passed.** Search stays within the limits, but the reader took 455 MB and the limit is 400 MB. So it does not go into the app yet.
+
+| Limit | Allowed | Measured | |
+|---|---:|---:|---|
+| Clean scans: questions lost by reading, page among the first five | 2 of 40 | none (31 with the checked text, 34 with the text read) | passed |
+| Phone photos: questions lost | 8 of 40 | 4 (38, then 34) | passed |
+| Seconds per page, 95% of the pages | 5 | 4.7 | passed |
+| Slowest page | 30 s | 9.8 s | passed |
+| Pages finished, three passes | 40 | 40 | passed |
+| **Peak memory** | 400 MB | **455 MB** | **failed** |
+
+## Finding a page is easier than reading it
+
+| 40 pages, 80 questions | Questions | Page among the first five: checked text, read text | The answer itself is readable | Wrong or misplaced letters |
+|---|---:|---:|---:|---:|
+| Clean scans, English | 16 | 16, 16 | 16 | 37.7% |
+| Clean scans, Hindi | 16 | 10, 11 | 13 | 9.0% |
+| Clean scans, both scripts | 8 | 5, 7 | 7 | 1.6% |
+| Photos, English | 20 | 20, 20 | 18 | 40.2% |
+| **Photos, Hindi** | 20 | 18, 14 | **10** | **62.0%** |
+
+- **The search measure is mild.** There are only 60 pages, and a few readable words are enough to find one. "The answer is readable" was added after the first look at the
+  results, so it was no rule. It shows that Hindi photos are not good enough: half of the answers are lost.
+- **Wrong letters look worse than the text is.** They also count another reading order, formulas (the checked texts write them in LaTeX), text inside charts,
+  and errors of the checked texts. The two real English scans are a page of tables and a newspaper page. On our own 16 clean pages 0.0% to 6.9% are wrong.
+- **Exact parts of our own clean pages:** 43 of 49 table rows, 4 of 11 formulas.
+- **More hits with the text read than with the checked text** does not mean a better text and may be chance. The 95% interval of the change is -2.5 to +20 points for scans, -25 to +2.5 for photos.
+
+## What went wrong
+
+- **Two of the 40 pages were read upside down,** `hi_textbook_35` and `hi_book_33`, and gave no usable text. Five photo questions dropped out of the
+  first five and one came in. Three of the five are from these two pages, the other two from `hi_textbook_34`, a folded page in hard sunlight. The check compares how sure the reader is, and it is also sure of nonsense. On the development pages it was right 75 times out of 75.
+- **Memory grows over many pages** and then stays at about 415 MB. One page alone needs at most 277 MB. The engine keeps its working memory for each size of picture. Giving free memory
+  back to Android after each page did not help.
+- **Search with keywords alone finds all 40 clean pages,** also in Hindi, and the combined search only 31 to 34. The search model knows English only, and for Hindi questions its
+  results push the right page down.
+
+## The 20 digital pages
+
+All 20 were recognized as text by the parser of the app and need no reader. In the four Hindi ones 11% to 18% of the letters are wrong, because the PDF itself
+loses joined letters. That was known from the parser check.
+
+## Not measured
+
+- The phones with 3 and 4 GB.
+- Time to turn a PDF page into a picture. The pictures were ready before, with at most 2,246 pixels on the longer side.
+- Memory of the app around the reader. The program ran alone.
+- Lines left out or made up, checked by eye against the picture. The report has shares of five-letter pieces instead.
