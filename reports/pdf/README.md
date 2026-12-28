@@ -3,7 +3,7 @@
 Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
 and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
 
-**Result: not passed.** Search stays within the limits, but the reader took 455 MB and the limit is 400 MB. So it does not go into the app yet.
+**Result of the first run: not passed.** Search stays within the limits, but the reader took 455 MB and the limit is 400 MB. So it does not go into the app yet.
 
 | Limit | Allowed | Measured | |
 |---|---:|---:|---|
@@ -13,6 +13,31 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 | Slowest page | 30 s | 9.8 s | passed |
 | Pages finished, three passes | 40 | 40 | passed |
 | **Peak memory** | 400 MB | **455 MB** | **failed** |
+
+## Second run, after three fixes
+
+**Still not passed: memory is fine now, but the time is not.** The same 40 pages, so this run shows whether the fixes work, but it is no new proof of quality.
+Raw numbers: [samsung-sm-s721b-second.json](samsung-sm-s721b-second.json).
+
+| Limit | Allowed | First run | Second run |
+|---|---:|---:|---:|
+| Clean scans: questions lost by reading | 2 of 40 | none | none |
+| Phone photos: questions lost | 8 of 40 | 4 | 1 |
+| Peak memory | 400 MB | **455 MB** | 218 MB |
+| Seconds per page, 95% of the pages, three passes | 5 | 4.7 | **8.1** |
+| Slowest page | 30 s | 9.8 s | 14.9 s |
+
+1. **Memory:** the engine's own pool kept the memory of every size of picture. A pool of our own is emptied after each page. In a direct comparison this alone cost no time.
+2. **Pages upside down or on their side:** built with 150 harder development pictures, then tested once on [56 photos nobody had used](../../fixtures/pages/direction.yaml).
+   The old program turned 4 of them wrongly, the new one none ([direction.json](direction.json)). Both pages that failed in the first run are now the right way up.
+3. **Hindi questions:** keywords come first and vectors only fill up. On 1,190 questions of XQuAD the right paragraph came first for 85.8% instead of 37.5%, and was among
+   the first five for 96.0% instead of 91.4% ([hindi_search.json](../retrieval/hindi_search.json)). The app does this now, and matches the reference on the phone.
+
+- **Why it is slower:** the phone gets hot. Three passes began at 37.9 °C and ended at 44.9 °C, and 95% of the pages took 5.2, 5.4 and then 9.5 s. Android had
+  reported severe heat in an attempt before. The new check also reads up to 12 lines in both directions instead of 5. So even the first, cool pass is slightly over the limit.
+- **Hindi photos stay weak:** the answer is still readable for only 10 of 20 questions. Turning the two pages helped to find them, not to read these answers.
+
+The rest of this page describes the first run.
 
 ## Finding a page is easier than reading it
 
