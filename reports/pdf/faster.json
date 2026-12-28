@@ -1,0 +1,755 @@
+{
+ "photos": 56,
+ "rules": "fixtures/pages/faster.yaml",
+ "found_mean": {
+  "old": 0.4256,
+  "faster": 0.4245
+ },
+ "change": -0.0012,
+ "turned_differently": 0,
+ "seconds_mean": {
+  "old": 2.99,
+  "faster": 2.22
+ },
+ "seconds_p95": {
+  "old": 7.11,
+  "faster": 4.31
+ },
+ "passed_text": true,
+ "upside_down_in_both": [
+  "en_book_6_indoor_light_top_wrinkle.JPEG",
+  "en_magazine_21_outdoor_light_oblique.JPEG",
+  "en_paper_13_indoor_light_top_bend-in.JPEG",
+  "hi_book_41_outdoor_light_oblique_bend-in_blur.JPEG"
+ ],
+ "pages": [
+  {
+   "file": "en_book_1_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.3515,
+    "turned": 0,
+    "seconds": 1.69
+   },
+   "faster": {
+    "found": 0.3515,
+    "turned": 0,
+    "seconds": 1.67
+   }
+  },
+  {
+   "file": "en_book_3_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.319,
+    "turned": 0,
+    "seconds": 1.98
+   },
+   "faster": {
+    "found": 0.3165,
+    "turned": 0,
+    "seconds": 1.59
+   }
+  },
+  {
+   "file": "en_book_4_outdoor_underexposure_flashlight-off_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.4022,
+    "turned": 0,
+    "seconds": 2.99
+   },
+   "faster": {
+    "found": 0.4022,
+    "turned": 0,
+    "seconds": 2.06
+   }
+  },
+  {
+   "file": "en_book_5_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.9513,
+    "turned": 0,
+    "seconds": 3.07
+   },
+   "faster": {
+    "found": 0.9513,
+    "turned": 0,
+    "seconds": 2.11
+   }
+  },
+  {
+   "file": "en_book_6_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 1.48
+   },
+   "faster": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 1.45
+   }
+  },
+  {
+   "file": "en_magazine_18_outdoor_light_oblique_crease.JPEG",
+   "old": {
+    "found": 0.2963,
+    "turned": 0,
+    "seconds": 1.47
+   },
+   "faster": {
+    "found": 0.2985,
+    "turned": 0,
+    "seconds": 1.26
+   }
+  },
+  {
+   "file": "en_magazine_19_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.4604,
+    "turned": 0,
+    "seconds": 3.15
+   },
+   "faster": {
+    "found": 0.4555,
+    "turned": 0,
+    "seconds": 3.15
+   }
+  },
+  {
+   "file": "en_magazine_21_outdoor_light_oblique.JPEG",
+   "old": {
+    "found": 0.0002,
+    "turned": 180,
+    "seconds": 2.03
+   },
+   "faster": {
+    "found": 0.0002,
+    "turned": 180,
+    "seconds": 2.2
+   }
+  },
+  {
+   "file": "en_newspaper_25_indoor_irregular-light_top.JPEG",
+   "old": {
+    "found": 0.8085,
+    "turned": 0,
+    "seconds": 8.62
+   },
+   "faster": {
+    "found": 0.7989,
+    "turned": 0,
+    "seconds": 4.39
+   }
+  },
+  {
+   "file": "en_newspaper_26_indoor_light_down.JPEG",
+   "old": {
+    "found": 0.7874,
+    "turned": 180,
+    "seconds": 3.97
+   },
+   "faster": {
+    "found": 0.7874,
+    "turned": 180,
+    "seconds": 3.28
+   }
+  },
+  {
+   "file": "en_newspaper_28_outdoor_light_top_crease_bend-in.JPEG",
+   "old": {
+    "found": 0.2114,
+    "turned": 0,
+    "seconds": 2.29
+   },
+   "faster": {
+    "found": 0.2114,
+    "turned": 0,
+    "seconds": 1.38
+   }
+  },
+  {
+   "file": "en_newspaper_29_indoor_light_top_crease_blur.JPEG",
+   "old": {
+    "found": 0.2681,
+    "turned": 0,
+    "seconds": 5.3
+   },
+   "faster": {
+    "found": 0.2658,
+    "turned": 0,
+    "seconds": 3.72
+   }
+  },
+  {
+   "file": "en_newspaper_30_indoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.6787,
+    "turned": 0,
+    "seconds": 4.25
+   },
+   "faster": {
+    "found": 0.6787,
+    "turned": 0,
+    "seconds": 3.22
+   }
+  },
+  {
+   "file": "en_newspaper_31_indoor_light_down.JPEG",
+   "old": {
+    "found": 0.7695,
+    "turned": 180,
+    "seconds": 14.16
+   },
+   "faster": {
+    "found": 0.7695,
+    "turned": 180,
+    "seconds": 7.9
+   }
+  },
+  {
+   "file": "en_newspaper_49_indoor_light_top_wrinkle_bend-in.JPEG",
+   "old": {
+    "found": 0.1425,
+    "turned": 0,
+    "seconds": 7.11
+   },
+   "faster": {
+    "found": 0.1425,
+    "turned": 0,
+    "seconds": 4.31
+   }
+  },
+  {
+   "file": "en_note_33_indoor_irregular-light_top_wrinkle_bend-in.JPEG",
+   "old": {
+    "found": 0.5149,
+    "turned": 0,
+    "seconds": 1.85
+   },
+   "faster": {
+    "found": 0.4713,
+    "turned": 0,
+    "seconds": 1.54
+   }
+  },
+  {
+   "file": "en_paper_12_indoor_irregular-light_top.JPEG",
+   "old": {
+    "found": 0.7351,
+    "turned": 0,
+    "seconds": 3.6
+   },
+   "faster": {
+    "found": 0.7351,
+    "turned": 0,
+    "seconds": 2.39
+   }
+  },
+  {
+   "file": "en_paper_13_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 3.63
+   },
+   "faster": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 2.99
+   }
+  },
+  {
+   "file": "en_paper_37_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.3919,
+    "turned": 0,
+    "seconds": 3.52
+   },
+   "faster": {
+    "found": 0.3919,
+    "turned": 0,
+    "seconds": 2.4
+   }
+  },
+  {
+   "file": "en_paper_39_outdoor_underexposure_flashlight-on_top_wrinkle_blur.JPEG",
+   "old": {
+    "found": 0.579,
+    "turned": 0,
+    "seconds": 5.05
+   },
+   "faster": {
+    "found": 0.5767,
+    "turned": 0,
+    "seconds": 3.83
+   }
+  },
+  {
+   "file": "en_paper_40_outdoor_underexposure_flashlight-on_top_wrinkle_blur.JPEG",
+   "old": {
+    "found": 0.4925,
+    "turned": 0,
+    "seconds": 3.78
+   },
+   "faster": {
+    "found": 0.4876,
+    "turned": 0,
+    "seconds": 2.29
+   }
+  },
+  {
+   "file": "en_paper_41_indoor_light_right_crease.JPEG",
+   "old": {
+    "found": 0.7055,
+    "turned": 270,
+    "seconds": 3.9
+   },
+   "faster": {
+    "found": 0.7055,
+    "turned": 270,
+    "seconds": 2.51
+   }
+  },
+  {
+   "file": "en_slide_34_outdoor_irregular-light_oblique_wrinkle_crease.JPEG",
+   "old": {
+    "found": 0.8147,
+    "turned": 180,
+    "seconds": 1.02
+   },
+   "faster": {
+    "found": 0.8147,
+    "turned": 180,
+    "seconds": 0.76
+   }
+  },
+  {
+   "file": "en_slide_35_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.7419,
+    "turned": 0,
+    "seconds": 1.84
+   },
+   "faster": {
+    "found": 0.7419,
+    "turned": 0,
+    "seconds": 1.24
+   }
+  },
+  {
+   "file": "en_slide_36_indoor_irregular-light_right_wrinkle.JPEG",
+   "old": {
+    "found": 0.0726,
+    "turned": 270,
+    "seconds": 1.26
+   },
+   "faster": {
+    "found": 0.0726,
+    "turned": 270,
+    "seconds": 0.99
+   }
+  },
+  {
+   "file": "en_slide_42_outdoor_irregular-light_oblique_crease.JPEG",
+   "old": {
+    "found": 0.6212,
+    "turned": 90,
+    "seconds": 1.45
+   },
+   "faster": {
+    "found": 0.6212,
+    "turned": 90,
+    "seconds": 1.11
+   }
+  },
+  {
+   "file": "en_textbook_10_outdoor_irregular-light_oblique.JPEG",
+   "old": {
+    "found": 0.4102,
+    "turned": 0,
+    "seconds": 3.08
+   },
+   "faster": {
+    "found": 0.4102,
+    "turned": 0,
+    "seconds": 2.27
+   }
+  },
+  {
+   "file": "en_textbook_8_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.7168,
+    "turned": 0,
+    "seconds": 0.82
+   },
+   "faster": {
+    "found": 0.7168,
+    "turned": 0,
+    "seconds": 0.6
+   }
+  },
+  {
+   "file": "hi_book_10_outdoor_underexposure_flashlight-on_top_bend-in_crease.JPEG",
+   "old": {
+    "found": 0.3862,
+    "turned": 0,
+    "seconds": 1.89
+   },
+   "faster": {
+    "found": 0.3862,
+    "turned": 0,
+    "seconds": 1.41
+   }
+  },
+  {
+   "file": "hi_book_11_indoor_light_top_wrinkle_bend-in.JPEG",
+   "old": {
+    "found": 0.2828,
+    "turned": 0,
+    "seconds": 2.42
+   },
+   "faster": {
+    "found": 0.2828,
+    "turned": 0,
+    "seconds": 2.29
+   }
+  },
+  {
+   "file": "hi_book_12_outdoor_underexposure_flashlight-on_right.JPEG",
+   "old": {
+    "found": 0.849,
+    "turned": 270,
+    "seconds": 3.24
+   },
+   "faster": {
+    "found": 0.849,
+    "turned": 270,
+    "seconds": 2.33
+   }
+  },
+  {
+   "file": "hi_book_13_indoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.8077,
+    "turned": 0,
+    "seconds": 1.67
+   },
+   "faster": {
+    "found": 0.8077,
+    "turned": 0,
+    "seconds": 1.23
+   }
+  },
+  {
+   "file": "hi_book_14_indoor_light_top_bend-out.JPEG",
+   "old": {
+    "found": 0.768,
+    "turned": 0,
+    "seconds": 3.05
+   },
+   "faster": {
+    "found": 0.768,
+    "turned": 0,
+    "seconds": 2.48
+   }
+  },
+  {
+   "file": "hi_book_15_indoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.4413,
+    "turned": 0,
+    "seconds": 3.06
+   },
+   "faster": {
+    "found": 0.4413,
+    "turned": 0,
+    "seconds": 2.59
+   }
+  },
+  {
+   "file": "hi_book_16_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.4941,
+    "turned": 0,
+    "seconds": 1.37
+   },
+   "faster": {
+    "found": 0.4941,
+    "turned": 0,
+    "seconds": 1.09
+   }
+  },
+  {
+   "file": "hi_book_17_indoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.2399,
+    "turned": 0,
+    "seconds": 3.19
+   },
+   "faster": {
+    "found": 0.2399,
+    "turned": 0,
+    "seconds": 2.46
+   }
+  },
+  {
+   "file": "hi_book_18_indoor_light_top_crease_bend-in_blur.JPEG",
+   "old": {
+    "found": 0.2925,
+    "turned": 0,
+    "seconds": 1.9
+   },
+   "faster": {
+    "found": 0.2925,
+    "turned": 0,
+    "seconds": 1.86
+   }
+  },
+  {
+   "file": "hi_book_19_outdoor_light_shadow_right_wrinkle.JPEG",
+   "old": {
+    "found": 0.0816,
+    "turned": 270,
+    "seconds": 1.82
+   },
+   "faster": {
+    "found": 0.0816,
+    "turned": 270,
+    "seconds": 1.71
+   }
+  },
+  {
+   "file": "hi_book_20_outdoor_light_shadow_left_bend-out.JPEG",
+   "old": {
+    "found": 0.5424,
+    "turned": 90,
+    "seconds": 3.72
+   },
+   "faster": {
+    "found": 0.5384,
+    "turned": 90,
+    "seconds": 3.18
+   }
+  },
+  {
+   "file": "hi_book_21_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.6742,
+    "turned": 0,
+    "seconds": 2.11
+   },
+   "faster": {
+    "found": 0.6742,
+    "turned": 0,
+    "seconds": 1.55
+   }
+  },
+  {
+   "file": "hi_book_32_indoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.2488,
+    "turned": 0,
+    "seconds": 1.14
+   },
+   "faster": {
+    "found": 0.2488,
+    "turned": 0,
+    "seconds": 0.85
+   }
+  },
+  {
+   "file": "hi_book_37_outdoor_light_oblique_bend-in.JPEG",
+   "old": {
+    "found": 0.2506,
+    "turned": 180,
+    "seconds": 1.99
+   },
+   "faster": {
+    "found": 0.2564,
+    "turned": 180,
+    "seconds": 1.32
+   }
+  },
+  {
+   "file": "hi_book_38_indoor_light_top_crease_bend-in.JPEG",
+   "old": {
+    "found": 0.6674,
+    "turned": 0,
+    "seconds": 3.79
+   },
+   "faster": {
+    "found": 0.6674,
+    "turned": 0,
+    "seconds": 3.1
+   }
+  },
+  {
+   "file": "hi_book_39_outdoor_light_top_crease.JPEG",
+   "old": {
+    "found": 0.4291,
+    "turned": 0,
+    "seconds": 1.81
+   },
+   "faster": {
+    "found": 0.4291,
+    "turned": 0,
+    "seconds": 1.53
+   }
+  },
+  {
+   "file": "hi_book_40_indoor_light_top_bend-in_crease.JPEG",
+   "old": {
+    "found": 0.263,
+    "turned": 0,
+    "seconds": 2.45
+   },
+   "faster": {
+    "found": 0.263,
+    "turned": 0,
+    "seconds": 2.43
+   }
+  },
+  {
+   "file": "hi_book_41_outdoor_light_oblique_bend-in_blur.JPEG",
+   "old": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 1.35
+   },
+   "faster": {
+    "found": 0.0,
+    "turned": 180,
+    "seconds": 0.92
+   }
+  },
+  {
+   "file": "hi_book_44_indoor_light_top_blur.JPEG",
+   "old": {
+    "found": 0.3607,
+    "turned": 0,
+    "seconds": 2.14
+   },
+   "faster": {
+    "found": 0.3607,
+    "turned": 0,
+    "seconds": 1.92
+   }
+  },
+  {
+   "file": "hi_book_45_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.4194,
+    "turned": 0,
+    "seconds": 2.52
+   },
+   "faster": {
+    "found": 0.4194,
+    "turned": 0,
+    "seconds": 2.37
+   }
+  },
+  {
+   "file": "hi_book_46_outdoor_underexposure_flashlight-off_right_crease.JPEG",
+   "old": {
+    "found": 0.1978,
+    "turned": 270,
+    "seconds": 2.0
+   },
+   "faster": {
+    "found": 0.1978,
+    "turned": 270,
+    "seconds": 2.23
+   }
+  },
+  {
+   "file": "hi_book_47_indoor_light_down_wrinkle.JPEG",
+   "old": {
+    "found": 0.4172,
+    "turned": 180,
+    "seconds": 3.34
+   },
+   "faster": {
+    "found": 0.4172,
+    "turned": 180,
+    "seconds": 3.08
+   }
+  },
+  {
+   "file": "hi_book_49_indoor_light_top_wrinkle_bend-out.JPEG",
+   "old": {
+    "found": 0.0984,
+    "turned": 0,
+    "seconds": 3.22
+   },
+   "faster": {
+    "found": 0.0984,
+    "turned": 0,
+    "seconds": 2.97
+   }
+  },
+  {
+   "file": "hi_comicbook_27_indoor_light_top_crease_bend-out.JPEG",
+   "old": {
+    "found": 0.3524,
+    "turned": 0,
+    "seconds": 1.8
+   },
+   "faster": {
+    "found": 0.3524,
+    "turned": 0,
+    "seconds": 1.44
+   }
+  },
+  {
+   "file": "hi_comicbook_28_indoor_light_top_wrinkle.JPEG",
+   "old": {
+    "found": 0.3054,
+    "turned": 0,
+    "seconds": 1.28
+   },
+   "faster": {
+    "found": 0.3054,
+    "turned": 0,
+    "seconds": 0.97
+   }
+  },
+  {
+   "file": "hi_report_29_outdoor_light_oblique_crease.JPEG",
+   "old": {
+    "found": 0.1131,
+    "turned": 0,
+    "seconds": 2.21
+   },
+   "faster": {
+    "found": 0.1146,
+    "turned": 0,
+    "seconds": 1.47
+   }
+  },
+  {
+   "file": "hi_report_30_indoor_light_top_bend-in.JPEG",
+   "old": {
+    "found": 0.3422,
+    "turned": 0,
+    "seconds": 4.26
+   },
+   "faster": {
+    "found": 0.3422,
+    "turned": 0,
+    "seconds": 2.53
+   }
+  },
+  {
+   "file": "hi_report_31_indoor_light_top_bend-out.JPEG",
+   "old": {
+    "found": 0.2674,
+    "turned": 0,
+    "seconds": 4.33
+   },
+   "faster": {
+    "found": 0.2674,
+    "turned": 0,
+    "seconds": 2.41
+   }
+  }
+ ]
+}

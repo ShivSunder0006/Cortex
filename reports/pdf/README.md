@@ -1,5 +1,7 @@
 # Experiment J: reading scanned pages on a Galaxy S24 FE
 
+**State: all limits hold on this phone since the third run.** The phones with 3 and 4 GB are not tested, and the reader is not in the app yet.
+
 Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
 and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
 
@@ -14,9 +16,32 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 | Pages finished, three passes | 40 | 40 | passed |
 | **Peak memory** | 400 MB | **455 MB** | **failed** |
 
+## Third run, after the speed fix
+
+**All limits hold on the S24 FE.** These are still the same 40 pages, so quality was also checked on 56 new photos, see below.
+Raw numbers: [samsung-sm-s721b-third.json](samsung-sm-s721b-third.json).
+
+| Limit | Allowed | First run | Second run | Third run |
+|---|---:|---:|---:|---:|
+| Clean scans: questions lost by reading | 2 of 40 | none | none | none |
+| Phone photos: questions lost | 8 of 40 | 4 | 1 | 1 |
+| Peak memory | 400 MB | **455 MB** | 218 MB | 223 MB |
+| Seconds per page, 95% of the pages, three passes | 5 | 4.7 | **8.1** | 3.3 |
+| Slowest page | 30 s | 9.8 s | 14.9 s | 4.5 s |
+
+- **What changed:** each core reads a line of its own instead of four cores sharing one. And where the script of a page is clear, only the reader for
+  that script is asked, and the other one only for doubtful lines.
+- **56 new photos, read once** ([rules](../../fixtures/pages/faster.yaml), [faster.json](faster.json)): the share of the text that is found went from 42.56% to 42.45%, allowed was a loss of
+  0.5 points. All pages were turned the same way as before, and a page took 2.2 s instead of 3.0 s on average.
+- **An earlier version failed and was corrected before the new photos were read.** It asked only one reader during the direction check too, and turned two of the
+  40 known pages upside down.
+- **The new photos also show that the direction check is not perfect:** 4 of the 56 came out upside down, in both versions, and gave no usable text. Three are English
+  pages. Together with the first 56 photos that is 4 of 112.
+- **Most photos of this set are read badly.** Less than half of the five-letter pieces are found. Many photos are dark, crumpled or taken from far away.
+
 ## Second run, after three fixes
 
-**Still not passed: memory is fine now, but the time is not.** The same 40 pages, so this run shows whether the fixes work, but it is no new proof of quality.
+**Not passed: memory was fine, but the time was not.** The same 40 pages, so this run shows whether the fixes work, but it is no new proof of quality.
 Raw numbers: [samsung-sm-s721b-second.json](samsung-sm-s721b-second.json).
 
 | Limit | Allowed | First run | Second run |

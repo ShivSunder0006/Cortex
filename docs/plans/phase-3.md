@@ -469,14 +469,15 @@ comparison of 0009 cannot decide, and the rule needs fixed numbers. All question
 
 **Result on the S24 FE, 2026-12-28: not passed,** see [the report](../../reports/pdf/README.md). Clean scans lost no question, photos 4 of 40, and 95% of the pages took at
 most 4.7 s. **Memory reached 455 MB, above the limit of 400 MB.** Of the answers on Hindi photos only half are readable. The three fixes below were made
-the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1 s, above the limit of 5 s,** because the phone gets hot. So it is still not passed.
+the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1 s, above the limit of 5 s,** because the phone gets hot.
+**The third run holds all limits: 223 MB, and 95% of the pages within 3.3 s.**
 
 1. **Memory, done:** a pool of our own instead of the engine's.
-2. **Pages upside down, done:** 56 of 56 unseen photos right, before 52.
+2. **Pages upside down, better but not perfect:** 108 of 112 unseen photos right. The four others give no usable text, so the app should let people turn a page by hand.
 3. **Hindi questions, done:** keywords first, in the app too.
-4. **Speed, open:** every line is read by both the English and the Hindi reader. Try to choose one reader per page or line, and check the text on pages
-   that were not used yet.
-5. **The 3 GB and 4 GB phones,** once 4 is done.
+4. **Speed, done:** a line for each core, and one reader per page where its script is clear. The text on 56 unseen photos stayed the same within 0.1 points.
+5. **The 3 GB and 4 GB phones,** open.
+6. **Building the reader into the app,** open: the isolated parser process, the pack, the warning on pages that were read this way.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found
