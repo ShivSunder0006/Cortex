@@ -92,8 +92,8 @@ The order gives a usable app early: after task 5 it can import text and search b
 | 4 | **Parser process:** TXT, MD, and PDF through PdfBox-Android. Limits on size, pages, time and memory | A set of damaged and hostile files ends in a clear message, and the app keeps running. Page numbers are right. **Done, also on the 3 GB phone,** see [below](#reading-files) |
 | 5 | **Import and indexing:** file picker, share sheet, quick notes, saved web text, duplicates by hash, background job | Killed at 20 random moments, it continues without lost or double chunks. Pauses on low memory, heat and low battery. **Done, also on the 3 GB phone,** see [below](#import) |
 | 6 | **Design system,** then Library, Search, Document viewer, Home, Settings | Light and dark, large text, TalkBack labels. Every screen has its empty, loading, error and offline state. **Done, also on the 3 GB phone,** see [below](#screens) |
-| 7 | **Pack manager:** signed catalog, download that continues, checks, activation, import from a file, device profiler, Models screen | Gate row "Pack download". A changed byte, a wrong signature and an older catalog are refused. **Done on the emulator,** see [below](#packs) |
-| 8 | **Core in the app:** vectors, hybrid search, short answers with sources, Answer screen | On CortexBench dev the full Kotlin path loses at most 1 point of correct answers against Python with the same model files. **Passed on the emulator,** real phones are open, see [below](#answers) |
+| 7 | **Pack manager:** signed catalog, download that continues, checks, activation, import from a file, device profiler, Models screen | Gate row "Pack download". A changed byte, a wrong signature and an older catalog are refused. **Done on the emulator and the S24 FE.** The Moto G Play is open, see [below](#packs) |
+| 8 | **Core in the app:** vectors, hybrid search, short answers with sources, Answer screen | On CortexBench dev the full Kotlin path loses at most 1 point of correct answers against Python with the same model files. **Passed on the emulator and the S24 FE.** The 3 GB phone is open, see [below](#answers) |
 | 9 | **Experiment J,** see below | `reports/pdf/` published, reader per phone recorded |
 | 10 | **Gate run** on three phones, review in a new session, report | All rows of Gate G3 have evidence |
 
@@ -281,8 +281,10 @@ The old test bench is now `BenchActivity`, in debug builds only.
 - **Changed in the database before anything was released:** `page.start_at`, and an index that counts pages without text.
 - **Later:** the Answer screen comes with task 8, the Models screen with task 7. The original PDF cannot be opened from the app, only its text.
 - **Real phone:** all 6 tests passed on the Moto G Play (Android 11, 2026-12-28), before the Models screen was added.
-- **Open:** Android 9, and listening to the app with TalkBack. The test only checks that every button has a name. The app
-  also has to show the licenses of the libraries it uses before it is given to others.
+- **Open:** Android 9, and listening to the app with TalkBack. The test only checks that every button has a name.
+- **Licenses (2026-12-28):** Settings, Licenses lists the libraries, fonts and tables in the app, with the full texts from
+  `android/app/src/main/assets/licenses`. The release build stops if a library has no entry (`checkLicenses`). It cannot see parts that are
+  not libraries, such as our own C++ code or a font: they are entered by hand. The APK grows from 10.26 to 10.29 MB.
 - **Size:** the APK grows from 9.52 to 10.14 MB.
 
 ### Packs
@@ -313,7 +315,8 @@ Why it is built this way: [decision 0013](../adr/0013-model-packs.md).
   would slow the start down.
 - **Real phone:** 10 of 11 tests passed on the Moto G Play (Android 11, 2026-12-28). The one with 20 kills stopped before its first kill, because the
   test itself used a list function that only Android 15 has. The app does not use it. It is fixed, but has only run on the emulator since.
-- **Open:** that test and the Models screen on a real phone, and Android 9.
+- **Galaxy S24 FE (Android 17, 2026-12-28):** all 11 tests passed, also the one that ends the app 20 times during a download.
+- **Open:** the same test on the Moto G Play, the Models screen by hand on a real phone, and Android 9.
 - **Size:** the APK grows from 10.14 to 10.23 MB.
 
 To try it: `python -m cortex_ml.packs.catalog build --key runs/packs/debug-key.pem --sequence 1 --out runs/packs/server`, then
@@ -327,13 +330,13 @@ The comparison is `cortex_ml/evaluate/app_answers.py`, with rules written before
 
 210 questions of CortexBench dev, 217 documents, the same model files on both sides, up to two answers:
 
-| | Python | App, emulator | Difference |
-|---|---:|---:|---|
-| **Correct** | 57.1% | 56.7% | **-0.5 points** (-1.9 to +1.0), allowed is -1. **Passed** |
-| Strictly correct | 50.0% | 50.5% | +0.5 (-1.0 to +1.9) |
-| Answers although there is none | 10.7% | 10.7% | |
-| "Not found" although there is an answer | 26.9% | 25.8% | |
-| All needed documents among the 4 passages | 67.6% | 67.6% | |
+| | Python | App, emulator | Difference | App, S24 FE | Difference |
+|---|---:|---:|---|---:|---|
+| **Correct** | 57.1% | 56.7% | **-0.5 points** (-1.9 to +1.0), allowed is -1. **Passed** | 57.6% | **+0.5** (-1.0 to +1.9). **Passed** |
+| Strictly correct | 50.0% | 50.5% | +0.5 (-1.0 to +1.9) | 50.5% | +0.5 (-1.0 to +1.9) |
+| Answers although there is none | 10.7% | 10.7% | | 10.7% | |
+| "Not found" although there is an answer | 26.9% | 25.8% | | 25.8% | |
+| All needed documents among the 4 passages | 67.6% | 67.6% | | 68.1% | |
 
 - **57% is the honest number for the whole app, not the 77% of phase 2.** There, the passage with the answer was always among the four. Here
   the search has to find it, and for a third of the questions it does not find all needed documents. **The search now limits the answers more than CortexAnswer does.**
@@ -369,8 +372,9 @@ The comparison is `cortex_ml/evaluate/app_answers.py`, with rules written before
 - **If one answer contains the other** ("Adam", "Adam optimizer"), only the surer one is shown. This never happened on the dev questions.
 - **Memory on the emulator:** 283 MB at the peak for the whole app. The models leave the memory after a minute without use.
 - **A weak spot:** text inside figures is read as single letters, and such a passage came first for one of the questions by hand.
-- **Open:** all of this on real phones, with speed. The S24 FE needs USB. The app tests did not run on the Moto G Play, because the daily limit of Firebase
-  was reached.
+- **Galaxy S24 FE (Android 17, 2026-12-28, battery at 18%, charging by USB):** search takes 16 ms and the answer 160 ms on average. All 217 documents were
+  imported in 80 s and got their vectors in 39 s. Peak memory 287 MB. The 28 data, 15 indexing, 11 pack and 7 app tests passed.
+- **Open:** speed of the whole way on the 3 GB phone, and the app tests with answers on the Moto G Play (the daily limit of Firebase was reached).
 - **Size:** the APK grows from 10.23 to 10.26 MB.
 
 ## Experiment J: scanned PDFs

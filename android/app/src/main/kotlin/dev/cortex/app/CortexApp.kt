@@ -30,10 +30,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-private enum class Screen { HOME, LIBRARY, SETTINGS, SEARCH, NOTE, DOCUMENT, MODELS }
+private enum class Screen { HOME, LIBRARY, SETTINGS, SEARCH, NOTE, DOCUMENT, MODELS, LICENSES, LICENSE }
 
 /**
  * @param chunkId and @param question say why a document was opened. 0 and empty if it was picked from a list
+ * @param question is the name of the library on the license screen
  * @param from and @param to where the answer is, if one was tapped. Otherwise 0
  */
 private data class Route(val screen: Screen, val documentId: Long = 0, val chunkId: Long = 0, val question: String = "", val from: Int = 0, val to: Int = 0)
@@ -93,7 +94,13 @@ private fun Screens(indexing: Indexing, models: Models) {
                 when (current.screen) {
                     Screen.HOME -> Home(indexing, { open(Route(Screen.SEARCH)) }, { open(Route(Screen.DOCUMENT, it)) }, pickFiles, writeNote)
                     Screen.LIBRARY -> LibraryTab(indexing, { open(Route(Screen.SEARCH)) }, { open(Route(Screen.DOCUMENT, it)) }, pickFiles, writeNote)
-                    Screen.SETTINGS -> SettingsScreen(load(changes = indexing.database.changes) { settings(context, indexing, models) }) { open(Route(Screen.MODELS)) }
+                    Screen.SETTINGS -> SettingsScreen(load(changes = indexing.database.changes) { settings(context, indexing, models) }, { open(Route(Screen.MODELS)) }, { open(Route(Screen.LICENSES)) })
+                    Screen.LICENSES -> LicensesScreen(load { components(context.assets) }, ::back) { open(Route(Screen.LICENSE, question = it.name)) }
+                    Screen.LICENSE -> LicenseScreen(
+                        current.question,
+                        load(current) { licenseText(context.assets, components(context.assets).first { it.name == current.question }.text!!) },
+                        ::back,
+                    )
                     Screen.MODELS -> ModelsRoute(models, indexing.database.changes, ::back)
                     Screen.SEARCH -> Search(indexing, ::back, ::open)
                     Screen.NOTE -> NoteScreen({ indexing.saveNote(it); back() }, ::back)

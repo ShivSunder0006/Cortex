@@ -1,0 +1,13 @@
+[
+  {"name": "Android Jetpack and Compose", "about": "Screens, storage and background work", "license": "Apache License 2.0", "text": "apache.txt", "groups": ["androidx."]},
+  {"name": "Kotlin and Kotlin libraries", "about": "Programming language, by JetBrains and contributors", "license": "Apache License 2.0", "text": "apache.txt", "groups": ["org.jetbrains"]},
+  {"name": "Guava ListenableFuture and JSpecify", "about": "Small parts that Android Jetpack needs", "license": "Apache License 2.0", "text": "apache.txt", "groups": ["com.google.guava", "org.jspecify"]},
+  {"name": "PDFBox for Android", "about": "Reads PDF files. With tables by Adobe", "license": "Apache License 2.0, BSD and others", "text": "pdfbox.txt", "groups": ["com.tom-roush"]},
+  {"name": "Liberation Sans", "about": "Font for reading PDF files that bring none", "license": "SIL Open Font License 1.1", "text": "liberation.txt", "groups": []},
+  {"name": "Unicode data", "about": "Tables of writing systems, used by PDFBox", "license": "Unicode License", "text": "unicode.txt", "groups": []},
+  {"name": "llama.cpp and ggml", "about": "Run the models on the phone", "license": "MIT License", "text": "llama.txt", "groups": []},
+  {"name": "sqlite-vec", "about": "Search by meaning in the database", "license": "MIT License", "text": "sqlite-vec.txt", "groups": []},
+  {"name": "SQLite", "about": "The database", "license": "Public domain", "text": null, "groups": []},
+  {"name": "Ettin", "about": "Word list of the models", "license": "MIT License", "text": "ettin.txt", "groups": []},
+  {"name": "LLVM libc++", "about": "Runtime for C++ code", "license": "Apache License 2.0 with LLVM exceptions, MIT and NCSA", "text": "libcxx.txt", "groups": []}
+]

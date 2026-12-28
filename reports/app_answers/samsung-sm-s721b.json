@@ -1,0 +1,62 @@
+{
+  "finished_at": "2026-12-28T10:57:49+00:00",
+  "git_commit": "29397e346802fe0d5e6efd49c355a0ba40e6755f",
+  "config": {
+    "bench": "runs/bench/dev",
+    "tokenizer": "runs/answer2/answer2/17m-taught/model/tokenizer.json",
+    "search": "runs/core/granite-q4.gguf",
+    "answer": "runs/core/cortex-answer-q6-shared.gguf",
+    "answer_with_words": "runs/core/cortex-answer-q6.gguf",
+    "model": "runs/answer2/answer2/17m-taught/model",
+    "passages": 4,
+    "limits": [
+      -7,
+      4
+    ],
+    "max_loss": 0.01
+  },
+  "device": "samsung SM-S721B",
+  "chip": "Samsung s5e9945",
+  "questions": 210,
+  "passages_in_library": 426,
+  "same_passages": 0.780952380952381,
+  "same_answer": 0.9333333333333333,
+  "python": {
+    "correct": 0.5714285714285714,
+    "strict": 0.5,
+    "false_answer": 0.10714285714285714,
+    "false_refusal": 0.2692307692307692,
+    "found": 0.6758241758241759
+  },
+  "app": {
+    "correct": 0.5761904761904761,
+    "strict": 0.5047619047619047,
+    "false_answer": 0.10714285714285714,
+    "false_refusal": 0.25824175824175827,
+    "found": 0.6813186813186813
+  },
+  "change": {
+    "correct": {
+      "mean": 0.004761904761904762,
+      "low": -0.009523809523809525,
+      "high": 0.01904761904761905
+    },
+    "strict": {
+      "mean": 0.004761904761904762,
+      "low": -0.009523809523809525,
+      "high": 0.01904761904761905
+    }
+  },
+  "passed": true,
+  "import_ms": 79575.819727,
+  "vectors_ms": 38680.754375000004,
+  "search_ms": 16.353707210526306,
+  "answer_ms": 159.5034316842105,
+  "memory_end": {
+    "peak_rss_mb": 287,
+    "rss_mb": 187,
+    "rss_anon_mb": 99,
+    "rss_file_mb": 72,
+    "pss_mb": 132
+  }
+}

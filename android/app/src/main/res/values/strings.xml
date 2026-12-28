@@ -123,6 +123,9 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
 
+    <string name="licenses">Licenses</string>
+    <string name="licenses_about">Cortex is built with the work of others. Tap an entry to read its license. The license of a model is shown under Models.</string>
+
     <string name="models">Models</string>
     <string name="models_about">Models let Cortex search by meaning and show short answers. They run on this phone.</string>
     <string name="models_none">There are no models for this version of Cortex yet. The search by words works without them.</string>

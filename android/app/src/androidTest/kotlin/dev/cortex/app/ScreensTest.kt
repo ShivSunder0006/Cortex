@@ -33,6 +33,7 @@ class ScreensTest {
     @get:Rule
     val rule = createComposeRule()
 
+    private val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
     private val day = 1_765_500_000_000L
     private val long = "A very long title that does not fit on one line, as papers and scanned manuals often have, with a file number 2024-1107-b"
     private val documents = listOf(
@@ -110,9 +111,15 @@ class ScreensTest {
         "document-loading" to { DocumentScreen(Load.Loading, {}, {}) },
         "document-error" to { DocumentScreen(Load.Failed {}, {}, {}) },
         "note" to { NoteScreen({}, {}) },
-        "settings" to { SettingsScreen(Load.Ready(SettingsState(StorageUse(81_000_000, 5_300_000), 39_263_000, 21_000_000, "0.1.0", byMeaning = true))) {} },
-        "settings-loading" to { SettingsScreen(Load.Loading) {} },
-        "settings-error" to { SettingsScreen(Load.Failed {}) {} },
+        "settings" to { SettingsScreen(Load.Ready(SettingsState(StorageUse(81_000_000, 5_300_000), 39_263_000, 21_000_000, "0.1.0", byMeaning = true)), {}, {}) },
+        "settings-loading" to { SettingsScreen(Load.Loading, {}, {}) },
+        "settings-error" to { SettingsScreen(Load.Failed {}, {}, {}) },
+        "licenses" to { LicensesScreen(Load.Ready(components(assets)), {}, {}) },
+        "licenses-loading" to { LicensesScreen(Load.Loading, {}, {}) },
+        "licenses-error" to { LicensesScreen(Load.Failed {}, {}, {}) },
+        "license" to { LicenseScreen("PDFBox for Android", Load.Ready(licenseText(assets, "pdfbox.txt")), {}) },
+        "license-loading" to { LicenseScreen("PDFBox for Android", Load.Loading, {}) },
+        "license-error" to { LicenseScreen("PDFBox for Android", Load.Failed {}, {}) },
         "models" to { models(ModelsState(listOf(core), true, true)) },
         "models-start" to { models(ModelsState(emptyList(), true, true)) },
         "models-none" to { models(ModelsState(emptyList(), false, false)) },

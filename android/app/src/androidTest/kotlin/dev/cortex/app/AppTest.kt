@@ -54,7 +54,25 @@ class AppTest {
         rule.onNodeWithText("Delete").performClick()
         wait("Delete this document?")
         rule.onNodeWithText("Delete").performClick()
-        // Which one depends on whether the phone had documents before.
-        rule.waitUntilExactlyOneExists(hasText("Nothing found for “firing $word”") or hasText("Your library is empty", substring = true), 20_000)
+        // With models and other documents on the phone, the search by meaning may still find something else.
+        rule.waitUntilDoesNotExist(hasText(title, substring = true), 20_000)
+        rule.onNode(hasSetTextAction()).assertTextContains("firing $word")
+    }
+
+    @Test
+    fun everyLicenseCanBeRead() {
+        wait("What are you looking for?")
+        rule.onNode(hasText("Settings") and hasClickAction()).performClick()
+        rule.onNodeWithText("Licenses").performScrollTo().performClick()
+        val texts = components(rule.activity.assets).filter { it.text != null }
+        for (component in texts) {
+            wait("Cortex is built with the work of others", substring = true)
+            rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(component.name))
+            rule.onNodeWithText(component.name).performClick()
+            wait(licenseText(rule.activity.assets, component.text!!).first())
+            rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            rule.waitForIdle()
+            rule.onNode(hasScrollToNodeAction()).performScrollToIndex(0)
+        }
     }
 }

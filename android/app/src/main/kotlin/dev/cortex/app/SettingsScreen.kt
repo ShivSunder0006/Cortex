@@ -18,7 +18,7 @@ import dev.cortex.data.StorageUse
 data class SettingsState(val storage: StorageUse, val modelBytes: Long, val appBytes: Long, val version: String, val byMeaning: Boolean)
 
 @Composable
-fun SettingsScreen(state: Load<SettingsState>, onModels: () -> Unit) {
+fun SettingsScreen(state: Load<SettingsState>, onModels: () -> Unit, onLicenses: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Side, 28.dp), Arrangement.spacedBy(28.dp)) {
         ScreenTitle(stringResource(R.string.settings))
         Group(R.string.settings_models) {
@@ -39,8 +39,11 @@ fun SettingsScreen(state: Load<SettingsState>, onModels: () -> Unit) {
                     if (state.value.modelBytes > 0) Size(R.string.models, state.value.modelBytes)
                     Size(R.string.settings_storage_app, state.value.appBytes)
                 }
-                Group(R.string.settings_about) { Fact(stringResource(R.string.settings_version), state.value.version) }
             }
+        }
+        Group(R.string.settings_about) {
+            (state as? Load.Ready)?.let { Fact(stringResource(R.string.settings_version), it.value.version) }
+            FilledTonalButton(onLicenses) { Text(stringResource(R.string.licenses)) }
         }
     }
 }

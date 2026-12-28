@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -69,4 +71,41 @@ dependencies {
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.test.runner)
+}
+
+/** Everybody who gets the app must be able to read the licenses of the libraries in it. A new library needs an entry in the list. */
+abstract class CheckLicenses : DefaultTask() {
+    @get:Input
+    abstract val libraries: SetProperty<String>
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val folder: DirectoryProperty
+
+    @TaskAction
+    fun check() {
+        val list = JsonSlurper().parse(folder.file("list.json").get().asFile) as List<*>
+        val entries = list.map { it as Map<*, *> }
+        val covered = entries.flatMap { it["groups"] as List<*> }.map { it.toString() }
+        val missing = libraries.get().filter { library -> covered.none { library.startsWith(it) } }
+        if (missing.isNotEmpty()) throw GradleException("No license in assets/licenses/list.json for: ${missing.sorted()}")
+        val texts = entries.mapNotNull { it["text"]?.toString() }.toSet() + "list.json"
+        val files = folder.get().asFile.list().orEmpty().toSet()
+        if (texts != files) throw GradleException("Files and list do not match: ${(texts - files) + (files - texts)}")
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    val check = tasks.register<CheckLicenses>("checkLicenses") {
+        folder = layout.projectDirectory.dir("src/main/assets/licenses")
+        libraries = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map { root ->
+            val seen = mutableSetOf(root)
+            val open = ArrayDeque(seen)
+            while (open.isNotEmpty()) {
+                open.removeFirst().dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { if (seen.add(it.selected)) open.add(it.selected) }
+            }
+            seen.mapNotNull { (it.id as? ModuleComponentIdentifier)?.let { id -> "${id.group}:${id.module}" } }.toSet()
+        }
+    }
+    tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(check) }
 }
