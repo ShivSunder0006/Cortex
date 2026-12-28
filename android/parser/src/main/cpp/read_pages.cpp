@@ -14,8 +14,12 @@ using namespace std;
 using layout::Line;
 static double now() { return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count(); }
 struct Reader { ncnn::Net net; vector<string> chars; };
+// The own pool of the engine keeps the memory of every size of picture it has seen, 425 MB after 12 pages. Ours are emptied
+// after the search for lines and after each page, which needs 200 MB and is as fast.
+static ncnn::PoolAllocator blobs, work;
+static void empty_pools() { blobs.clear(); work.clear(); }
 static void load(ncnn::Net& n, const string& p) {
-    n.opt.num_threads = 4;
+    n.opt.num_threads = 4; n.opt.blob_allocator = &blobs; n.opt.workspace_allocator = &work;
     if (n.load_param((p + ".ncnn.param").c_str()) || n.load_model((p + ".ncnn.bin").c_str())) { printf("cannot load %s\n", p.c_str()); exit(1); }
 }
 static vector<Line> lines(ncnn::Net& det, const unsigned char* img, int w, int h) {
@@ -49,6 +53,7 @@ static vector<Line> lines(ncnn::Net& det, const unsigned char* img, int w, int h
         float grow = box.w * box.h * 1.5f / (2 * (box.w + box.h)); box.w += 2 * grow; box.h += 2 * grow;
         float sx = (float)w / W; box.cx = (box.cx + .5f) * sx; box.cy = (box.cy + .5f) * h / H; box.w *= sx; box.h *= sx; found.push_back(box);
     }
+    out.release(); in.release(); ex.clear(); empty_pools();
     return found;
 }
 struct Text { string s; float sure; int n; };  // sure: mean over the letters
@@ -86,14 +91,29 @@ static Picture turned(const Picture& p, int quarters) {  // clockwise
 static Text surer(Reader* r, const Picture& p, const Line& b) {
     auto e = read(r[0], p.px.data(), p.w, p.h, b), f = read(r[1], p.px.data(), p.w, p.h, b); return e.sure * e.n > f.sure * f.n ? e : f;
 }
-// A page on its side has tall boxes. Upside down looks the same to the detector, so the longest lines are read both ways.
+// How well the longest lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not
+// enough, because the reader can be sure of nonsense.
+struct Look { float up = 0, down = 0; vector<string> up_text, down_text; float best() const { return max(up, down); } };
+static Look look(Reader* r, const Picture& p, vector<Line>& b) {
+    sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w > y.w; }); Look a;
+    for (size_t i = 0; i < min<size_t>(12, b.size()); i++) {
+        Line l = b[i]; l.ux = -l.ux; l.uy = -l.uy; Text u = surer(r, p, b[i]), d = surer(r, p, l);
+        a.up += u.sure * u.sure * u.n; a.down += d.sure * d.sure * d.n; a.up_text.push_back(u.s); a.down_text.push_back(d.s);
+    }
+    return a;
+}
+// A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side.
+// The lines that were read here keep their text.
 static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b) {
-    float flat = 0, tall = 0; int quarters = 0; for (auto& l : b) (l.h > l.w ? tall : flat) += l.w * l.h;
-    if (tall > flat) { p = turned(p, 1); b = lines(det, p.px.data(), p.w, p.h); quarters = 1; }
-    sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w > y.w; });
-    float up = 0, down = 0;
-    for (size_t i = 0; i < min<size_t>(5, b.size()); i++) { Line l = b[i]; up += surer(r, p, l).sure; l.ux = -l.ux; l.uy = -l.uy; down += surer(r, p, l).sure; }
-    if (down > up) { p = turned(p, 2); for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; quarters += 2; }
+    int flat = 0, tall = 0, quarters = 0; for (auto& l : b) if (l.h > 2 * l.w) tall++; else if (l.w > 2 * l.h) flat++;
+    Look a = look(r, p, b);
+    if (3 * tall > flat) {
+        Picture q = turned(p, 1); auto c = lines(det, q.px.data(), q.w, q.h); Look s = look(r, q, c);
+        if (s.best() > a.best()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
+    }
+    bool over = a.down > a.up;
+    if (over) { p = turned(p, 2); quarters += 2; for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; }
+    auto& text = over ? a.down_text : a.up_text; for (size_t i = 0; i < text.size(); i++) b[i].text = text[i];
     return quarters;
 }
 int main(int argc, char** argv) {
@@ -107,12 +127,12 @@ int main(int argc, char** argv) {
         p.px.resize((size_t)p.w * p.h * 3); size_t got = fread(p.px.data(), 1, p.px.size(), g); fclose(g); if (got != p.px.size()) { printf("%s is cut off\n", argv[a]); return 1; }
         t = now(); auto b = lines(det, p.px.data(), p.w, p.h); double t1 = now();
         int quarters = upright(det, r, p, b); double t2 = now();
-        for (auto& l : b) l.text = surer(r, p, l).s;
+        for (auto& l : b) if (l.text.empty()) l.text = surer(r, p, l).s;
         double t3 = now(); ofstream o(string(argv[a]) + ".lines");
         for (auto& l : b) o << l.cx << " " << l.cy << " " << l.ux << " " << l.uy << " " << l.w << " " << l.h << "\t" << l.text << "\n";
         ofstream(string(argv[a]) + ".txt") << layout::text(b, layout::reading_order(b));
         printf("%s: turned %d, %d lines, find %.2f, upright %.2f, read %.2f, order %.3f, total %.2f s\n", argv[a], quarters * 90, (int)b.size(), t1 - t, t2 - t1, t3 - t2, now() - t3, now() - t);
-        fflush(stdout);
+        fflush(stdout); empty_pools();
     }
     ifstream st("/proc/self/status"); string l; while (getline(st, l)) if (l.find("VmHWM") == 0) puts(l.c_str());
 }
