@@ -401,7 +401,7 @@ little to compare quality. It only shows what can run. Wrong letters are counted
 
 - **On the S24 FE Qwen also wrote down its thoughts,** which cost time, and for the invoice no transcript came out. The test program could not switch that off. The 88 s for the picture stay.
 - **The small reader makes mistakes that look right:** on the phone, `₹8,750` became `३8,750`, which reads as 38,750. A page that was read this way needs the warning of decision 0009.
-- **It reads two columns across,** so it needs a step that finds columns.
+- **It read two columns across,** so it needed a step that finds columns. That step is built, see below.
 - **The test program is a little worse than the laptop** with the same models (3.9% against 2.6%). It cuts out lines in a simpler way and uses half precision.
 - **Engine:** the test program with ncnn has 2.6 MB packed, so it fits into the app.
 - **Not measured:** the 3 GB and 6 GB phones.
@@ -426,8 +426,46 @@ photographed, with checked texts. `cortex_ml/data/public_pages.py` chose them by
 - **The Hindi texts and the questions on Hindi pages still need a check** by a person who reads Hindi.
 - **The checked texts of MDPBench have small errors** and lack many spaces. Letters are therefore counted without spaces, and a few
   "wrong" letters will be errors of the labels.
-- **The questions were written from the checked texts,** before any reader saw the pages. `public_pages.py --check` makes
-  sure that each answer is on its page and on no other real page.
+- **The questions were written from the checked texts,** before any reader saw the pages. `public_pages.py --check` checks
+  that each answer is on its page.
+
+**Finding columns, 2026-12-28.** `android/parser/src/main/cpp/layout.h` puts the lines into reading order, and `read_pages.cpp` is the program
+for the phone. A gap counts as a gap between columns only if both sides look like running text: lines at least 6 line heights long, close below
+each other. Cells of a table are shorter or further apart, so tables are still read across.
+
+Wrong letters on the 20 development pages, read on the S24 FE. Five articles were also drawn in three columns, and each page
+was used as drawn, tilted with shadow and blur, and turned by 90, 180 or 270 degrees. That makes 75 pictures:
+
+| Pages | Pictures | Straight across | With columns |
+|---|---:|---:|---:|
+| Articles, two columns | 15 | 65.9% | 1.6% |
+| Articles, three columns | 15 | 71.6% | 1.9% |
+| Notes | 15 | 2.7% | 2.7% |
+| Tables | 15 | 1.4% | 1.4% |
+| Worksheets | 15 | 5.6% | 5.6% |
+| **All** | 75 | 39.5% | **2.4%** |
+
+- **Two more faults were fixed on the way.** The English reader skips Hindi letters and was then too sure of the few digits left, so
+  whole Hindi lines were lost. And a page on its side or upside down is now turned first, which was right for all 75 pictures.
+- **Before these fixes** the columns alone gave 5.5%.
+- **One picture takes 1.4 s on average and 2.4 s at most,** with 288 MB. That is slower than in the first check, because of the check for upside-down
+  pages and a phone at 43 °C.
+- **Expect worse results on the test pages.** These pictures are drawn, the shadows and tilts too. Real paper is curved, and magazines have pictures
+  between their columns.
+- **Weak point:** a table whose cells hold several lines of long text looks like columns.
+
+**Proposed limits for the run.** They have to be accepted and committed before the first test page is read. Only one reader is left, so the
+comparison of 0009 cannot decide, and the rule needs fixed numbers. All questions are also asked on the checked text:
+
+| | S24 FE | 4 GB phone | 3 GB phone |
+|---|---:|---:|---:|
+| Seconds per page, 95% of the pages | 5 | 15 | 20 |
+| Stopped after | 30 s | 30 s | 30 s |
+| Peak memory of the reader | 400 MB | 400 MB | 400 MB |
+
+- **Clean scans (40 questions):** at most 2 fewer questions with the right page among the first five than on the checked text. Otherwise no scan is read.
+- **Phone photos (40 questions):** at most 8 fewer. Otherwise only clean scans are supported, and photos are imported as pictures.
+- **All pages must finish** without the program dying.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found
