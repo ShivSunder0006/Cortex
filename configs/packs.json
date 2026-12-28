@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "packs": [
+    {
+      "id": "core",
+      "version": 1,
+      "tier": "core",
+      "languages": ["en"],
+      "license": "Search model: Apache-2.0. Answer model: not decided, not for publishing",
+      "engine": "llama.cpp b13709",
+      "embeddingSpace": "granite-small-r2-q4-v1",
+      "dimensions": 384,
+      "chunkerVersion": 1,
+      "minAppVersion": 1,
+      "minRamMb": 2500,
+      "files": [
+        {"role": "search", "source": "runs/core/granite-q4.gguf"},
+        {"role": "answer", "source": "runs/core/cortex-answer-q6-shared.gguf"},
+        {"role": "answer-head", "source": "runs/answer2/answer2/17m-taught/model/span_head.safetensors"}
+      ]
+    }
+  ]
+}

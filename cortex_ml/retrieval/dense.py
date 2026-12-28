@@ -21,7 +21,7 @@ class EmbedderSpec:
 
 
 def quantize(vectors: np.ndarray) -> np.ndarray:
-    """Port of ChunkIndex.quantize: unit vectors to 8-bit integers. Kotlin rounds halves up."""
+    """Port of VectorSpace.quantize in Library.kt: unit vectors to 8-bit integers. Kotlin rounds halves up."""
     return np.clip(np.floor(vectors * 127 + 0.5), -127, 127).astype(np.int8)
 
 
@@ -98,10 +98,14 @@ def vector_search[T](
     queries: np.ndarray, documents: np.ndarray, ids: Sequence[T], limit: int
 ) -> list[list[T]]:
     """Cosine similarity over 8-bit vectors, like the app. Ties go to the earlier document."""
+    # Products of whole numbers are exact here. Dividing the documents by their length first would give equal
+    # vectors slightly different scores. The rounding at the end is the one in sqlite-vec.
     docs = quantize(documents).astype(np.float32)
-    docs /= np.maximum(np.linalg.norm(docs, axis=1, keepdims=True), 1e-9)
+    lengths = np.maximum(np.linalg.norm(docs.astype(np.float64), axis=1), 1e-9)
     results = []
     for query in quantize(queries).astype(np.float32):
-        order = np.argsort(-(docs @ query), kind="stable")[:limit]
+        length = max(np.linalg.norm(query.astype(np.float64)), 1e-9)
+        distances = (1 - (docs @ query) / (lengths * length)).astype(np.float32)
+        order = np.argsort(distances, kind="stable")[:limit]
         results.append([ids[i] for i in order])
     return results

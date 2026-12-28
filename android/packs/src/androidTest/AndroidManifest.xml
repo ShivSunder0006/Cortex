@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The server of these tests runs on the phone itself, without encryption. -->
+    <application android:usesCleartextTraffic="true">
+        <!-- Installs in a process of its own, so that a test can kill it. -->
+        <service android:name="dev.cortex.packs.VictimService" android:exported="false" android:process=":victim" />
+    </application>
+</manifest>

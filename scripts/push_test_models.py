@@ -15,7 +15,10 @@ MODELS = [
     "ettin-encoder-17m-f16.gguf",
     "SmolLM2-135M-Instruct-Q4_K_M.gguf",
 ]
-CORE = ["granite-q4.gguf", "cortex-answer-q6.gguf", "cortex-answer-q6-shared.gguf"]
+CORE = ["granite-q4.gguf", "cortex-answer-q6.gguf", "cortex-answer-q6-shared.gguf", "core-words.gguf"]
+# The last layer of CortexAnswer.
+HEAD = Path("runs/answer2/answer2/17m-taught/model/span_head.safetensors")
+TOKENS = Path("runs/golden/tokens.jsonl")  # from cortex_ml/export/golden.py
 
 
 def main() -> None:
@@ -35,6 +38,9 @@ def main() -> None:
     for name in CORE:
         if (args.core / name).exists():
             print(device.push(args.core / name))
+    for file in (HEAD, TOKENS):
+        if file.exists():
+            print(device.push(file))
 
 
 if __name__ == "__main__":

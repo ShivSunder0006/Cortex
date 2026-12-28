@@ -120,11 +120,13 @@ JNI_FN(jbyteArray, nativeSystemInfo)(JNIEnv * env, jobject) {
     return to_bytes(env, info.data(), info.size());
 }
 
-JNI_FN(jlong, nativeLoadModel)(JNIEnv * env, jobject, jbyteArray path, jboolean mmap, jboolean repack) {
+JNI_FN(jlong, nativeLoadModel)(JNIEnv * env, jobject, jbyteArray path, jboolean mmap, jboolean repack,
+                               jboolean words_only) {
     llama_model_params params = llama_model_default_params();
     params.load_mode       = mmap ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
     params.use_extra_bufts = repack;
     params.n_gpu_layers    = 0;
+    params.vocab_only      = words_only;
     llama_model * model = llama_model_load_from_file(to_string(env, path).c_str(), params);
     if (!model) {
         throw_state(env, "The model file could not be loaded");

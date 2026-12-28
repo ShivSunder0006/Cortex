@@ -1,0 +1,18 @@
+# Phase 3, task 8: the whole way from documents to answers in the app, against the same way in Python.
+# Rules, written on 2026-12-28 before any run:
+# 1. Both sides use the same model files, the same 217 documents and 210 questions of cortexbench-dev. No test question.
+# 2. Both read the first `passages` results of the search with keywords and vectors. This is the number that the limits were
+#    chosen with. Phase 2 always put the passage with the answer among them. The app cannot, so scores here are lower.
+# 3. The limits are those of reports/answers/answer_file.json, unchanged.
+# 4. Passes if the app loses at most 1 point (mean) of correct answers against Python. Strictly correct answers, answers to
+#    unanswerable questions, and how often the search finds the right document are reported, not gated.
+bench: runs/bench/dev
+tokenizer: runs/answer2/answer2/17m-taught/model/tokenizer.json
+search: runs/core/granite-q4.gguf
+answer: runs/core/cortex-answer-q6-shared.gguf
+# llama-server cannot run a file without a word list. The weights are the same.
+answer_with_words: runs/core/cortex-answer-q6.gguf
+model: runs/answer2/answer2/17m-taught/model
+passages: 4
+limits: [-7, 4]
+max_loss: 0.01

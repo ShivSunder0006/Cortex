@@ -119,10 +119,22 @@ def test_keyword_search():
     assert index.search("???", 10) == []
 
 
+def test_hindi_words_keep_their_vowel_signs():
+    index = KeywordIndex(["argument", "delhi"], ["यह दलील है", "यह दिल्ली है"])
+    assert index.search("दिल्ली", 10) == ["delhi"]
+
+
 def test_vector_search_and_quantization():
     assert quantize(np.array([1.0, -1.0, 0.5, 0.0])).tolist() == [127, -127, 64, 0]
     docs = np.array([[1, 0], [0, 1], [0.6, 0.8]], dtype=np.float32)
     assert vector_search(docs[:1], docs, ["x", "y", "z"], 2) == [["x", "z"]]
+
+
+def test_equal_vectors_keep_their_order():
+    rng = np.random.default_rng(3)
+    vector = rng.normal(size=16)
+    docs = np.repeat(vector[None] / np.linalg.norm(vector), 101, axis=0).astype(np.float32)
+    assert vector_search(docs[:1], docs, range(101), 101) == [list(range(101))]
 
 
 def test_fusion_rewards_agreement():

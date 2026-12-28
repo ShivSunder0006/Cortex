@@ -39,7 +39,7 @@ Labels used below: **[checked]** = confirmed today from a primary source. **[tar
 ```text
 App process (Kotlin, Compose)
   UI -> Query planner (rules) -> Retrieval: BM25 + vector + graph -> RRF -> rerank
-  Room + bundled SQLite: documents, chunks, FTS5, sqlite-vec, entities, relations
+  Bundled SQLite: documents, chunks, FTS5, sqlite-vec, entities, relations
   Encoder engine: llama.cpp (embedding + encoder), small task heads in Kotlin
   Pack manager: signed catalog, downloads, device profiler
         | AIDL
@@ -52,7 +52,7 @@ App process (Kotlin, Compose)
 | Inference engine | llama.cpp for every model, pinned tag, own thin JNI wrapper, `GGML_BACKEND_DL=ON` + `GGML_CPU_ALL_VARIANTS=ON` | About 6 MB compressed in total. Ships CPU variants from ARMv8.0 up to SME (about 0.45 MB each) and picks one at runtime, so old phones work. [checked] |
 | Encoder tasks | Per-token vectors from llama.cpp (`LLAMA_POOLING_TYPE_NONE`), then small linear heads | The heads are only a few KB to a few hundred KB each. Fallback if results do not match PyTorch: ONNX Runtime, at +14 MB. |
 | LLM in its own process | `:llm` bound service | Killing it returns all its memory at once, and a native crash cannot take down the UI. |
-| Database | Room 2.8.x on `BundledSQLiteDriver` | FTS5 is compiled in, and `addExtension()` loads sqlite-vec. [checked] |
+| Database | `androidx.sqlite` with `BundledSQLiteDriver`, without Room ([0012](../adr/0012-sqlite-without-room.md)) | FTS5 is compiled in, and `addExtension()` loads sqlite-vec. [checked] |
 | Vector search | sqlite-vec v0.1.9 (last stable), compiled from source in our build | Newer versions are alphas and there is no AAR. Building it ourselves controls 16 KB page alignment. Fallback: a brute-force INT8 scan in our JNI library. |
 | Tokenizer | llama.cpp's own, read from each GGUF file | No second implementation to write or keep in sync. |
 | PDF text | PdfBox-Android, inside `:parser` | Pure Java, 3.3 MB before shrinking. Last release was January 2023, so it stays behind an interface. |
@@ -130,7 +130,7 @@ One signed JSON catalog hosted on Hugging Face. Fields per pack:
 
 Behaviour to implement:
 
-- **Download:** WorkManager + OkHttp with HTTP range resume, Wi-Fi only by default, free-space check first.
+- **Download:** JobScheduler and Android's own HTTP client with range resume ([0013](../adr/0013-model-packs.md)), Wi-Fi only by default, free-space check first.
 - **Verify, then activate:** ECDSA P-256 catalog signature, SHA-256 per file, atomic rename. The previous version is kept until the new one loads successfully.
 - **Import from file**, so packs can be installed with no network at all.
 - **Changing the embedder requires re-indexing.** Build the new vector table in the background and swap when finished. Keyword search keeps working meanwhile.
@@ -263,6 +263,9 @@ Uses stock models first, so it does not wait for training.
 
 **Build**
 - **Import:** share sheet, file picker (PDF, TXT, MD), quick notes, saved web text. Size limits, duplicate detection, resumable indexing.
+- **PDF reading:** use embedded text when usable. For scans and photos, compare PP-OCRv5 mobile, Qwen3.5-0.8B with
+  vision and PaddleOCR-VL-1.5 on 3, 4 and 6 GB Android phones. [Decision 0009](../adr/0009-reading-pdfs.md)
+  defines the 60 pages, use cases and selection rule for experiment J.
 - **Schema:** `document`, `chunk` (with page and character offsets), `chunk_fts`, `chunk_vec`, `pack`, `index_job`. Later: `entity`, `mention`, `relation`, `claim_pair`.
 - **Retrieval in Kotlin:** query planner, BM25, vector, RRF, reranker, date and type filters.
 - **Pack manager** as in section 3.4.
@@ -272,6 +275,8 @@ Uses stock models first, so it does not wait for training.
 **Gate G3**
 - Kotlin and Python agree on golden files: 100% of token IDs over 10,000 strings, identical chunk boundaries, and identical top-10 results on the fixture corpus.
 - Import, search and open-at-source work in airplane mode on all three phones.
+- Publish experiment J in `reports/pdf/` with results by reader, phone and use case, including failed runs.
+  Record which reader qualifies on each phone, or why the evidence is insufficient to ship one.
 - A pack download survives process death, network loss and a corrupted file.
 - Deleting a document leaves no chunks, vectors, search rows or files behind.
 
@@ -354,6 +359,7 @@ Report quality per task, total size, latency and peak memory. Use three seeds fo
 | G | Does time-aware retrieval help? | 6 | accuracy on temporal questions, LongMemEval |
 | H | Does the graph help multi-hop questions? | 6 | Recall@5 on multi-document questions |
 | I (new) | How much size does vocabulary trimming save, and what does it cost? | 1, 4 | MB, RAM, tokens/s, correctness |
+| [J](../adr/0009-reading-pdfs.md) | Which reader finds the right PDF page for each use case and phone? | 3 | Hit@5, character errors, p95 seconds/page, peak RAM, failures, MB |
 
 The metric, test split and decision rule are committed **before** each run. Negative results are published.
 

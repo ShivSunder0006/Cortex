@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parser_locked">This PDF is protected with a password. Remove the password and import it again.</string>
+    <string name="parser_damaged">This file is damaged and cannot be read.</string>
+    <string name="parser_not_text">This file does not contain text.</string>
+    <string name="parser_too_large">This file is too large to import.</string>
+    <string name="parser_timeout">Reading this file took too long, so it was stopped.</string>
+    <string name="parser_crashed">This file could not be read. It may be damaged, or need more memory than is free.</string>
+</resources>

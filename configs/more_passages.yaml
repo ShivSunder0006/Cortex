@@ -1,0 +1,22 @@
+# Phase 3, task 8: does reading more passages than 4 give more correct answers?
+# Rules, written on 2026-12-28 before any run with more than 4 passages:
+# 1. cortexbench-dev only, 210 questions, the Python way of configs/app_answers.yaml with the same model files. No test question.
+# 2. More passages mean more chances for a wrong answer, so each number needs its own limits. They are chosen by the rule of
+#    configs/answer_file.yaml: most strictly correct answers, at most 25% answers to unanswerable questions.
+# 3. Limits must not be scored on the questions that chose them. So the topics are split into `folds` parts. Each part is
+#    answered with the limits chosen on the other parts.
+# 4. All are compared with what the app does today: 4 passages, limits -7 and 4. Those limits were chosen on all dev questions,
+#    which favours today's setting a little.
+# 5. The smallest number is adopted whose gain in correct answers has a 95% interval above zero, if strictly correct answers
+#    do not get fewer (mean) and at most 25% of the unanswerable questions are answered. If none, 4 stays.
+# 6. If one is adopted, its limits are then chosen on all dev questions, and the app is compared with Python again.
+# The time grows with the number: about 0.21 s per passage on the 3 GB phone. This is reported next to the gain.
+base: configs/app_answers.yaml
+passages: [4, 6, 8, 12]
+folds: 5
+seed: 13
+least: [-15, -12, -9, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 8, 10]
+margin: [0, 1, 2, 3, 4, 6, 8, 12]
+newest: [false]
+max_false_dev: 0.25
+seconds_per_passage: 0.208

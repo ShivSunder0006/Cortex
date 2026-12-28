@@ -64,11 +64,12 @@ def _sentence_ends(text: str) -> list[int]:
         before = re.search(r"[\w.]*$", text[max(0, match.start() - 12) : match.start()]).group().lower()
         following = text[match.end() : match.end() + 12].lstrip()
         is_initial = len(before) == 1 and before.isalpha()
-        is_number_label = before in _BEFORE_NUMBERS and following[:1].isdigit()
+        is_number_label = before in _BEFORE_NUMBERS and following[:1].isdecimal()
         if match.group() == "." and (before in _ABBREVIATIONS or is_initial or is_number_label):
             continue
         # A lowercase letter means the sentence goes on, for example after "approx. ten".
-        if following[:1].islower():
+        # Not `islower()`: Android counts fewer characters as lowercase than Python.
+        if following and unicodedata.category(following[0]) == "Ll":
             continue
         ends.append(match.end())
     return ends

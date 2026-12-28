@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "cortex"
-include(":app", ":llm-native", ":data", ":bench")
+include(":app", ":llm-native", ":data", ":retrieval", ":parser", ":indexing", ":packs", ":core", ":bench")

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Isolated: its own user id without any permission, and no access to the files of the app. -->
+        <service
+            android:name=".ParserService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":parser" />
+    </application>
+</manifest>

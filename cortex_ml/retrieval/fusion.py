@@ -1,4 +1,4 @@
-"""Reciprocal rank fusion with the same constants as ChunkIndex.kt."""
+"""Reciprocal rank fusion with the same constants as Search.kt."""
 
 from __future__ import annotations
 

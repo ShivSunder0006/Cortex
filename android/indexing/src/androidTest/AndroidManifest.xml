@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Runs the import in a process of its own, so that a test can kill it. -->
+        <service android:name="dev.cortex.indexing.VictimService" android:exported="false" android:process=":victim" />
+        <!-- Plays the other app that hands over files. -->
+        <provider
+            android:name="dev.cortex.indexing.OtherApp"
+            android:authorities="dev.cortex.indexing.test.files"
+            android:exported="false" />
+    </application>
+</manifest>

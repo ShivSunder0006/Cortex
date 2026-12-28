@@ -9,7 +9,7 @@ internal object LlamaNative {
     external fun nativeInit(libDir: ByteArray): Int
     external fun nativeSystemInfo(): ByteArray
 
-    external fun nativeLoadModel(path: ByteArray, mmap: Boolean, repack: Boolean): Long
+    external fun nativeLoadModel(path: ByteArray, mmap: Boolean, repack: Boolean, wordsOnly: Boolean): Long
     external fun nativeFreeModel(model: Long)
     external fun nativeModelInfo(model: Long): LongArray
     external fun nativeModelDescription(model: Long): ByteArray

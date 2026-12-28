@@ -113,7 +113,8 @@ class LlamaModel private constructor(private val handle: Long) : AutoCloseable {
     fun newEncoderSession(maxTokens: Int, threads: Int, pooling: Pooling = Pooling.MODEL_DEFAULT): EncoderSession =
         EncoderSession(LlamaNative.nativeNewSession(open(), maxTokens, maxTokens, threads, pooling.id, false))
 
-    internal fun tokenBytes(token: Int): ByteArray = LlamaNative.nativeTokenBytes(open(), token)
+    /** The raw bytes of a token. One character can be split across several. */
+    fun tokenBytes(token: Int): ByteArray = LlamaNative.nativeTokenBytes(open(), token)
 
     private fun open(): Long {
         check(!closed) { "The model is closed" }
@@ -132,7 +133,17 @@ class LlamaModel private constructor(private val handle: Long) : AutoCloseable {
         fun load(context: Context, file: File, mmap: Boolean = true, repack: Boolean = true): LlamaModel {
             require(file.canRead()) { "Cannot read ${file.name}" }
             LlamaRuntime.ensureLoaded(context)
-            return LlamaModel(LlamaNative.nativeLoadModel(file.path.toByteArray(), mmap, repack))
+            return LlamaModel(LlamaNative.nativeLoadModel(file.path.toByteArray(), mmap, repack, false))
+        }
+
+        /**
+         * Loads only the word list, from a file with or without weights. It can [tokenize] and [detokenize].
+         * Do not open sessions on it.
+         */
+        fun loadWords(context: Context, file: File): LlamaModel {
+            require(file.canRead()) { "Cannot read ${file.name}" }
+            LlamaRuntime.ensureLoaded(context)
+            return LlamaModel(LlamaNative.nativeLoadModel(file.path.toByteArray(), false, false, true))
         }
     }
 }

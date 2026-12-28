@@ -1,0 +1,36 @@
+MEUCIQDNvcnxs2h+HSSGB/USl+t303wdk/KzIaE2Dbeevb23VgIgX9in7cmnUXyPzctpFXKVkyphgLH2Wmetkyd9Cl/da+c=
+{
+ "format": 1,
+ "sequence": 7,
+ "packs": [
+  {
+   "id": "core",
+   "version": 1,
+   "tier": "core",
+   "languages": [
+    "en"
+   ],
+   "license": "Prüfung",
+   "engine": "llama.cpp b13709",
+   "embeddingSpace": "granite-small-r2-q4-v1",
+   "dimensions": 384,
+   "chunkerVersion": 1,
+   "minAppVersion": 1,
+   "minRamMb": 2500,
+   "files": [
+    {
+     "role": "search",
+     "path": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717",
+     "bytes": 6,
+     "sha256": "2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717"
+    },
+    {
+     "role": "answer",
+     "path": "0db52f4076c082518412afd3dd3576e2cb0c63703fd7fed5e23ade60efef31d9",
+     "bytes": 6,
+     "sha256": "0db52f4076c082518412afd3dd3576e2cb0c63703fd7fed5e23ade60efef31d9"
+    }
+   ]
+  }
+ ]
+}

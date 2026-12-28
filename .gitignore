@@ -22,6 +22,8 @@ __pycache__/
 /data/
 /runs/
 *.gguf
+# The word list without weights, see docs/adr/0011-word-list-in-the-apk.md
+!/android/indexing/src/main/assets/core-words.gguf
 *.safetensors
 *.bin
 *.onnx

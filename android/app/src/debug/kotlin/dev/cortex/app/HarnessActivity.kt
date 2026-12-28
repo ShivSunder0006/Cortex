@@ -1,5 +1,6 @@
 package dev.cortex.app
 
+import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.os.Debug
 import android.os.PowerManager
@@ -8,15 +9,26 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import dev.cortex.core.Answers
+import dev.cortex.data.DocumentKind
+import dev.cortex.indexing.Indexing
+import dev.cortex.indexing.IndexerState
 import dev.cortex.llm.LlamaModel
 import dev.cortex.llm.LlamaRuntime
 import dev.cortex.llm.Pooling
+import dev.cortex.packs.InstalledPack
+import dev.cortex.packs.Pack
+import dev.cortex.retrieval.ShortAnswers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
  * Runs one measurement and writes one JSON file. Driven by `scripts/bench_device.py` and
@@ -41,6 +53,7 @@ class HarnessActivity : ComponentActivity() {
                         "generate" -> generate()
                         "embed" -> embed()
                         "encode" -> encode()
+                        "library" -> library()
                         else -> error("Unknown mode $mode")
                     }
                 }.getOrElse {
@@ -182,6 +195,71 @@ class HarnessActivity : ComponentActivity() {
                     .put("thermal_before", thermalBefore).put("thermal_after", thermalStatus())
             }
         }
+    }
+
+    /** Imports documents, makes their vectors, and answers questions, with the code that people use. */
+    private suspend fun library(): JSONObject {
+        fun file(name: String) = File(requireNotNull(intent.getStringExtra(name)))
+        val content = JSONObject(file("library").readText())
+        val pack = Pack("core", 1, "", "measured", 384, 1, 1, 0, emptyList(), "")
+        val installed = InstalledPack(pack, mapOf("search" to modelFile(), "answer" to file("answer"), "answer-head" to file("head")), 0)
+        val database = File(cacheDir, "harness.db").also {
+            SQLiteDatabase.deleteDatabase(it)
+            File("${it.path}-files").deleteRecursively()
+        }
+        val noon = SimpleDateFormat("yyyy-MM-dd HH", Locale.ROOT)
+        val indexing = Indexing.open(this, database, installed)
+        val library = indexing.database
+        val documents = content.getJSONArray("documents")
+        for (i in 0 until documents.length()) {
+            val document = documents.getJSONObject(i)
+            val copy = library.jobs.newFile().apply { writeText(document.getString("text")) }
+            library.jobs.enqueue(document.getString("title"), DocumentKind.TEXT, noon.parse(document.getString("day") + " 12")!!.time, "$i", copy)
+        }
+        val start = System.nanoTime()
+        // The vectors come after the last import, so the first state that says so marks the border.
+        val watcher = lifecycleScope.async(Dispatchers.Default) {
+            indexing.indexer.state.first { it is IndexerState.Preparing }
+            (System.nanoTime() - start) / 1e6
+        }
+        check(indexing.indexer.run()) { "The import stopped" }
+        val importMs = watcher.await()
+        val vectorsMs = (System.nanoTime() - start) / 1e6 - importMs
+        check(library.jobs.list().isEmpty()) { "Some documents were not imported" }
+
+        val items = JSONArray()
+        var searchMs = 0.0
+        var answerMs = 0.0
+        val questions = content.getJSONArray("questions")
+        for (i in 0 until questions.length()) {
+            val question = questions.getString(i)
+            val (foundMs, hits) = timed { indexing.answers.find(question).take(Answers.PASSAGES) }
+            val days = hits.map(Answers::day)
+            // As in Answers.answer, but with the scores and as one line of text.
+            val (readMs, spans) = timed { requireNotNull(indexing.answers.spans(question, hits)) }
+            if (i > 0) { // The first one also loads the answer model.
+                searchMs += foundMs
+                answerMs += readMs
+            }
+            val shown = indexing.answers.answer(question, hits)
+            val text = ShortAnswers.answerText(spans, days, Answers.LEAST, Answers.MARGIN)
+            check(shown.joinToString(" ") { "${it.text} [${hits.indexOf(it.hit) + 1}]." }.ifEmpty { ShortAnswers.NOT_FOUND } == text) { "Two ways, two answers" }
+            for (answer in shown) answer.place?.let { check(library.library.text(answer.hit.documentId).substring(it) == answer.text) { "Wrong place" } }
+            items.put(
+                JSONObject().put("answer", text)
+                    .put("places", shown.count { it.place != null })
+                    .put("scores", JSONArray(spans.map { it?.score?.toDouble() ?: -1e9 }))
+                    .put("sources", JSONArray(hits.zip(days) { hit, day -> JSONObject().put("document", hit.documentId).put("day", day).put("text", hit.text) })),
+            )
+        }
+        val device = DeviceFacts.read(this)
+        val passages = library.counts().getValue("chunk")
+        val count = (questions.length() - 1).coerceAtLeast(1)
+        indexing.models.close()
+        library.close()
+        return JSONObject().put("device", device.name).put("chip", device.chip).put("passages", passages)
+            .put("import_ms", importMs).put("vectors_ms", vectorsMs).put("search_ms", searchMs / count).put("answer_ms", answerMs / count)
+            .put("memory_end", memory()).put("items", items)
     }
 
     private fun common(model: LlamaModel): JSONObject {

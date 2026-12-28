@@ -17,10 +17,22 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     buildTypes {
+        debug {
+            // Test packs from this computer, see cortex_ml/packs/server.py. The private half of this key is only for tests.
+            buildConfigField("String", "PACK_KEY", "\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEg9dBHgOItyUUCHS7wMk5CVHYsRmybMwUIAikHzZcT53Qo4g40xzCh6B/MApRqvwJzbpC8pu30q9xJS2PLnAjxA==\"")
+            buildConfigField("String", "PACK_URL", "\"http://127.0.0.1:8000\"")
+        }
         release {
+            // Empty until packs are published. The app then says that there are none yet.
+            buildConfigField("String", "PACK_KEY", "\"\"")
+            buildConfigField("String", "PACK_URL", "\"\"")
             optimization { enable = true }
             ndk { abiFilters += "arm64-v8a" }
         }
@@ -41,10 +53,20 @@ android {
 dependencies {
     implementation(project(":llm-native"))
     implementation(project(":data"))
+    implementation(project(":parser"))
+    implementation(project(":indexing"))
+    implementation(project(":packs"))
+    implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime)
     implementation(libs.coroutines.android)
+    testImplementation(libs.junit)
+    debugImplementation(libs.compose.test.manifest)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.test)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.test.runner)
 }
