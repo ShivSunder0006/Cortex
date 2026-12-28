@@ -454,7 +454,7 @@ was used as drawn, tilted with shadow and blur, and turned by 90, 180 or 270 deg
   between their columns.
 - **Weak point:** a table whose cells hold several lines of long text looks like columns.
 
-**Proposed limits for the run.** They have to be accepted and committed before the first test page is read. Only one reader is left, so the
+**Limits for the run, accepted 2026-12-28,** before the first test page was read. Only one reader is left, so the
 comparison of 0009 cannot decide, and the rule needs fixed numbers. All questions are also asked on the checked text:
 
 | | S24 FE | 4 GB phone | 3 GB phone |
