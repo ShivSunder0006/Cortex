@@ -9,10 +9,22 @@ android {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
         }
     }
+    ndkVersion = libs.versions.ndk.get()
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+        ndk { abiFilters += providers.gradleProperty("cortex.abis").get().split(",") }
+        externalNativeBuild {
+            // Always optimised, as in :llm-native.
+            cmake { arguments += listOf("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release") }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = libs.versions.cmake.get()
+        }
     }
     buildFeatures { aidl = true }
 }

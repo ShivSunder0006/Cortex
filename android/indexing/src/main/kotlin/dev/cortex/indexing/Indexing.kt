@@ -38,6 +38,7 @@ class Indexing internal constructor(
     file: File,
     phone: PhoneState = RealPhoneState(context),
     core: () -> InstalledPack? = { (context as? PackHost)?.packs?.active("core") },
+    reader: () -> InstalledPack? = { (context as? PackHost)?.packs?.active("reader") },
 ) {
     val database = CortexDatabase.open(file)
     val importer = Importer(database.jobs, context.contentResolver)
@@ -45,7 +46,7 @@ class Indexing internal constructor(
     val models = CoreModels(context, database, core)
     val answers = Answers(database, models)
     private val vectors = PassageVectors(database, models)
-    val indexer = Indexer(database, DocumentParser(context), words::count, phone, vectors)
+    val indexer = Indexer(database, DocumentParser(context) { reader()?.files }, words::count, phone, vectors)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var running: Job? = null

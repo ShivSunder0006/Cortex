@@ -58,7 +58,7 @@ class PassagesTest {
         val whole = pages.joinToString("") { it.text }
         val parts = partsOf(pages, longest = 101)
         assertEquals(listOf(1, 2, 3, 4, 5), parts.filterIsInstance<Part.PageNumber>().map { it.page })
-        assertEquals(listOf(Part.NoText(2, "SCAN")), parts.filterIsInstance<Part.NoText>())
+        assertEquals(listOf(Part.PageNote(2, "SCAN")), parts.filterIsInstance<Part.PageNote>())
         val blocks = parts.filterIsInstance<Part.Block>()
         blocks.forEach {
             assertEquals(it.text, whole.substring(it.start, it.start + it.text.length))
@@ -67,5 +67,11 @@ class PassagesTest {
         assertEquals("Nothing is lost", whole.filterNot { it.isWhitespace() }, blocks.joinToString("") { it.text }.filterNot { it.isWhitespace() })
         assertEquals(1, partsOf(listOf(Page("One."))).size)
         assertTrue(partsOf(listOf(Page("\n\n"))).isEmpty())
+    }
+
+    @Test
+    fun `a page read from a picture says so and keeps its text`() {
+        val parts = partsOf(listOf(Page("Kiln.", "ppocrv5-mobile", "RECOGNIZED")))
+        assertEquals(listOf(Part.PageNote(1, "RECOGNIZED"), Part.Block(1, 0, "Kiln.", true)), parts)
     }
 }

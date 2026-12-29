@@ -35,6 +35,16 @@ class CatalogTest {
     }
 
     @Test
+    fun `a pack without vectors needs none of their fields`() {
+        val text = String(signed).substringAfter('\n')
+        fun without(name: String, from: String) = from.replace(Regex("\"$name\": [^,]+,"), "")
+        val none = listOf("embeddingSpace", "dimensions", "chunkerVersion").fold(text) { left, name -> without(name, left) }
+        val pack = own.read(sign(none)).packs.single()
+        assertEquals(listOf("", 0, 0), listOf(pack.embeddingSpace, pack.dimensions, pack.chunkerVersion))
+        assertEquals("Only one is missing", PackFailure.OLD_APP, reason(own, sign(without("dimensions", text))))
+    }
+
+    @Test
     fun `any changed byte is noticed`() {
         for (i in signed.indices) {
             val changed = signed.copyOf().also { it[i] = (it[i] + 1).toByte() }

@@ -116,7 +116,7 @@ class Indexer internal constructor(
         }.chunk(pages.joinToString("") { it.text })
         val document = NewDocument(
             job.title, job.kind, job.capturedAt, job.contentHash,
-            pages.map { Page(it.text, readBy = kind.name.lowercase(), state = it.state.name) },
+            pages.map { Page(it.text, if (it.state == PageState.RECOGNIZED) PICTURE_READER else kind.name.lowercase(), it.state.name) },
         )
         jobs.finish(job.id, document, chunks)
     }
@@ -127,6 +127,8 @@ class Indexer internal constructor(
         var saved = jobs.pageCount(job.id)
         if (kind == FileKind.TEXT && saved > 0) return null
         var lost = 0
+        var readFrom = 0
+        var stoppedByPicture = 0
         while (true) {
             val waiting = mutableListOf<Pair<String, String>>()
             var lastSave = SystemClock.elapsedRealtime()
@@ -139,7 +141,7 @@ class Indexer internal constructor(
                 mutableState.value = IndexerState.Working(job.id, job.title, saved)
             }
             mutableState.value = IndexerState.Working(job.id, job.title, saved)
-            val failure = parser.read(file, kind, saved) { page ->
+            val failure = parser.read(file, kind, saved, readFrom) { page ->
                 waiting += page.text to page.state.name
                 if (waiting.size >= BATCH_PAGES || SystemClock.elapsedRealtime() - lastSave > BATCH_MILLIS) {
                     save()
@@ -149,6 +151,11 @@ class Indexer internal constructor(
             save()
             // One page that hangs or needs too much memory must not cost the others. It is marked, and reading goes on.
             val oneBadPage = failure == ParseFailure.TIMEOUT || failure == ParseFailure.CRASHED
+            if (oneBadPage && parser.readsPictures && kind == FileKind.PDF && readFrom <= saved) {
+                // Reading a picture needs the most time and memory. Without it, the page is still shown as one.
+                readFrom = if (++stoppedByPicture > MAX_LOST_PAGES) Int.MAX_VALUE else saved + 1
+                continue
+            }
             if (!oneBadPage || saved == 0 || ++lost > MAX_LOST_PAGES) return failure
             if (!jobs.addPages(job.id, saved++, listOf("" to PageState.DAMAGED.name))) throw RemovedException()
         }
@@ -157,6 +164,9 @@ class Indexer internal constructor(
     private companion object {
         const val MAX_ATTEMPTS = 5
         const val MAX_LOST_PAGES = 5
+
+        /** For `page.read_by`, so that these pages can be read again with a better model. */
+        const val PICTURE_READER = "ppocrv5-mobile"
         const val BATCH_PAGES = 25
         const val BATCH_MILLIS = 1_000L
     }

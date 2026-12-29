@@ -51,7 +51,7 @@ class VictimService : Service() {
         val database = CortexDatabase.open(File(cacheDir, "$VICTIM.db"))
         val manager = PackManager(
             applicationContext, database.packs, CatalogReader(intent.getStringExtra("key")!!), intent.getStringExtra("url"),
-            { 1 }, File(cacheDir, "$VICTIM-packs"), { NetworkState.FREE },
+            { _, _ -> 1 }, File(cacheDir, "$VICTIM-packs"), { NetworkState.FREE },
         )
         Thread { runBlocking { manager.run() } }.start()
         return Binder()
@@ -65,7 +65,7 @@ class PackManagerTest {
     private val key = Base64.getEncoder().encodeToString(keys.public.encoded)
     private val server = TestServer()
     private var network = NetworkState.FREE
-    private var check = PackCheck { 42 }
+    private var check = PackCheck { _, _ -> 42 }
     private var reserve = 0L
     private val databases = mutableListOf<CortexDatabase>()
 
@@ -87,7 +87,7 @@ class PackManagerTest {
         }
         val database = CortexDatabase.open(file).also { databases += it }
         return PackManager(
-            context, database.packs, CatalogReader(key), url, { check.run(it) }, folder(name), { network }, appVersion = 5, reserveBytes = reserve,
+            context, database.packs, CatalogReader(key), url, { pack, files -> check.run(pack, files) }, folder(name), { network }, appVersion = 5, reserveBytes = reserve,
         )
     }
 
@@ -262,7 +262,7 @@ class PackManagerTest {
         val manager = manager()
         manager.want(1)
         assertTrue(manager.run())
-        check = PackCheck { throw IllegalStateException("broken") }
+        check = PackCheck { _, _ -> throw IllegalStateException("broken") }
         manager.want(2)
         assertTrue(manager.run())
         assertEquals(PackFailure.CHECK_FAILED.name, manager.rows().last().failure)
@@ -369,8 +369,8 @@ class PackManagerTest {
         val part = File(folder(VICTIM), "${sha256(bytes)}.part")
         val intent = Intent(context, VictimService::class.java).putExtra("key", key).putExtra("url", server.url)
         val random = Random(7)
-        // Slow enough that twenty stops fit into one download.
-        server.bytesPerSecond = 200_000
+        // Slow enough that twenty stops fit into one download, and stops late enough for a phone that needs half a second for a new process.
+        server.bytesPerSecond = 150_000
         val sizes = mutableListOf<Long>()
         repeat(20) {
             val connected = CountDownLatch(1)
@@ -381,7 +381,7 @@ class PackManagerTest {
             context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
             assertTrue("The process starts", connected.await(20, TimeUnit.SECONDS))
             val pid = victimPid()!!
-            delay(random.nextInt(700).toLong())
+            delay(random.nextInt(1_200).toLong())
             Process.killProcess(pid)
             context.unbindService(connection)
             while (victimPid() == pid) delay(20)

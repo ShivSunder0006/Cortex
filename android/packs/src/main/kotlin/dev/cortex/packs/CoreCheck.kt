@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /** Loads both models of Core and uses each once, as for a question. */
 class CoreCheck(private val context: Context) : PackCheck {
-    override suspend fun run(files: Map<String, File>): Long {
+    override suspend fun run(pack: Pack, files: Map<String, File>): Long {
         val head = files.getValue("answer-head")
         check(head.length() in 100..1_000_000) { "The answer layer has ${head.length()} bytes" }
         LlamaModel.load(context, files.getValue("search")).use { search ->

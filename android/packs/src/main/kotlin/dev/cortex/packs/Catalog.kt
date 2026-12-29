@@ -45,6 +45,7 @@ class PackException(val reason: PackFailure, cause: Throwable? = null) : Excepti
 /** @param path name on the server, next to the list */
 data class PackFile(val role: String, val path: String, val bytes: Long, val sha256: String)
 
+/** @param embeddingSpace empty if the pack does not make vectors, then [dimensions] and [chunkerVersion] are 0 */
 data class Pack(
     val id: String,
     val version: Int,
@@ -77,9 +78,13 @@ data class Pack(
             }
             val id = json.getString("id")
             if (!ID.matches(id) || files.isEmpty() || files.distinctBy { it.role }.size != files.size) throw JSONException("Bad pack")
+            val vectors = json.has("embeddingSpace")
             return Pack(
-                id, json.getInt("version"), json.getString("license"), json.getString("embeddingSpace"), json.getInt("dimensions"),
-                json.getInt("chunkerVersion"), json.getInt("minAppVersion"), json.getLong("minRamMb"), files, json.toString(),
+                id, json.getInt("version"), json.getString("license"),
+                if (vectors) json.getString("embeddingSpace") else "",
+                if (vectors) json.getInt("dimensions") else 0,
+                if (vectors) json.getInt("chunkerVersion") else 0,
+                json.getInt("minAppVersion"), json.getLong("minRamMb"), files, json.toString(),
             )
         }
 

@@ -18,7 +18,8 @@ half of a 3 GB phone.
 - 0009 wanted all three scored on 60 pages. The two are reported as stopped after steps 1 and 2 instead.
 
 **Consequences**
-- The APK grows by about 2.6 MB [estimate from the test program]. The limit of 20 MB stays.
+- The APK grows by 2.45 MB, to 12.75 MB. The limit of 20 MB stays.
+- The build downloads the official release of ncnn and compares its checksum. Compiling it ourselves would add minutes to each build.
 - One more library in C++ that reads untrusted pictures. It has to run in the isolated parser process of [0005](0005-separate-processes.md).
 - The reader makes mistakes that look right, such as a rupee sign read as the digit 3. Pages read this way carry a warning.
 

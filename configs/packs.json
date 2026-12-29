@@ -18,6 +18,26 @@
         {"role": "answer", "source": "runs/core/cortex-answer-q6-shared.gguf"},
         {"role": "answer-head", "source": "runs/answer2/answer2/17m-taught/model/span_head.safetensors"}
       ]
+    },
+    {
+      "id": "reader",
+      "version": 1,
+      "tier": "reader",
+      "languages": ["en", "hi"],
+      "license": "PP-OCRv5: Apache-2.0",
+      "engine": "ncnn 20261020",
+      "minAppVersion": 1,
+      "minRamMb": 5000,
+      "files": [
+        {"role": "lines", "source": "models/readers/ncnn/det.ncnn.param"},
+        {"role": "lines-weights", "source": "models/readers/ncnn/det.ncnn.bin"},
+        {"role": "en", "source": "models/readers/ncnn/en.ncnn.param"},
+        {"role": "en-weights", "source": "models/readers/ncnn/en.ncnn.bin"},
+        {"role": "en-letters", "source": "models/readers/ncnn/en.txt"},
+        {"role": "hi", "source": "models/readers/ncnn/hi.ncnn.param"},
+        {"role": "hi-weights", "source": "models/readers/ncnn/hi.ncnn.bin"},
+        {"role": "hi-letters", "source": "models/readers/ncnn/hi.txt"}
+      ]
     }
   ]
 }

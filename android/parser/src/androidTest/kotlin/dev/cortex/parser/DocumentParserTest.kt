@@ -80,10 +80,10 @@ class DocumentParserTest {
     fun readingGoesOnAtAnyPage() = runBlocking {
         val file = File(folder, "file").apply { writeBytes(Pdfs.sixPages()) }
         val all = mutableListOf<ParsedPage>()
-        assertNull(parser.read(file, FileKind.PDF, 0, all::add))
+        assertNull(parser.read(file, FileKind.PDF, 0, onPage = all::add))
         for (skip in listOf(1, 4, 6, 9)) {
             val rest = mutableListOf<ParsedPage>()
-            assertNull(parser.read(file, FileKind.PDF, skip, rest::add))
+            assertNull(parser.read(file, FileKind.PDF, skip, onPage = rest::add))
             assertEquals(all.drop(skip), rest)
         }
     }

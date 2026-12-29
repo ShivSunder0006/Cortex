@@ -96,7 +96,8 @@
     <string name="document_delete_failed">Deleting did not finish. Cortex does the rest at the next start.</string>
     <string name="document_gone">This document was deleted.</string>
     <string name="document_empty">There is no text in this document.</string>
-    <string name="page_scan">This page is a picture. Cortex cannot read pictures yet, so search does not find it.</string>
+    <string name="page_scan">This page is a picture and was not read, so search does not find it.</string>
+    <string name="page_recognized">Read from a picture. Words and numbers can be wrong, so check the original.</string>
     <string name="page_unreadable">The letters on this page are stored in a way that Cortex cannot read, so search does not find it.</string>
     <string name="page_damaged">This page is damaged and could not be read.</string>
     <string name="document_incomplete">Some letters are missing in this file itself. Search may miss words.</string>
@@ -127,7 +128,7 @@
     <string name="licenses_about">Cortex is built with the work of others. Tap an entry to read its license. The license of a model is shown under Models.</string>
 
     <string name="models">Models</string>
-    <string name="models_about">Models let Cortex search by meaning and show short answers. They run on this phone.</string>
+    <string name="models_about">Models let Cortex search by meaning, show short answers and read scanned pages. They run on this phone.</string>
     <string name="models_none">There are no models for this version of Cortex yet. The search by words works without them.</string>
     <string name="models_look">Look for models</string>
     <string name="models_look_again">Look for new models</string>
@@ -137,6 +138,7 @@
     <string name="models_from_file_about">For a phone without a network. The file name ends in .cortexpack.</string>
     <string name="models_importing">Reading the file…</string>
     <string name="models_core_about">English. Finds passages by meaning and marks the answer in them.</string>
+    <string name="models_reader_about">English and Hindi. Reads scanned pages in PDFs that you add from now on.</string>
     <string name="models_license">License: %s</string>
     <string name="models_download">Download, %s</string>
     <string name="models_update">Update, %s</string>
@@ -151,6 +153,7 @@
     <string name="models_mobile_text">You are not on Wi-Fi. This download has %s and may cost money.</string>
     <string name="models_installed">Installed, %s</string>
     <string name="models_speed">A question takes about %s seconds on this phone.</string>
+    <string name="models_reader_speed">A page takes about %s seconds on this phone.</string>
     <string name="models_old_stays">The installed version stays in use.</string>
     <string name="models_remove_title">Remove this model?</string>
     <string name="models_remove_text">Your documents stay. You can download the model again later.</string>

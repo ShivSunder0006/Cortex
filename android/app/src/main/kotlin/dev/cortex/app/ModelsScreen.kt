@@ -106,13 +106,16 @@ private fun OnePack(
     Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PartTitle(view.id.replaceFirstChar { it.uppercase(Locale.ROOT) })
-            if (view.id == "core") Text(stringResource(R.string.models_core_about))
+            when (view.id) {
+                "core" -> Text(stringResource(R.string.models_core_about))
+                "reader" -> Text(stringResource(R.string.models_reader_about))
+            }
             (view.offered ?: view.installed?.pack)?.let { Quiet(stringResource(R.string.models_license, it.license)) }
         }
         view.installed?.let {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.models_installed, size(it.pack.bytes)), style = MaterialTheme.typography.titleMedium)
-                Quiet(stringResource(R.string.models_speed, "%.1f".format(maxOf(it.speedMillis, 100) / 1000.0)))
+                Quiet(stringResource(if (view.id == "reader") R.string.models_reader_speed else R.string.models_speed, "%.1f".format(maxOf(it.speedMillis, 100) / 1000.0)))
             }
         }
         if (view.waiting) {

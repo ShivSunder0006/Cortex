@@ -50,8 +50,8 @@ enum class NetworkState { NONE, COSTS_MONEY, FREE }
 
 /** Loads the models of a pack and uses them once. Throws if they do not work. */
 fun interface PackCheck {
-    /** @return how long a question takes, in milliseconds */
-    suspend fun run(files: Map<String, File>): Long
+    /** @return how long one use takes, in milliseconds: a question for Core, a page for the reader */
+    suspend fun run(pack: Pack, files: Map<String, File>): Long
 }
 
 /**
@@ -269,7 +269,7 @@ class PackManager(
         if (!table.checking(pack.id, pack.version)) return
         mutableWork.value = PackWork.Checking(pack.id)
         val speed = try {
-            check.run(pack.files.associate { it.role to files.file(it) })
+            check.run(pack, pack.files.associate { it.role to files.file(it) })
         } catch (e: CancellationException) {
             table.want(pack.id, pack.version, pack.manifest, anyNetwork = false)
             throw e

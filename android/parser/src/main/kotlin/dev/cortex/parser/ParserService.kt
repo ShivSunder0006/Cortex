@@ -19,9 +19,11 @@ class ParserService : Service() {
             output: ParcelFileDescriptor,
             skip: Int,
             pageMillis: Long,
+            models: Array<ParcelFileDescriptor>,
+            readFrom: Int,
         ) {
             // Deeply nested PDFs need a large stack. An endless one still ends in an error that is caught.
-            Thread(null, { work(input, FileKind.valueOf(kind), overflow, output, skip, pageMillis) }, "parser", STACK_BYTES).start()
+            Thread(null, { work(input, FileKind.valueOf(kind), overflow, output, skip, pageMillis, models, readFrom) }, "parser", STACK_BYTES).start()
         }
 
         override fun exit() = endProcess()
@@ -51,6 +53,8 @@ class ParserService : Service() {
         output: ParcelFileDescriptor,
         skip: Int,
         pageMillis: Long,
+        models: Array<ParcelFileDescriptor>,
+        readFrom: Int,
     ) = ParcelFileDescriptor.AutoCloseOutputStream(output).use { stream ->
         val frames = FrameWriter(stream)
         millisLeft = pageMillis * Limits.OPEN_FACTOR
@@ -65,13 +69,16 @@ class ParserService : Service() {
         try {
             when (kind) {
                 FileKind.TEXT -> readText(input, frames)
-                FileKind.PDF -> PdfReader.read(
-                    input.fileDescriptor,
-                    overflow.fileDescriptor,
-                    skip,
-                    progress = { millisLeft = pageMillis },
-                    page = frames::page,
-                )
+                FileKind.PDF -> PictureReader(input.fileDescriptor, models).use { pictures ->
+                    PdfReader.read(
+                        input.fileDescriptor,
+                        overflow.fileDescriptor,
+                        skip,
+                        progress = { millisLeft = pageMillis },
+                        picture = { i -> if (models.isEmpty() || i < readFrom) null else pictures.read(i, pageMillis * 4 / 5) },
+                        page = frames::page,
+                    )
+                }
             }
             frames.done()
         } catch (e: ParseException) {

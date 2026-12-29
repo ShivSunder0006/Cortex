@@ -22,7 +22,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-LIMITS = {"core": 40_000_000, "lite": 185_000_000, "standard": 340_000_000}  # docs/adr/0003
+# docs/adr/0003 and 0014
+LIMITS = {"core": 40_000_000, "lite": 185_000_000, "standard": 340_000_000, "reader": 12_000_000}
 ROOT = Path(__file__).resolve().parents[2]
 
 

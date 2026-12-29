@@ -6,6 +6,8 @@
   {"name": "Liberation Sans", "about": "Font for reading PDF files that bring none", "license": "SIL Open Font License 1.1", "text": "liberation.txt", "groups": []},
   {"name": "Unicode data", "about": "Tables of writing systems, used by PDFBox", "license": "Unicode License", "text": "unicode.txt", "groups": []},
   {"name": "llama.cpp and ggml", "about": "Run the models on the phone", "license": "MIT License", "text": "llama.txt", "groups": []},
+  {"name": "ncnn", "about": "Runs the models that read scanned pages, by Tencent", "license": "BSD 3-Clause License and others", "text": "ncnn.txt", "groups": []},
+  {"name": "LLVM OpenMP", "about": "Shares the work between processor cores, for ncnn", "license": "Apache License 2.0 with LLVM exceptions, MIT and NCSA", "text": "openmp.txt", "groups": []},
   {"name": "sqlite-vec", "about": "Search by meaning in the database", "license": "MIT License", "text": "sqlite-vec.txt", "groups": []},
   {"name": "SQLite", "about": "The database", "license": "Public domain", "text": null, "groups": []},
   {"name": "Ettin", "about": "Word list of the models", "license": "MIT License", "text": "ettin.txt", "groups": []},

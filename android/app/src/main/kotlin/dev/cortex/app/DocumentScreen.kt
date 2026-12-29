@@ -133,7 +133,7 @@ private fun Pages(document: DocumentState, match: IntRange?, list: LazyListState
             itemsIndexed(document.parts) { i, part ->
                 when (part) {
                     is Part.PageNumber -> Quiet(stringResource(R.string.document_page, part.page), Modifier.padding(top = 12.dp, bottom = 8.dp).semantics { heading() })
-                    is Part.NoText -> Quiet(stringResource(noText(part.state)), Modifier.padding(bottom = 18.dp))
+                    is Part.PageNote -> Quiet(stringResource(pageNote(part.state)), Modifier.padding(bottom = 18.dp))
                     is Part.Block -> {
                         val end = part.start + part.text.length
                         val mark = match?.let { maxOf(it.first, part.start) - part.start..minOf(it.last, end - 1) - part.start }
@@ -158,8 +158,9 @@ private fun Pages(document: DocumentState, match: IntRange?, list: LazyListState
 /** Items in the list before the first part. */
 private const val LEADING = 1
 
-private fun noText(state: String) = when (state) {
+private fun pageNote(state: String) = when (state) {
     "SCAN" -> R.string.page_scan
+    "RECOGNIZED" -> R.string.page_recognized
     "UNREADABLE" -> R.string.page_unreadable
     else -> R.string.page_damaged
 }

@@ -2,8 +2,10 @@ package dev.cortex.app
 
 import android.app.Application
 import dev.cortex.indexing.Indexing
+import dev.cortex.indexing.ReaderCheck
 import dev.cortex.packs.CatalogReader
 import dev.cortex.packs.CoreCheck
+import dev.cortex.packs.PackCheck
 import dev.cortex.packs.PackHost
 import dev.cortex.packs.PackManager
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +25,7 @@ class CortexApplication : Application(), PackHost {
             Indexing.get(this).database.packs,
             BuildConfig.PACK_KEY.ifEmpty { null }?.let(::CatalogReader),
             BuildConfig.PACK_URL.ifEmpty { null },
-            CoreCheck(this),
+            { pack, files -> checkOf(pack.id).run(pack, files) },
             packFolder,
             appVersion = BuildConfig.VERSION_CODE,
             // Documents that are already here now get their vectors.
@@ -31,6 +33,12 @@ class CortexApplication : Application(), PackHost {
         )
     }
     val models by lazy { Models(this) }
+
+    private fun checkOf(id: String): PackCheck = when (id) {
+        "core" -> CoreCheck(this)
+        "reader" -> ReaderCheck(this)
+        else -> error("This version of the app has no use for $id")
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

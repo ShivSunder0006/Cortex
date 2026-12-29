@@ -13,6 +13,9 @@ enum class PageState {
      */
     INCOMPLETE,
 
+    /** Read from the picture of the page by a model. It can contain mistakes that look right. */
+    RECOGNIZED,
+
     /** Nothing on it. */
     EMPTY,
 
@@ -26,7 +29,7 @@ enum class PageState {
     DAMAGED,
     ;
 
-    val hasText get() = this == TEXT || this == INCOMPLETE
+    val hasText get() = this == TEXT || this == INCOMPLETE || this == RECOGNIZED
 }
 
 /** @property message a string resource that says it to the user */

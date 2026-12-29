@@ -34,9 +34,17 @@ internal class ParseException(val reason: ParseFailure) : Exception(reason.name)
 internal object PdfReader {
     /**
      * @param skip pages that were read before
-     * @param progress called after opening and after each page, so that a stuck document can be noticed
+     * @param progress called after opening and after each step of a page, so that a stuck document can be noticed
+     * @param picture reads a page, counted from 0, as a picture. Null if that is not possible
      */
-    fun read(input: FileDescriptor, overflow: FileDescriptor, skip: Int, progress: () -> Unit, page: (ParsedPage) -> Unit) {
+    fun read(
+        input: FileDescriptor,
+        overflow: FileDescriptor,
+        skip: Int,
+        progress: () -> Unit,
+        picture: (Int) -> String?,
+        page: (ParsedPage) -> Unit,
+    ) {
         FontMappers.set(OneFont)
         open(input, overflow).use { document ->
             progress()
@@ -46,7 +54,7 @@ internal object PdfReader {
             for (one in document.pages) {
                 if (++count > Limits.PAGES) throw ParseException(ParseFailure.TOO_LARGE)
                 if (count <= skip) continue
-                val parsed = try {
+                var parsed = try {
                     reader.read(one)
                 } catch (e: IOException) {
                     ParsedPage("", PageState.DAMAGED)
@@ -54,6 +62,10 @@ internal object PdfReader {
                     ParsedPage("", PageState.DAMAGED)
                 } catch (e: StackOverflowError) {
                     ParsedPage("", PageState.DAMAGED)
+                }
+                if (parsed.state == PageState.SCAN || (parsed.state == PageState.UNREADABLE && reader.hasItsLetters)) {
+                    progress()
+                    picture(count - 1)?.let { parsed = ParsedPage(it.take(Limits.PAGE_CHARS), PageState.RECOGNIZED) }
                 }
                 chars += parsed.text.length
                 if (chars > Limits.DOCUMENT_CHARS) throw ParseException(ParseFailure.TOO_LARGE)
@@ -87,7 +99,11 @@ private class PageReader(private val document: PDDocument) : PDFTextStripper() {
     private lateinit var page: PDPage
     private var glyphs = 0
     private var unknownGlyphs = 0
+    private var missingGlyphs = 0
     private var pictureArea = 0.0
+
+    /** If the last page can be drawn as it was meant. Without its font, an old Hindi page shows "fgUnh" to everybody. */
+    val hasItsLetters get() = missingGlyphs * 10 <= glyphs
 
     init {
         lineSeparator = "\n"
@@ -110,6 +126,7 @@ private class PageReader(private val document: PDDocument) : PDFTextStripper() {
         this.page = page
         glyphs = 0
         unknownGlyphs = 0
+        missingGlyphs = 0
         pictureArea = 0.0
         val out = LimitedWriter()
         writeText(document, out)
@@ -139,6 +156,7 @@ private class PageReader(private val document: PDDocument) : PDFTextStripper() {
 
     override fun showGlyph(matrix: Matrix, font: PDFont, code: Int, displacement: Vector) {
         glyphs++
+        if (!font.isEmbedded) missingGlyphs++
         if (font.toUnicode(code) == null || OLD_HINDI_FONT.containsMatchIn(font.name.orEmpty())) unknownGlyphs++
         super.showGlyph(matrix, font, code, displacement)
     }

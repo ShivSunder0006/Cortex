@@ -74,8 +74,8 @@ sealed interface Part {
 
     data class PageNumber(override val page: Int) : Part
 
-    /** Instead of a text. @param state a name of `PageState` in the parser */
-    data class NoText(override val page: Int, val state: String) : Part
+    /** Why a page has no text, or may have a wrong one. @param state a name of `PageState` in the parser */
+    data class PageNote(override val page: Int, val state: String) : Part
 
     /** @param start position in the whole document, @param gap if a new paragraph follows */
     data class Block(override val page: Int, val start: Int, val text: String, val gap: Boolean) : Part
@@ -87,7 +87,7 @@ fun partsOf(pages: List<Page>, longest: Int = 800): List<Part> = buildList {
     pages.forEachIndexed { i, page ->
         val number = i + 1
         if (pages.size > 1) add(Part.PageNumber(number))
-        if (page.state in setOf("SCAN", "UNREADABLE", "DAMAGED")) add(Part.NoText(number, page.state))
+        if (page.state in setOf("SCAN", "UNREADABLE", "DAMAGED", "RECOGNIZED")) add(Part.PageNote(number, page.state))
         var at = 0
         while (at < page.text.length) {
             val end = cut(page.text, at, longest)

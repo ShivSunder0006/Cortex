@@ -56,9 +56,9 @@ class ScreensTest {
     private val results = SearchResults(
         "stoneware glaze fire", listOf(FoundPassage(hit(1, DocumentKind.PDF, "Kiln operating manual"), marks, 31), FoundPassage(hit(2, DocumentKind.NOTE, long), marks, 1)), false,
     )
-    private val pages = listOf(Page("Glaze firing\n\nLoad the kiln only when all glazes are dry.\n\n$passage\n\n"), Page("", state = "SCAN"), Page("Keep the lid closed.\n\n".repeat(30)))
+    private val pages = listOf(Page("Glaze firing\n\nLoad the kiln only when all glazes are dry.\n\n$passage\n\n"), Page("", state = "SCAN"), Page("Cone 6 is 1222 degrees.\n\n", "ppocrv5-mobile", "RECOGNIZED"), Page("Keep the lid closed.\n\n".repeat(30)))
     private val sentence = pages[0].text.indexOf("For stoneware").let { it until pages[0].text.indexOf(" Earthenware") }
-    private val document = DocumentState(documents[0].copy(pages = 3), partsOf(pages), listOf(sentence, sentence), 0, incomplete = true)
+    private val document = DocumentState(documents[0].copy(pages = 4), partsOf(pages), listOf(sentence, sentence), 0, incomplete = true)
 
     private val home: @Composable (Load<HomeState>, IndexerState) -> Unit = { state, indexer -> HomeScreen(state, indexer, {}, {}, {}, {}) }
     private val library: @Composable (Load<LibraryState>, IndexerState, KindFilter) -> Unit =
@@ -77,6 +77,8 @@ class ScreensTest {
     )
     private val installed = InstalledPack(pack, emptyMap(), 820)
     private val core = PackView("core", pack, null, waiting = false, failure = null, fit = Fit.GOOD)
+    private val readerPack = Pack("reader", 1, "PP-OCRv5: Apache-2.0", "", 0, 0, 1, 5000, listOf(PackFile("lines", "b", 10_253_000, "b".repeat(64))), "")
+    private val reader = PackView("reader", readerPack, null, waiting = false, failure = null, fit = Fit.LITTLE_MEMORY)
     private val models: @Composable (ModelsState?, PackWork, Models.Busy?) -> Unit =
         { state, work, busy -> ModelsScreen(state?.let { Load.Ready(it) } ?: Load.Loading, work, busy, {}, {}, {}, {}, {}, {}) }
 
@@ -134,6 +136,8 @@ class ScreensTest {
         "models-update-failed" to {
             models(ModelsState(listOf(core.copy(offered = pack.copy(version = 2), installed = installed, failure = PackFailure.WRONG_CONTENT)), true, true))
         },
+        "models-reader" to { models(ModelsState(listOf(core.copy(installed = installed), reader), true, true)) },
+        "models-reader-installed" to { models(ModelsState(listOf(reader.copy(installed = InstalledPack(readerPack, emptyMap(), 1_300))), true, true)) },
         "models-loading" to { models(null) },
     )
 
@@ -193,14 +197,14 @@ class ScreensTest {
 
     @Test
     fun theHeaderShowsThePageThatIsVisible() {
-        val last = pages[0].text.length + pages[2].text.length - 30
+        val last = pages.sumOf { it.text.length } - 30
         rule.setContent { CortexTheme { DocumentScreen(Load.Ready(document.copy(matches = listOf(sentence, last..last + 5))), {}, {}) } }
-        rule.onNodeWithText("Page 1 of 3").assertIsDisplayed()
+        rule.onNodeWithText("Page 1 of 4").assertIsDisplayed()
         rule.onNodeWithContentDescription("Next match").performClick()
-        rule.onNodeWithText("Page 3 of 3").assertIsDisplayed()
+        rule.onNodeWithText("Page 4 of 4").assertIsDisplayed()
         rule.onNodeWithText("Match 2 of 2").assertIsDisplayed()
         rule.onNodeWithContentDescription("Next match").performClick()
-        rule.onNodeWithText("Page 1 of 3").assertIsDisplayed()
+        rule.onNodeWithText("Page 1 of 4").assertIsDisplayed()
     }
 
     @Test fun light() = checkAll(dark = false, scale = 1f)

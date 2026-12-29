@@ -25,8 +25,12 @@ import java.io.IOException
 import java.io.InputStream
 import kotlin.coroutines.CoroutineContext
 
-/** Reads imported files in a process of their own, one at a time. A file can end that process, but not the app. */
-class DocumentParser(context: Context) {
+/**
+ * Reads imported files in a process of their own, one at a time. A file can end that process, but not the app.
+ *
+ * @param models the files of the reader pack by their role, or null if pages that are pictures cannot be read
+ */
+class DocumentParser(context: Context, private val models: () -> Map<String, File>? = { null }) {
     private val context = context.applicationContext
 
     /** Reads a whole document at once, for small ones. */
@@ -34,7 +38,7 @@ class DocumentParser(context: Context) {
 
     internal suspend fun parse(file: File, kind: FileKind, pageMillis: Long): ParseResult {
         val pages = mutableListOf<ParsedPage>()
-        val failure = read(file, kind, 0, pageMillis, pages::add)
+        val failure = read(file, kind, 0, 0, pageMillis, pages::add)
         return if (failure == null) ParseResult.Success(cleanPages(pages, kind)) else ParseResult.Failure(failure)
     }
 
@@ -44,15 +48,20 @@ class DocumentParser(context: Context) {
      * @param file a file of this app, not one that somebody else can still change
      * @param skip how many pages at the beginning are already known
      * @param onPage may throw, which ends the reading
+     * @param readFrom pages before this one are not read as pictures, counted from 0
      * @return null if everything was read
      */
-    suspend fun read(file: File, kind: FileKind, skip: Int, onPage: (ParsedPage) -> Unit): ParseFailure? =
-        read(file, kind, skip, Limits.PAGE_MILLIS, onPage)
+    suspend fun read(file: File, kind: FileKind, skip: Int, readFrom: Int = 0, onPage: (ParsedPage) -> Unit): ParseFailure? =
+        read(file, kind, skip, readFrom, Limits.PAGE_MILLIS, onPage)
+
+    /** If this phone can read pages that are pictures now. */
+    val readsPictures get() = models()?.keys?.containsAll(PictureReader.ROLES) == true
 
     private suspend fun read(
         file: File,
         kind: FileKind,
         skip: Int,
+        readFrom: Int,
         pageMillis: Long,
         onPage: (ParsedPage) -> Unit,
     ): ParseFailure? = withContext(Dispatchers.IO) {
@@ -60,7 +69,7 @@ class DocumentParser(context: Context) {
         when {
             file.length() > limit -> ParseFailure.TOO_LARGE
             file.length() == 0L -> ParseFailure.NOT_TEXT
-            else -> oneAtATime.withLock { inOwnProcess(file, kind, skip, pageMillis, onPage) }
+            else -> oneAtATime.withLock { inOwnProcess(file, kind, skip, readFrom, pageMillis, onPage) }
         }
     }
 
@@ -68,6 +77,7 @@ class DocumentParser(context: Context) {
         file: File,
         kind: FileKind,
         skip: Int,
+        readFrom: Int,
         pageMillis: Long,
         onPage: (ParsedPage) -> Unit,
     ): ParseFailure? {
@@ -83,7 +93,12 @@ class DocumentParser(context: Context) {
                 // Closing our copies right away matters: the pipe only ends when nobody can write to it anymore.
                 toApp.use {
                     ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { input ->
-                        deletedFile().use { overflow -> parser.parse(input, kind.name, overflow, toApp, skip, pageMillis) }
+                        val opened = if (kind == FileKind.PDF) openModels() else emptyArray()
+                        try {
+                            deletedFile().use { overflow -> parser.parse(input, kind.name, overflow, toApp, skip, pageMillis, opened, readFrom) }
+                        } finally {
+                            opened.forEach { it.close() }
+                        }
                     }
                 }
                 receive(fromParser.fileDescriptor, pageMillis, onPage).also { runCatching { parser.exit() } }
@@ -93,6 +108,21 @@ class DocumentParser(context: Context) {
         } finally {
             withContext(NonCancellable) { connection.end() }
         }
+    }
+
+    /** @return nothing if the pack is not there, or was removed just now */
+    private fun openModels(): Array<ParcelFileDescriptor> {
+        val files = models() ?: return emptyArray()
+        val opened = mutableListOf<ParcelFileDescriptor>()
+        try {
+            for (role in PictureReader.ROLES) {
+                opened += ParcelFileDescriptor.open(files[role] ?: throw IOException(role), ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+        } catch (e: IOException) {
+            opened.forEach { it.close() }
+            return emptyArray()
+        }
+        return opened.toTypedArray()
     }
 
     private suspend fun receive(pipe: FileDescriptor, pageMillis: Long, onPage: (ParsedPage) -> Unit): ParseFailure? {
