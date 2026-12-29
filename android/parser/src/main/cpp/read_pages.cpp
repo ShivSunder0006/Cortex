@@ -2,6 +2,7 @@
 //   read_pages MODELS IMAGE.ppm...   writes IMAGE.ppm.lines (input of layout_main.cpp) and IMAGE.ppm.txt
 // See docs/adr/0014-ncnn-for-scanned-pages.md. The app does not contain it yet.
 #include <net.h>
+#include <cpu.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -20,6 +21,8 @@ static ncnn::PoolAllocator blobs, work;
 static void empty_pools() { blobs.clear(); work.clear(); }
 static void load(ncnn::Net& n, const string& p) {
     n.opt.num_threads = 4; n.opt.blob_allocator = &blobs; n.opt.workspace_allocator = &work;
+    // Older processors cannot calculate in half precision. There bf16 made a page 1.7 times as fast and saved 120 MB (Moto G Play 2021).
+    n.opt.use_bf16_storage = !ncnn::cpu_support_arm_asimdhp();
     if (n.load_param((p + ".ncnn.param").c_str()) || n.load_model((p + ".ncnn.bin").c_str())) { printf("cannot load %s\n", p.c_str()); exit(1); }
 }
 static vector<Line> lines(ncnn::Net& det, const unsigned char* img, int w, int h) {
@@ -88,14 +91,16 @@ static Picture turned(const Picture& p, int quarters) {  // clockwise
     return q;
 }
 // The English reader skips Hindi letters and is then very sure of the few digits that are left, so the number of letters counts too.
-static Text surer(Reader* r, const Picture& p, const Line& b) {
-    auto e = read(r[0], p.px.data(), p.w, p.h, b), f = read(r[1], p.px.data(), p.w, p.h, b); bool en = e.sure * e.n > f.sure * f.n;
+static Text surer(Reader* r, const Picture& p, const Line& b, const Text* first = nullptr) {  // first: what t.reader has read already
+    auto ask = [&](int i) { return first && first->reader == i ? *first : read(r[i], p.px.data(), p.w, p.h, b); };
+    auto e = ask(0), f = ask(1); bool en = e.sure * e.n > f.sure * f.n;
     Text t = en ? e : f; t.reader = en ? 0 : 1; return t;
 }
 // Once the page is known to use one script, only its reader is asked. Unless it is unsure or finds few letters for the length of the line.
 static string one(Reader* r, const Picture& p, const Line& b, int reader) {
-    if (reader >= 0) { Text t = read(r[reader], p.px.data(), p.w, p.h, b); if (t.sure >= .9f && t.n >= .8f * b.w / b.h) return t.s; }
-    return surer(r, p, b).s;
+    if (reader < 0) return surer(r, p, b).s;
+    Text t = read(r[reader], p.px.data(), p.w, p.h, b); t.reader = reader;
+    return t.sure >= .9f && t.n >= .8f * b.w / b.h ? t.s : surer(r, p, b, &t).s;
 }
 // Lines are small, so four cores with a line each are faster than four cores on one line. The engine uses one thread inside.
 template <class F> static void each_core(int n, F work) {
@@ -104,16 +109,17 @@ template <class F> static void each_core(int n, F work) {
 }
 // How well lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not enough, because the
 // reader can be sure of nonsense. Both readers are asked here: with one of them, two test pages came out upside down.
-// The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Twelve at a time are read until
-// one way is clearly better: on crowded pages the first twelve can all be unreadable.
+// The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Four at a time are read until
+// one way is clearly better: on crowded pages the first ones can all be unreadable.
 // If 90% speaks for one reader, the rest of the page is left to it.
-struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); } };
+struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; bool clear() const { return max(up, down) >= 20 && max(up, down) >= 3 * min(up, down); }
+    float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); } };
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
 static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w * y.h > y.w * x.h; }); Look a;
     int all = min<size_t>(48, b.size());
-    for (int from = 0; from < all && (max(a.up, a.down) < 40 || max(a.up, a.down) < 2 * min(a.up, a.down)); from += 12) {
-        int to = min(from + 12, all); a.up_text.resize(to); a.down_text.resize(to);
+    for (int from = 0; from < all && !a.clear(); from += 4) {
+        int to = min(from + 4, all); a.up_text.resize(to); a.down_text.resize(to);
         each_core(2 * (to - from), [&](int k) {
             int i = from + k / 2; Line l = b[i]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
             (k % 2 ? a.down_text : a.up_text)[i] = surer(r, p, l);
@@ -124,14 +130,15 @@ static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     int most = votes[1] > votes[0]; if (votes[most] > 0 && votes[most] >= .9f * (votes[0] + votes[1])) a.reader = most;
     return a;
 }
-// A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side.
+// A page on its side has tall boxes, but folds and shadows make some too. So a page with many of them is also tried on its side,
+// unless it is clear already: lines on their side are nonsense both ways up.
 // The two can have read a different number of lines, so the mean of a line decides. The lines that were read here keep their text.
 static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b, int& reader) {
     int flat = 0, tall = 0, quarters = 0; for (auto& l : b) if (l.h > 2 * l.w) tall++; else if (l.w > 2 * l.h) flat++;
     Look a = look(r, p, b);
-    if (3 * tall > flat) {
+    if (!a.clear() && 3 * tall > flat) {
         Picture q = turned(p, 1); auto c = lines(det, q.px.data(), q.w, q.h); Look s = look(r, q, c);
-        if (s.mean() > a.mean()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
+        if (s.clear() || s.mean() > a.mean()) { p = std::move(q); b = std::move(c); a = std::move(s); quarters = 1; }
     }
     bool over = a.down > a.up;
     if (over) { p = turned(p, 2); quarters += 2; for (auto& l : b) l.cx = p.w - l.cx, l.cy = p.h - l.cy; }
