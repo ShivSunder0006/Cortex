@@ -19,10 +19,12 @@ struct Reader { ncnn::Net net; vector<string> chars; };
 // after the search for lines and after each page, which needs 200 MB and is as fast.
 static ncnn::PoolAllocator blobs, work;
 static void empty_pools() { blobs.clear(); work.clear(); }
+// Older processors cannot calculate in half precision. There bf16 made a page 1.7 times as fast and saved 120 MB (Moto G Play 2021), and
+// eight cores saved another 5%. Faster phones get too hot with more than four.
+static const bool old_cpu = !ncnn::cpu_support_arm_asimdhp();
+static const int cores = old_cpu ? min(8, ncnn::get_cpu_count()) : 4;
 static void load(ncnn::Net& n, const string& p) {
-    n.opt.num_threads = 4; n.opt.blob_allocator = &blobs; n.opt.workspace_allocator = &work;
-    // Older processors cannot calculate in half precision. There bf16 made a page 1.7 times as fast and saved 120 MB (Moto G Play 2021).
-    n.opt.use_bf16_storage = !ncnn::cpu_support_arm_asimdhp();
+    n.opt.num_threads = cores; n.opt.use_bf16_storage = old_cpu; n.opt.blob_allocator = &blobs; n.opt.workspace_allocator = &work;
     if (n.load_param((p + ".ncnn.param").c_str()) || n.load_model((p + ".ncnn.bin").c_str())) { printf("cannot load %s\n", p.c_str()); exit(1); }
 }
 static vector<Line> lines(ncnn::Net& det, const unsigned char* img, int w, int h) {
@@ -96,30 +98,35 @@ static Text surer(Reader* r, const Picture& p, const Line& b, const Text* first 
     auto e = ask(0), f = ask(1); bool en = e.sure * e.n > f.sure * f.n;
     Text t = en ? e : f; t.reader = en ? 0 : 1; return t;
 }
-// Once the page is known to use one script, only its reader is asked. Unless it is unsure or finds few letters for the length of the line.
+// Once the page is known to use one script, the other reader is asked only if the first is unsure or finds few letters for the length of the line.
 static string one(Reader* r, const Picture& p, const Line& b, int reader) {
     if (reader < 0) return surer(r, p, b).s;
     Text t = read(r[reader], p.px.data(), p.w, p.h, b); t.reader = reader;
-    return t.sure >= .9f && t.n >= .8f * b.w / b.h ? t.s : surer(r, p, b, &t).s;
+    return t.sure >= .7f && t.n >= .8f * b.w / b.h ? t.s : surer(r, p, b, &t).s;
 }
-// Lines are small, so four cores with a line each are faster than four cores on one line. The engine uses one thread inside.
+// Lines are small, so cores with a line each are faster than all cores on one line. The engine uses one thread inside.
 template <class F> static void each_core(int n, F work) {
-#pragma omp parallel for schedule(dynamic) num_threads(4)
+#pragma omp parallel for schedule(dynamic) num_threads(cores)
     for (int i = 0; i < n; i++) work(i);
 }
 // How well lines can be read as they are and upside down. More letters count, and surer ones. How sure alone is not enough, because the
 // reader can be sure of nonsense. Both readers are asked here: with one of them, two test pages came out upside down.
-// The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Four at a time are read until
+// The most line-like boxes come first, because the widest ones are often several lines in one, or a fold. Two at a time are read until
 // one way is clearly better: on crowded pages the first ones can all be unreadable.
-// If 90% speaks for one reader, the rest of the page is left to it.
-struct Look { float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text; bool clear() const { return max(up, down) >= 20 && max(up, down) >= 3 * min(up, down); }
-    float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); } };
+// If 90% speaks for one reader, it is asked first for the rest of the page. Otherwise both are asked for every line: where the scripts are
+// mixed within a line, the English reader leaves out the Hindi words and is still sure.
+struct Look {
+    float up = 0, down = 0; int reader = -1; vector<Text> up_text, down_text;
+    // A lead counts more than a ratio: upside down English often reads as letters too. Chosen on 168 photos, 18 to 25 do equally well.
+    bool clear() const { return abs(up - down) >= 25 && max(up, down) >= 1.5f * min(up, down); }
+    float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); }
+};
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
 static Look look(Reader* r, const Picture& p, vector<Line>& b) {
     sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w * y.h > y.w * x.h; }); Look a;
     int all = min<size_t>(48, b.size());
-    for (int from = 0; from < all && !a.clear(); from += 4) {
-        int to = min(from + 4, all); a.up_text.resize(to); a.down_text.resize(to);
+    for (int from = 0; from < all && !a.clear(); from += 2) {
+        int to = min(from + 2, all); a.up_text.resize(to); a.down_text.resize(to);
         each_core(2 * (to - from), [&](int k) {
             int i = from + k / 2; Line l = b[i]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
             (k % 2 ? a.down_text : a.up_text)[i] = surer(r, p, l);

@@ -36,6 +36,25 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 - **The slowest page is a full newspaper page.** On it, reading the many lines takes the time.
 - **Heat is not the reason.** The battery stayed below 30 °C, and all passes took the same time.
 
+### Second run on these phones, after the first speed changes
+
+**Still not passed: too slow on both.** The compact number format bf16 works well, but the shorter direction check of commit 75c0595 did harm.
+Raw numbers: [3 GB](motorola-moto-g-play-2021-second.json), [4 GB](motorola-moto-g-play-2024-second.json).
+
+| | Allowed | 3 GB phone | Allowed | 4 GB phone |
+|---|---:|---:|---:|---:|
+| Clean scans and photos: questions lost | 2 and 8 of 40 | none and 1 | 2 and 8 of 40 | none and 1 |
+| Peak memory | 400 MB | 195 MB | 400 MB | 209 MB |
+| Seconds per page, middle | | 8.4 | | 5.9 |
+| **Seconds per page, 95% of the pages** | 20 | **29.2** | 15 | **20.5** |
+| Slowest page | 30 s | **33.3 s** | 30 s | 23.4 s |
+
+- **What went wrong:** the check stopped only when one way up scored three times the other. English upside down often reads as letters too, so on some pages
+  it never stopped, read all 48 lines and tried the page on its side as well.
+- **Changed since, not yet run on these phones:** it now stops at a lead of 25 points. That rule was chosen on the 168 photos of the earlier tests, where it turns every page
+  the right way.
+- **A shortcut that was dropped:** asking only one reader on pages without a clear script lost the Hindi words inside English lines on a practice page.
+
 ## Fourth run, after the fix for pages turned the wrong way
 
 **Passed.** All 56 new photos were turned the right way, the program before turned one wrongly. All limits still hold.
