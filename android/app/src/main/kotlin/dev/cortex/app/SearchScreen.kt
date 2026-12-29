@@ -30,10 +30,10 @@ import dev.cortex.data.SearchHit
 data class SearchResults(val question: String, val hits: List<FoundPassage>, val libraryEmpty: Boolean)
 
 /** @param page where the best sentence is */
-data class FoundPassage(val hit: SearchHit, val marks: List<IntRange>, val page: Int)
+data class FoundPassage(val hit: SearchHit, val marks: List<IntRange>, val page: Int, val fromPicture: Boolean = false)
 
 /** @param page where the answer is */
-data class ShownAnswer(val answer: Answer, val page: Int)
+data class ShownAnswer(val answer: Answer, val page: Int, val fromPicture: Boolean = false)
 
 sealed interface AnswerState {
     /** Nothing to say: no model is installed, or it was no question. */
@@ -161,11 +161,16 @@ private fun AnswerCard(shown: ShownAnswer, onClick: () -> Unit) {
                 Text(titleOf(hit.title), style = MaterialTheme.typography.titleSmall)
                 // The date always, because two answers often differ by their age.
                 val day = date(LocalContext.current, hit.capturedAt)
-                Quiet("${if (hit.kind == DocumentKind.PDF) stringResource(R.string.document_page, shown.page) else stringResource(hit.kind.label())}, $day")
+                Quiet("${if (hit.kind == DocumentKind.PDF) pageLabel(shown.page, shown.fromPicture) else stringResource(hit.kind.label())}, $day")
             }
         }
     }
 }
+
+/** Text from a picture can contain mistakes that look right, so it is always marked. */
+@Composable
+private fun pageLabel(page: Int, fromPicture: Boolean) =
+    stringResource(if (fromPicture) R.string.document_page_picture else R.string.document_page, page)
 
 @Composable
 private fun PassageRow(found: FoundPassage, onClick: () -> Unit) {
@@ -175,7 +180,7 @@ private fun PassageRow(found: FoundPassage, onClick: () -> Unit) {
         Column(Modifier.padding(vertical = 14.dp), Arrangement.spacedBy(6.dp)) {
             Text(titleOf(hit.title), style = MaterialTheme.typography.titleSmall)
             Quiet(
-                if (hit.kind == DocumentKind.PDF) stringResource(R.string.document_page, found.page)
+                if (hit.kind == DocumentKind.PDF) pageLabel(found.page, found.fromPicture)
                 else "${stringResource(hit.kind.label())}, ${date(LocalContext.current, hit.capturedAt)}",
             )
             Text(marked(snippet.text, snippet.marks, LocalMark.current), style = MaterialTheme.typography.bodyMedium)

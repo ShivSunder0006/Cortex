@@ -71,7 +71,7 @@ class PackManager(
     private val network: () -> NetworkState = { networkState(context) },
     private val appVersion: Int = Int.MAX_VALUE,
     private val reserveBytes: Long = Phone.RESERVE_BYTES,
-    private val onActive: () -> Unit = {},
+    private val onActive: (id: String) -> Unit = {},
 ) {
     private val files = PackFiles(folder)
     private val downloader = baseUrl?.let(::Downloader)
@@ -279,7 +279,7 @@ class PackManager(
         }
         table.activate(pack.id, pack.version, speed)
         tidy()
-        onActive()
+        onActive(pack.id)
     }
 
     /** Installs from one file that holds the signed list and the models, without a network. */

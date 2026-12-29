@@ -66,6 +66,26 @@ class ReaderTest {
         assertEquals(List(3) { "RECOGNIZED" to "ppocrv5-mobile" }, import(files))
     }
 
+    @Test
+    fun aScanFromBeforeThePackIsReadLater() = runBlocking {
+        val file = File(context.cacheDir, "reader.db")
+        SQLiteDatabase.deleteDatabase(file)
+        File("${file.path}-files").deleteRecursively()
+        var installed: InstalledPack? = null
+        val indexing = Indexing(context, file, { null }, { null }) { installed }
+        val database = indexing.database
+        database.jobs.enqueue("scan", DocumentKind.PDF, 5, "scan", database.jobs.newFile().apply { writeScan(this, 1) })
+        assertTrue(indexing.indexer.run())
+        val before = database.library.documents().single()
+        assertEquals(1, before.pagesWithoutText)
+        installed = InstalledPack(pack, files, 0)
+        database.jobs.readPicturesAgain()
+        assertTrue(indexing.indexer.run())
+        assertEquals(before.copy(pagesWithoutText = 0), database.library.documents().single())
+        assertEquals(before.id, database.search.find("kiln").first().documentId)
+        database.close()
+    }
+
     /** This one loads, but finds nothing to give back, which ends the process at the first page. */
     private fun crashing() = files + ("lines" to File(folder, "crash").apply { writeText("7767517\n1 1\nInput in0 0 1 in0\n") })
 

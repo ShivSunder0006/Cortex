@@ -197,7 +197,8 @@ private fun Search(indexing: Indexing, onBack: () -> Unit, onOpen: (Route) -> Un
             question.trim(),
             hits.map { hit ->
                 val found = marks[hit.chunkId].orEmpty()
-                FoundPassage(hit, found, database.library.pageAt(hit.documentId, hit.start + bestSentence(hit.text, found).first))
+                val page = database.library.pageAt(hit.documentId, hit.start + bestSentence(hit.text, found).first)
+                FoundPassage(hit, found, page, database.library.pageState(hit.documentId, page) == "RECOGNIZED")
             },
             libraryEmpty = hits.isEmpty() && database.library.recentlyAdded(1).isEmpty(),
         )
@@ -228,7 +229,11 @@ private fun answers(indexing: Indexing, results: SearchResults?): AnswerState {
             val found = indexing.answers.answer(question, read)
             value = if (found.isEmpty()) AnswerState.NotFound else AnswerState.Found(
                 withContext(Dispatchers.IO) {
-                    found.map { ShownAnswer(it, indexing.database.library.pageAt(it.hit.documentId, it.place?.first ?: it.hit.start)) }
+                    val library = indexing.database.library
+                    found.map {
+                        val page = library.pageAt(it.hit.documentId, it.place?.first ?: it.hit.start)
+                        ShownAnswer(it, page, library.pageState(it.hit.documentId, page) == "RECOGNIZED")
+                    }
                 },
             )
         }

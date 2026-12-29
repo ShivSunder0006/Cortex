@@ -84,6 +84,7 @@
     <string name="search_clear">Clear the question</string>
 
     <string name="document_page">Page %d</string>
+    <string name="document_page_picture">Page %d, read from a picture</string>
     <string name="document_page_of">Page %1$d of %2$d</string>
     <string name="document_match">Match %1$d of %2$d</string>
     <string name="document_previous">Previous match</string>
@@ -138,7 +139,7 @@
     <string name="models_from_file_about">For a phone without a network. The file name ends in .cortexpack.</string>
     <string name="models_importing">Reading the file…</string>
     <string name="models_core_about">English. Finds passages by meaning and marks the answer in them.</string>
-    <string name="models_reader_about">English and Hindi. Reads scanned pages in PDFs that you add from now on.</string>
+    <string name="models_reader_about">English and Hindi. Reads scanned pages in PDFs, also in those you already have.</string>
     <string name="models_license">License: %s</string>
     <string name="models_download">Download, %s</string>
     <string name="models_update">Update, %s</string>

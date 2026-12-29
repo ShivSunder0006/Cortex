@@ -28,8 +28,8 @@ class CortexApplication : Application(), PackHost {
             { pack, files -> checkOf(pack.id).run(pack, files) },
             packFolder,
             appVersion = BuildConfig.VERSION_CODE,
-            // Documents that are already here now get their vectors.
-            onActive = { Indexing.get(this).start() },
+            // Documents that are already here now get their vectors, or the text of their pictures.
+            onActive = { id -> Indexing.get(this).run { if (id == "reader") readPicturesAgain() else start() } },
         )
     }
     val models by lazy { Models(this) }

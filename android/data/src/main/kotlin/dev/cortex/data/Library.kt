@@ -75,9 +75,10 @@ class Library internal constructor(private val database: CortexDatabase, private
     /** Saves a document. Keyword search finds it right away, vector search after [addVectors]. */
     fun add(document: NewDocument, chunks: List<Chunk>): Long = database.write { db -> insert(db, document, chunks) }
 
-    internal fun insert(db: SQLiteConnection, document: NewDocument, chunks: List<Chunk>): Long {
+    /** @param oldId the number it had before, if it was read again */
+    internal fun insert(db: SQLiteConnection, document: NewDocument, chunks: List<Chunk>, oldId: Long? = null): Long {
         val id = db.long(
-            "INSERT INTO document(title, kind, captured_at, content_hash, chunker_version) VALUES (?, ?, ?, ?, ?) RETURNING id",
+            "INSERT INTO document(id, title, kind, captured_at, content_hash, chunker_version) VALUES (${oldId ?: "NULL"}, ?, ?, ?, ?, ?) RETURNING id",
             document.title, document.kind.id, document.capturedAt, document.contentHash, Chunker.VERSION,
         )
         val pageStarts = document.pages.runningFold(0) { at, page -> at + page.text.length }.dropLast(1)
@@ -130,6 +131,11 @@ class Library internal constructor(private val database: CortexDatabase, private
         }
     }
 
+    /** @param number starts at 1. @return a name of `PageState` in the parser, or null if there is no such page */
+    fun pageState(documentId: Long, number: Int): String? = database.read { db ->
+        db.query("SELECT state FROM page WHERE document_id = ? AND number = ?", documentId, number) { it.getText(0) }.firstOrNull()
+    }
+
     fun pages(documentId: Long): List<Page> = database.read { db ->
         db.query("SELECT text, read_by, state FROM page WHERE document_id = ? ORDER BY number", documentId) {
             Page(it.getText(0), it.getText(1), it.getText(2))
@@ -155,14 +161,20 @@ class Library internal constructor(private val database: CortexDatabase, private
      */
     fun delete(documentId: Long) {
         val original = originalFile(documentId)
-        database.write { db -> deleteRows(db, documentId) }
+        database.write { db ->
+            // It may be waiting to be read again.
+            val job = "SELECT id FROM index_job WHERE content_hash = (SELECT content_hash FROM document WHERE id = ?)"
+            db.run("DELETE FROM job_page WHERE job_id IN ($job)", documentId)
+            db.run("DELETE FROM index_job WHERE id IN ($job)", documentId)
+            deleteRows(db, documentId)
+        }
         afterStep("rows")
         database.emptyLog()
         afterStep("log")
         check(original.delete() || !original.exists()) { "Could not delete the file of document $documentId" }
     }
 
-    private fun deleteRows(db: SQLiteConnection, documentId: Long) {
+    internal fun deleteRows(db: SQLiteConnection, documentId: Long) {
         // The keyword index does not hold the text itself. It needs it once more to remove the right entries.
         db.run(
             "INSERT INTO chunk_fts(chunk_fts, rowid, search_text) SELECT 'delete', id, search_text FROM chunk WHERE document_id = ?",

@@ -54,7 +54,7 @@ class ScreensTest {
     private fun hit(id: Long, kind: DocumentKind, title: String) = SearchHit(id, id, title, kind, day, 31, 0, "", passage, 1.0)
     private val marks = listOf("stoneware", "glazes", "fire").map { word -> passage.indexOf(word).let { it until it + word.length } }
     private val results = SearchResults(
-        "stoneware glaze fire", listOf(FoundPassage(hit(1, DocumentKind.PDF, "Kiln operating manual"), marks, 31), FoundPassage(hit(2, DocumentKind.NOTE, long), marks, 1)), false,
+        "stoneware glaze fire", listOf(FoundPassage(hit(1, DocumentKind.PDF, "Kiln operating manual"), marks, 31, fromPicture = true), FoundPassage(hit(2, DocumentKind.NOTE, long), marks, 1)), false,
     )
     private val pages = listOf(Page("Glaze firing\n\nLoad the kiln only when all glazes are dry.\n\n$passage\n\n"), Page("", state = "SCAN"), Page("Cone 6 is 1222 degrees.\n\n", "ppocrv5-mobile", "RECOGNIZED"), Page("Keep the lid closed.\n\n".repeat(30)))
     private val sentence = pages[0].text.indexOf("For stoneware").let { it until pages[0].text.indexOf(" Earthenware") }
@@ -69,7 +69,7 @@ class ScreensTest {
     private fun search(question: String, state: Load<SearchResults?>, answers: AnswerState) =
         SearchScreen(question, {}, state, KindFilter.ALL, {}, TimeFilter.ANY, {}, {}, answers, {}, {})
 
-    private val answer = ShownAnswer(Answer("1,240 °C", hit(1, DocumentKind.PDF, "Kiln operating manual"), 0..7), 31)
+    private val answer = ShownAnswer(Answer("1,240 °C", hit(1, DocumentKind.PDF, "Kiln operating manual"), 0..7), 31, fromPicture = true)
     private val older = ShownAnswer(Answer("about 1,220 °C, measured with the old cone in the middle of the kiln", hit(2, DocumentKind.NOTE, long), null), 1)
 
     private val pack = Pack(

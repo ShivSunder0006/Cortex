@@ -35,6 +35,58 @@ class JobsTest {
         assertEquals(emptyList<IndexJob>(), jobs.list())
     }
 
+    /** A PDF whose second page is a picture, already in the library. */
+    private fun scan(database: CortexDatabase, content: String = "scan"): Long {
+        val job = database.jobs.enqueue(content, DocumentKind.PDF, 5, content, database.jobs.newFile().apply { writeText(content) }) as Enqueued.New
+        val pages = listOf(Page("glaze ", "pdf"), Page("", "pdf", "SCAN"))
+        return database.jobs.finish(job.jobId, NewDocument(content, DocumentKind.PDF, 5, content, pages), whole("glaze "))!!
+    }
+
+    @Test
+    fun aPictureIsReadAgain() = CortexDatabase.open(emptyFile()).use { database ->
+        val jobs = database.jobs
+        val id = scan(database)
+        val later = scan(database, "later")
+        val note = NewDocument("Note", DocumentKind.NOTE, 5, "note", listOf(Page("clay")))
+        database.library.add(note, whole("clay"))
+        jobs.readPicturesAgain()
+        jobs.readPicturesAgain()
+        assertEquals("Only PDFs with pictures, and only once", listOf("scan", "later"), jobs.list().map { it.title })
+        assertEquals("The old version is still there", 1, database.search.find("glaze").count { it.documentId == id })
+
+        val better = listOf(Page("glaze ", "pdf"), Page("kiln", "ppocrv5-mobile", "RECOGNIZED"))
+        val again = jobs.finish(jobs.next()!!.id, NewDocument("scan", DocumentKind.PDF, 5, "scan", better), whole("glaze kiln"))
+        assertEquals("It keeps its number", id, again)
+        assertEquals(better, database.library.pages(id))
+        assertEquals(listOf("SCAN", "RECOGNIZED", null), listOf(database.library.pageState(later, 2), database.library.pageState(id, 2), database.library.pageState(id, 3)))
+        assertEquals(listOf(id), database.search.find("kiln").map { it.documentId })
+        assertEquals("Nothing is there twice", 1, database.search.find("glaze").count { it.documentId == id })
+        assertEquals("scan", database.library.originalFile(id).readText())
+        assertEquals(3, database.library.documents().size)
+    }
+
+    @Test
+    fun aDocumentSurvivesWhenReadingItAgainEndsEarly() = CortexDatabase.open(emptyFile()).use { database ->
+        val jobs = database.jobs
+        val id = scan(database)
+        for (end in listOf<(Long) -> Unit>({ jobs.failed(it, "CRASHED") }, { jobs.remove(it) })) {
+            jobs.readPicturesAgain()
+            val job = jobs.next()!!.id
+            jobs.addPages(job, 0, listOf("glaze " to "TEXT"))
+            end(job)
+            assertEquals(emptyList<IndexJob>(), jobs.list())
+            assertEquals("scan", database.library.originalFile(id).readText())
+            assertEquals(1, database.search.find("glaze").size)
+        }
+        jobs.readPicturesAgain()
+        val job = jobs.next()!!.id
+        jobs.addPages(job, 0, listOf("glaze " to "TEXT"))
+        database.library.delete(id)
+        assertEquals("Deleted while it waited", emptyList<IndexJob>(), jobs.list())
+        assertFalse(jobs.addPages(job, 1, listOf("" to "SCAN")))
+        assertTrue(files(database).isEmpty())
+    }
+
     @Test
     fun pagesAndAttemptsSurviveARestart() {
         val file = emptyFile()

@@ -72,6 +72,12 @@ class Indexing internal constructor(
         }
     }
 
+    /** Call it when a new reader was installed. */
+    fun readPicturesAgain() {
+        database.jobs.readPicturesAgain()
+        start()
+    }
+
     private fun import(block: suspend () -> List<ImportResult>) {
         scope.launch {
             val results = block()

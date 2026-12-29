@@ -490,8 +490,10 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
    - **Tried in the app:** pack downloaded from a local server, then a PDF of three practice pictures added: a photographed receipt, a page upside down with two columns, and a Hindi notice.
      All three were turned right and read.
    - **Size:** the APK grows from 10.29 to 12.75 MB.
-   - **Open:** time and memory in the app on real phones, including drawing the page. Reading documents again that were added before the pack. Turning a page by hand.
-     The warning next to search results and answers. A test with an old Hindi font inside the file.
+   - **Open:** time and memory in the app on real phones, including drawing the page. Turning a page by hand. A test with an old Hindi font inside the file.
+   - **Documents from before the pack, done:** installing the reader puts every PDF with unread pages into the queue again. The old version stays in use until the new one is
+     complete, and if reading fails it simply stays. Tried in the app with a shared scan: three unread pages, all found by search after the pack was installed.
+   - **Search results and answers** say "read from a picture" next to the page number, done.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
 - **Hindi is a limit of search, not only of reading.** The search model and CortexAnswer are English only, so Hindi pages are found

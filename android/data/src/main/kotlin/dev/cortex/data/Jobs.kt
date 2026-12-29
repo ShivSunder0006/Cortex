@@ -1,5 +1,6 @@
 package dev.cortex.data
 
+import androidx.sqlite.SQLiteConnection
 import dev.cortex.retrieval.Chunk
 import java.io.File
 
@@ -91,25 +92,48 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
         true
     }
 
-    /** Turns the job into a document, in one step. Null if somebody removed the job in the meantime. */
+    /**
+     * Puts every PDF with pictures or unknown letters into the queue again. It stays in the library as it is, until [finish]
+     * replaces it.
+     */
+    fun readPicturesAgain() = database.write { db ->
+        db.run(
+            """
+            INSERT OR IGNORE INTO index_job(title, kind, captured_at, content_hash)
+            SELECT title, kind, captured_at, content_hash FROM document
+            WHERE kind = 'pdf' AND id IN (SELECT document_id FROM page WHERE state IN ('SCAN', 'UNREADABLE')) ORDER BY id
+            """,
+        )
+    }
+
+    private fun isInLibrary(db: SQLiteConnection, jobId: Long) = db.long(
+        "SELECT count(*) FROM document WHERE content_hash = (SELECT content_hash FROM index_job WHERE id = ?)", jobId,
+    ) > 0
+
+    /** Turns the job into a document, in one step. If it was read again, it replaces the old version and keeps its number. Null if somebody removed the job in the meantime. */
     fun finish(jobId: Long, document: NewDocument, chunks: List<Chunk>): Long? = database.write { db ->
         if (db.long("SELECT count(*) FROM index_job WHERE id = ?", jobId) == 0L) return@write null
         db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
         db.run("DELETE FROM index_job WHERE id = ?", jobId)
-        database.library.insert(db, document, chunks)
+        val old = db.query("SELECT id FROM document WHERE content_hash = ?", document.contentHash) { it.getLong(0) }.singleOrNull()
+        old?.let { database.library.deleteRows(db, it) }
+        database.library.insert(db, document, chunks, old)
     }
 
+    /** A document that could not be read again stays as it is, so there is nothing to tell. */
     fun failed(jobId: Long, reason: String) = database.write { db ->
         db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
-        db.run("UPDATE index_job SET failure = ? WHERE id = ?", reason, jobId)
+        if (isInLibrary(db, jobId)) db.run("DELETE FROM index_job WHERE id = ?", jobId)
+        else db.run("UPDATE index_job SET failure = ? WHERE id = ?", reason, jobId)
     }
 
     fun retry(jobId: Long) = database.write { it.run("UPDATE index_job SET attempts = 0, failure = NULL WHERE id = ?", jobId) }
 
-    /** Cancels an import and removes all of it, like [Library.delete]. */
+    /** Cancels an import and removes all of it, like [Library.delete]. A document that was to be read again stays. */
     fun remove(jobId: Long) {
         val hash = database.write { db ->
-            val hash = db.query("SELECT content_hash FROM index_job WHERE id = ?", jobId) { it.getText(0) }.singleOrNull()
+            val hash = if (isInLibrary(db, jobId)) null
+            else db.query("SELECT content_hash FROM index_job WHERE id = ?", jobId) { it.getText(0) }.singleOrNull()
             db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
             db.run("DELETE FROM index_job WHERE id = ?", jobId)
             hash
