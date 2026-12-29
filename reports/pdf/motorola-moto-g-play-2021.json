@@ -1,0 +1,2009 @@
+{
+  "finished_at": "2026-12-29T11:39:11+00:00",
+  "git_commit": "a349c7b86c1fb119875eedb4fc4177a8e16b17c5",
+  "config": {
+    "search": "granite-q4.gguf",
+    "limits": {
+      "seconds_p95": 20.0,
+      "seconds_max": 30.0,
+      "memory_mb": 400
+    },
+    "lost_questions": {
+      "scan": 2,
+      "photo": 8
+    }
+  },
+  "corpus_pages": 60,
+  "groups": {
+    "all": {
+      "pages": 40,
+      "questions": 80,
+      "answers_readable": 64,
+      "wrong_letters": 0.38372761151150003,
+      "missing_pieces": 0.36426184715158094,
+      "invented_pieces": 0.23867063531174237,
+      "both": {
+        "hit@1": {
+          "checked": 78,
+          "read": 73
+        },
+        "hit@5": {
+          "checked": 78,
+          "read": 79
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 80,
+          "read": 74
+        },
+        "hit@5": {
+          "checked": 80,
+          "read": 78
+        }
+      }
+    },
+    "capture: photo": {
+      "pages": 20,
+      "questions": 40,
+      "answers_readable": 27,
+      "wrong_letters": 0.45481942351625915,
+      "missing_pieces": 0.45003165635805775,
+      "invented_pieces": 0.28733709886087533,
+      "both": {
+        "hit@1": {
+          "checked": 40,
+          "read": 35
+        },
+        "hit@5": {
+          "checked": 40,
+          "read": 39
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 40,
+          "read": 35
+        },
+        "hit@5": {
+          "checked": 40,
+          "read": 39
+        }
+      }
+    },
+    "capture: scan": {
+      "pages": 20,
+      "questions": 40,
+      "answers_readable": 37,
+      "wrong_letters": 0.2357464460970304,
+      "missing_pieces": 0.185350739066389,
+      "invented_pieces": 0.15766806722689075,
+      "both": {
+        "hit@1": {
+          "checked": 38,
+          "read": 38
+        },
+        "hit@5": {
+          "checked": 38,
+          "read": 40
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 40,
+          "read": 39
+        },
+        "hit@5": {
+          "checked": 40,
+          "read": 39
+        }
+      }
+    },
+    "language: en": {
+      "pages": 18,
+      "questions": 36,
+      "answers_readable": 34,
+      "wrong_letters": 0.38835915253794506,
+      "missing_pieces": 0.3309341220195252,
+      "invented_pieces": 0.21140794669299112,
+      "both": {
+        "hit@1": {
+          "checked": 36,
+          "read": 35
+        },
+        "hit@5": {
+          "checked": 36,
+          "read": 36
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 36,
+          "read": 35
+        },
+        "hit@5": {
+          "checked": 36,
+          "read": 35
+        }
+      }
+    },
+    "language: hi": {
+      "pages": 18,
+      "questions": 36,
+      "answers_readable": 23,
+      "wrong_letters": 0.40520001911771736,
+      "missing_pieces": 0.44976260131408563,
+      "invented_pieces": 0.31035104592450113,
+      "both": {
+        "hit@1": {
+          "checked": 36,
+          "read": 31
+        },
+        "hit@5": {
+          "checked": 36,
+          "read": 35
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 36,
+          "read": 31
+        },
+        "hit@5": {
+          "checked": 36,
+          "read": 35
+        }
+      }
+    },
+    "language: mix": {
+      "pages": 4,
+      "questions": 8,
+      "answers_readable": 7,
+      "wrong_letters": 0.017533606078316773,
+      "missing_pieces": 0.06371681415929209,
+      "invented_pieces": 0.0547945205479452,
+      "both": {
+        "hit@1": {
+          "checked": 6,
+          "read": 7
+        },
+        "hit@5": {
+          "checked": 6,
+          "read": 8
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 8,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 8
+        }
+      }
+    },
+    "use: articles": {
+      "pages": 1,
+      "questions": 2,
+      "answers_readable": 1,
+      "wrong_letters": 0.013008130081300813,
+      "missing_pieces": 0.057283142389525366,
+      "invented_pieces": 0.04950495049504955,
+      "both": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      }
+    },
+    "use: book": {
+      "pages": 5,
+      "questions": 10,
+      "answers_readable": 8,
+      "wrong_letters": 0.3418113457923256,
+      "missing_pieces": 0.5458273301562673,
+      "invented_pieces": 0.34105161601543654,
+      "both": {
+        "hit@1": {
+          "checked": 10,
+          "read": 9
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 10,
+          "read": 9
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      }
+    },
+    "use: exampaper": {
+      "pages": 4,
+      "questions": 8,
+      "answers_readable": 5,
+      "wrong_letters": 0.4043669955910141,
+      "missing_pieces": 0.27701706340846854,
+      "invented_pieces": 0.22702702702702704,
+      "both": {
+        "hit@1": {
+          "checked": 8,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 8
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 8,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 8
+        }
+      }
+    },
+    "use: financialpaper": {
+      "pages": 1,
+      "questions": 2,
+      "answers_readable": 2,
+      "wrong_letters": 0.5043746783324755,
+      "missing_pieces": 0.4574961360123647,
+      "invented_pieces": 0.17314487632508835,
+      "both": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      }
+    },
+    "use: magazine": {
+      "pages": 5,
+      "questions": 10,
+      "answers_readable": 8,
+      "wrong_letters": 0.40878721859114014,
+      "missing_pieces": 0.33898181818181816,
+      "invented_pieces": 0.2893666927286943,
+      "both": {
+        "hit@1": {
+          "checked": 10,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 10,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 9
+        }
+      }
+    },
+    "use: newspaper": {
+      "pages": 2,
+      "questions": 4,
+      "answers_readable": 3,
+      "wrong_letters": 0.4755386565272497,
+      "missing_pieces": 0.36881502156812995,
+      "invented_pieces": 0.1903986981285598,
+      "both": {
+        "hit@1": {
+          "checked": 4,
+          "read": 4
+        },
+        "hit@5": {
+          "checked": 4,
+          "read": 4
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 4,
+          "read": 4
+        },
+        "hit@5": {
+          "checked": 4,
+          "read": 4
+        }
+      }
+    },
+    "use: notes": {
+      "pages": 5,
+      "questions": 10,
+      "answers_readable": 10,
+      "wrong_letters": 0.006379585326953748,
+      "missing_pieces": 0.02853697749196138,
+      "invented_pieces": 0.025010084711577285,
+      "both": {
+        "hit@1": {
+          "checked": 9,
+          "read": 10
+        },
+        "hit@5": {
+          "checked": 9,
+          "read": 10
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 10,
+          "read": 10
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      }
+    },
+    "use: paper": {
+      "pages": 1,
+      "questions": 2,
+      "answers_readable": 2,
+      "wrong_letters": 0.3670912078882498,
+      "missing_pieces": 0.3846628289473685,
+      "invented_pieces": 0.1369665513264129,
+      "both": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      }
+    },
+    "use: report": {
+      "pages": 1,
+      "questions": 2,
+      "answers_readable": 2,
+      "wrong_letters": 0.6775210084033614,
+      "missing_pieces": 0.039029535864978926,
+      "invented_pieces": 0.4259609325771897,
+      "both": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      }
+    },
+    "use: slide": {
+      "pages": 1,
+      "questions": 2,
+      "answers_readable": 1,
+      "wrong_letters": 0.35585585585585583,
+      "missing_pieces": 0.48191681735985537,
+      "invented_pieces": 0.2460526315789474,
+      "both": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 2,
+          "read": 2
+        },
+        "hit@5": {
+          "checked": 2,
+          "read": 2
+        }
+      }
+    },
+    "use: tables": {
+      "pages": 5,
+      "questions": 10,
+      "answers_readable": 10,
+      "wrong_letters": 0.011808576755748913,
+      "missing_pieces": 0.04594084329767145,
+      "invented_pieces": 0.03623649078194535,
+      "both": {
+        "hit@1": {
+          "checked": 9,
+          "read": 9
+        },
+        "hit@5": {
+          "checked": 9,
+          "read": 10
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 10,
+          "read": 10
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      }
+    },
+    "use: textbook": {
+      "pages": 4,
+      "questions": 8,
+      "answers_readable": 4,
+      "wrong_letters": 0.5087543771885943,
+      "missing_pieces": 0.46390977443609027,
+      "invented_pieces": 0.31639501438159157,
+      "both": {
+        "hit@1": {
+          "checked": 8,
+          "read": 5
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 7
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 8,
+          "read": 5
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 7
+        }
+      }
+    },
+    "use: worksheets": {
+      "pages": 5,
+      "questions": 10,
+      "answers_readable": 8,
+      "wrong_letters": 0.040987913820283765,
+      "missing_pieces": 0.1189591078066915,
+      "invented_pieces": 0.10758472296933841,
+      "both": {
+        "hit@1": {
+          "checked": 10,
+          "read": 10
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 10,
+          "read": 10
+        },
+        "hit@5": {
+          "checked": 10,
+          "read": 10
+        }
+      }
+    },
+    "scan, en": {
+      "pages": 8,
+      "questions": 16,
+      "answers_readable": 16,
+      "wrong_letters": 0.3470778667575396,
+      "missing_pieces": 0.2415000854262771,
+      "invented_pieces": 0.19435622901733052,
+      "both": {
+        "hit@1": {
+          "checked": 16,
+          "read": 15
+        },
+        "hit@5": {
+          "checked": 16,
+          "read": 16
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 16,
+          "read": 15
+        },
+        "hit@5": {
+          "checked": 16,
+          "read": 15
+        }
+      }
+    },
+    "scan, hi": {
+      "pages": 8,
+      "questions": 16,
+      "answers_readable": 14,
+      "wrong_letters": 0.0880025324469769,
+      "missing_pieces": 0.11358574610244987,
+      "invented_pieces": 0.12113564668769716,
+      "both": {
+        "hit@1": {
+          "checked": 16,
+          "read": 16
+        },
+        "hit@5": {
+          "checked": 16,
+          "read": 16
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 16,
+          "read": 16
+        },
+        "hit@5": {
+          "checked": 16,
+          "read": 16
+        }
+      }
+    },
+    "scan, mix": {
+      "pages": 4,
+      "questions": 8,
+      "answers_readable": 7,
+      "wrong_letters": 0.017533606078316773,
+      "missing_pieces": 0.06371681415929209,
+      "invented_pieces": 0.0547945205479452,
+      "both": {
+        "hit@1": {
+          "checked": 6,
+          "read": 7
+        },
+        "hit@5": {
+          "checked": 6,
+          "read": 8
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 8,
+          "read": 8
+        },
+        "hit@5": {
+          "checked": 8,
+          "read": 8
+        }
+      }
+    },
+    "photo, en": {
+      "pages": 10,
+      "questions": 20,
+      "answers_readable": 18,
+      "wrong_letters": 0.4066161787423232,
+      "missing_pieces": 0.3704388513640995,
+      "invented_pieces": 0.22019163355924276,
+      "both": {
+        "hit@1": {
+          "checked": 20,
+          "read": 20
+        },
+        "hit@5": {
+          "checked": 20,
+          "read": 20
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 20,
+          "read": 20
+        },
+        "hit@5": {
+          "checked": 20,
+          "read": 20
+        }
+      }
+    },
+    "photo, hi": {
+      "pages": 10,
+      "questions": 20,
+      "answers_readable": 9,
+      "wrong_letters": 0.5424169804861348,
+      "missing_pieces": 0.5948506694129763,
+      "invented_pieces": 0.4268648018648019,
+      "both": {
+        "hit@1": {
+          "checked": 20,
+          "read": 15
+        },
+        "hit@5": {
+          "checked": 20,
+          "read": 19
+        }
+      },
+      "keywords": {
+        "hit@1": {
+          "checked": 20,
+          "read": 15
+        },
+        "hit@5": {
+          "checked": 20,
+          "read": 19
+        }
+      }
+    }
+  },
+  "change_interval": {
+    "all": [
+      -0.025,
+      0.0625
+    ],
+    "capture: scan": [
+      0.0,
+      0.125
+    ],
+    "capture: photo": [
+      -0.075,
+      0.0
+    ]
+  },
+  "exact": {
+    "table_rows": 49,
+    "table_rows_right": 44,
+    "formulas": 11,
+    "formulas_right": 4
+  },
+  "speed": {
+    "passes": 3,
+    "pages_per_pass": 40.0,
+    "seconds_median": 12.44,
+    "seconds_p95": 28.5585,
+    "seconds_max": 37.76,
+    "memory_mb": 350.116
+  },
+  "passed": {
+    "scan": true,
+    "photo": true,
+    "seconds_p95": false,
+    "seconds_max": false,
+    "memory_mb": true,
+    "all_pages": true
+  },
+  "pages": [
+    {
+      "id": "notes-scan-en-1",
+      "use": "notes",
+      "capture": "scan",
+      "language": "en",
+      "letters": 621,
+      "errors": 1,
+      "shared": 612,
+      "pieces": 617,
+      "read_pieces": 617,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "notes-scan-en-2",
+      "use": "notes",
+      "capture": "scan",
+      "language": "en",
+      "letters": 567,
+      "errors": 0,
+      "shared": 563,
+      "pieces": 563,
+      "read_pieces": 563,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "notes-scan-hi-1",
+      "use": "notes",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 466,
+      "errors": 5,
+      "shared": 437,
+      "pieces": 462,
+      "read_pieces": 458,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "notes-scan-hi-2",
+      "use": "notes",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 451,
+      "errors": 6,
+      "shared": 426,
+      "pieces": 447,
+      "read_pieces": 446,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "notes-scan-mix-1",
+      "use": "notes",
+      "capture": "scan",
+      "language": "mix",
+      "letters": 403,
+      "errors": 4,
+      "shared": 379,
+      "pieces": 399,
+      "read_pieces": 395,
+      "checked": [
+        {
+          "both": 9,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "articles-scan-mix-1",
+      "use": "articles",
+      "capture": "scan",
+      "language": "mix",
+      "letters": 615,
+      "errors": 8,
+      "shared": 576,
+      "pieces": 611,
+      "read_pieces": 606,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "tables-scan-en-1",
+      "use": "tables",
+      "capture": "scan",
+      "language": "en",
+      "letters": 357,
+      "errors": 0,
+      "shared": 353,
+      "pieces": 353,
+      "read_pieces": 353,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "tables-scan-en-2",
+      "use": "tables",
+      "capture": "scan",
+      "language": "en",
+      "letters": 307,
+      "errors": 0,
+      "shared": 303,
+      "pieces": 303,
+      "read_pieces": 303,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "tables-scan-hi-1",
+      "use": "tables",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 304,
+      "errors": 5,
+      "shared": 279,
+      "pieces": 300,
+      "read_pieces": 297,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "tables-scan-hi-2",
+      "use": "tables",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 314,
+      "errors": 13,
+      "shared": 259,
+      "pieces": 310,
+      "read_pieces": 298,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "tables-scan-mix-1",
+      "use": "tables",
+      "capture": "scan",
+      "language": "mix",
+      "letters": 327,
+      "errors": 1,
+      "shared": 322,
+      "pieces": 323,
+      "read_pieces": 322,
+      "checked": [
+        {
+          "both": 6,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 2,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "worksheets-scan-en-1",
+      "use": "worksheets",
+      "capture": "scan",
+      "language": "en",
+      "letters": 381,
+      "errors": 10,
+      "shared": 348,
+      "pieces": 377,
+      "read_pieces": 380,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "worksheets-scan-en-2",
+      "use": "worksheets",
+      "capture": "scan",
+      "language": "en",
+      "letters": 450,
+      "errors": 23,
+      "shared": 401,
+      "pieces": 446,
+      "read_pieces": 432,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "worksheets-scan-hi-1",
+      "use": "worksheets",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 390,
+      "errors": 21,
+      "shared": 323,
+      "pieces": 386,
+      "read_pieces": 385,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "worksheets-scan-hi-2",
+      "use": "worksheets",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 316,
+      "errors": 7,
+      "shared": 277,
+      "pieces": 312,
+      "read_pieces": 306,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "worksheets-scan-mix-1",
+      "use": "worksheets",
+      "capture": "scan",
+      "language": "mix",
+      "letters": 366,
+      "errors": 17,
+      "shared": 310,
+      "pieces": 362,
+      "read_pieces": 356,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_book_2",
+      "use": "book",
+      "capture": "photo",
+      "language": "en",
+      "letters": 2268,
+      "errors": 463,
+      "shared": 1245,
+      "pieces": 2264,
+      "read_pieces": 1853,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_exampaper_47",
+      "use": "exampaper",
+      "capture": "photo",
+      "language": "en",
+      "letters": 1906,
+      "errors": 237,
+      "shared": 1612,
+      "pieces": 1902,
+      "read_pieces": 1809,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_financialpaper_38",
+      "use": "financialpaper",
+      "capture": "photo",
+      "language": "en",
+      "letters": 3886,
+      "errors": 1960,
+      "shared": 2106,
+      "pieces": 3882,
+      "read_pieces": 2547,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_magazine_46",
+      "use": "magazine",
+      "capture": "photo",
+      "language": "en",
+      "letters": 2816,
+      "errors": 786,
+      "shared": 2354,
+      "pieces": 2812,
+      "read_pieces": 2940,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_newspaper_27",
+      "use": "newspaper",
+      "capture": "photo",
+      "language": "en",
+      "letters": 4068,
+      "errors": 2254,
+      "shared": 1884,
+      "pieces": 4064,
+      "read_pieces": 2541,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "en_paper_11",
+      "use": "paper",
+      "capture": "photo",
+      "language": "en",
+      "letters": 4868,
+      "errors": 1787,
+      "shared": 2993,
+      "pieces": 4864,
+      "read_pieces": 3468,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_report_50",
+      "use": "report",
+      "capture": "photo",
+      "language": "en",
+      "letters": 952,
+      "errors": 645,
+      "shared": 911,
+      "pieces": 948,
+      "read_pieces": 1587,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_slide_15",
+      "use": "slide",
+      "capture": "photo",
+      "language": "en",
+      "letters": 1110,
+      "errors": 395,
+      "shared": 573,
+      "pieces": 1106,
+      "read_pieces": 760,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "en_textbook_16",
+      "use": "textbook",
+      "capture": "photo",
+      "language": "en",
+      "letters": 2029,
+      "errors": 1226,
+      "shared": 1744,
+      "pieces": 2025,
+      "read_pieces": 2242,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_book_7",
+      "use": "book",
+      "capture": "photo",
+      "language": "en",
+      "letters": 2638,
+      "errors": 1039,
+      "shared": 1262,
+      "pieces": 2634,
+      "read_pieces": 1648,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_magazine_20",
+      "use": "magazine",
+      "capture": "scan",
+      "language": "en",
+      "letters": 5233,
+      "errors": 2542,
+      "shared": 3208,
+      "pieces": 5229,
+      "read_pieces": 4769,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 2,
+          "keywords": 19
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "en_newspaper_32",
+      "use": "newspaper",
+      "capture": "scan",
+      "language": "en",
+      "letters": 3822,
+      "errors": 1498,
+      "shared": 3091,
+      "pieces": 3818,
+      "read_pieces": 3604,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "hi_book_42",
+      "use": "book",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1842,
+      "errors": 305,
+      "shared": 1078,
+      "pieces": 1838,
+      "read_pieces": 1610,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "hi_exampaper_3",
+      "use": "exampaper",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1039,
+      "errors": 718,
+      "shared": 754,
+      "pieces": 1035,
+      "read_pieces": 1009,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "hi_magazine_48",
+      "use": "magazine",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 2000,
+      "errors": 1523,
+      "shared": 828,
+      "pieces": 1996,
+      "read_pieces": 1452,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 2,
+          "keywords": 2
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "hi_textbook_34",
+      "use": "textbook",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 2592,
+      "errors": 1837,
+      "shared": 410,
+      "pieces": 2588,
+      "read_pieces": 980,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 2,
+          "keywords": 2
+        },
+        {
+          "both": 4,
+          "keywords": 4
+        }
+      ],
+      "answers_readable": 0
+    },
+    {
+      "id": "hi_book_43",
+      "use": "book",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1029,
+      "errors": 441,
+      "shared": 298,
+      "pieces": 1025,
+      "read_pieces": 665,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "hi_exampaper_1",
+      "use": "exampaper",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1240,
+      "errors": 864,
+      "shared": 796,
+      "pieces": 1236,
+      "read_pieces": 1143,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "hi_magazine_0",
+      "use": "magazine",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1653,
+      "errors": 658,
+      "shared": 850,
+      "pieces": 1649,
+      "read_pieces": 1586,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 1
+    },
+    {
+      "id": "hi_textbook_35",
+      "use": "textbook",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1366,
+      "errors": 626,
+      "shared": 402,
+      "pieces": 1362,
+      "read_pieces": 929,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 14,
+          "keywords": null
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 0
+    },
+    {
+      "id": "hi_book_33",
+      "use": "book",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 1266,
+      "errors": 843,
+      "shared": 215,
+      "pieces": 1262,
+      "read_pieces": 443,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 4,
+          "keywords": 4
+        }
+      ],
+      "answers_readable": 0
+    },
+    {
+      "id": "hi_exampaper_4",
+      "use": "exampaper",
+      "capture": "photo",
+      "language": "hi",
+      "letters": 578,
+      "errors": 107,
+      "shared": 270,
+      "pieces": 574,
+      "read_pieces": 479,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 0
+    },
+    {
+      "id": "hi_magazine_7",
+      "use": "magazine",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 2068,
+      "errors": 120,
+      "shared": 1849,
+      "pieces": 2064,
+      "read_pieces": 2043,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    },
+    {
+      "id": "hi_textbook_23",
+      "use": "textbook",
+      "capture": "scan",
+      "language": "hi",
+      "letters": 2009,
+      "errors": 379,
+      "shared": 1722,
+      "pieces": 2005,
+      "read_pieces": 2107,
+      "checked": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "read": [
+        {
+          "both": 1,
+          "keywords": 1
+        },
+        {
+          "both": 1,
+          "keywords": 1
+        }
+      ],
+      "answers_readable": 2
+    }
+  ]
+}

@@ -31,7 +31,7 @@ from cortex_ml.train.common import write_report
 
 PAGES = Path("fixtures/pages")
 LOST = {"scan": 2, "photo": 8}  # questions out of 40 that reading may cost
-LIMITS = {"seconds_p95": 5.0, "seconds_max": 30.0, "memory_mb": 400}  # Galaxy S24 FE
+LIMITS = {"seconds_p95": 5.0, "seconds_max": 30.0, "memory_mb": 400}  # 4 GB phone: 15 s, 3 GB phone: 20 s
 GRAM = 5
 
 
@@ -210,7 +210,11 @@ def main() -> None:
         "--tokenizer", type=Path, default=Path("runs/answer2/answer2/17m-taught/model/tokenizer.json")
     )
     parser.add_argument("--out", type=Path, default=Path("reports/pdf/samsung-sm-s721b.json"))
+    parser.add_argument(
+        "--seconds", type=float, default=LIMITS["seconds_p95"], help="limit for 95%% of the pages"
+    )
     args = parser.parse_args()
+    limits = LIMITS | {"seconds_p95": args.seconds}
     pages = load_pages(args.own, args.labels, args.pdfs)
     images = [p for p in pages if p["capture"] != "digital"]
     # The questions about the digital pages are no part of the 80.
@@ -246,10 +250,10 @@ def main() -> None:
     for capture, most in LOST.items():
         five = result["groups"][f"capture: {capture}"]["both"]["hit@5"]
         passed[capture] = five["checked"] - five["read"] <= most
-    passed |= {name: result["speed"][name] <= most for name, most in LIMITS.items()}
+    passed |= {name: result["speed"][name] <= most for name, most in limits.items()}
     passed["all_pages"] = result["speed"]["pages_per_pass"] == len(images)
     result["passed"], result["pages"] = passed, rows
-    write_report(args.out, {"search": args.search.name, "limits": LIMITS, "lost_questions": LOST}, **result)
+    write_report(args.out, {"search": args.search.name, "limits": limits, "lost_questions": LOST}, **result)
     for name, s in result["groups"].items():
         five, one, key = s["both"]["hit@5"], s["both"]["hit@1"], s["keywords"]["hit@5"]
         print(

@@ -1,6 +1,6 @@
 # Experiment J: reading scanned pages on a Galaxy S24 FE
 
-**State: all limits hold on this phone since the third run, and pages are turned the right way since the fourth.** The phones with 3 and 4 GB are not tested, and the reader is not in the app yet.
+**State: all limits hold on this phone since the third run, and pages are turned the right way since the fourth.** **On phones with 3 and 4 GB it is too slow.** The reader is not in the app yet.
 
 Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
 and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
@@ -15,6 +15,26 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 | Slowest page | 30 s | 9.8 s | passed |
 | Pages finished, three passes | 40 | 40 | passed |
 | **Peak memory** | 400 MB | **455 MB** | **failed** |
+
+## Phones with 3 and 4 GB
+
+**Not passed: too slow on both.** Quality and memory hold. Run on 2026-12-29 in Firebase Test Lab with the program of the fourth run, three passes, started by
+[read_firebase.py](../../scripts/read_firebase.py). Raw numbers: [3 GB](motorola-moto-g-play-2021.json), [4 GB](motorola-moto-g-play-2024.json).
+
+| | Allowed | Moto G Play (2021), 2.7 GB usable | Allowed | Moto G Play (2024), 3.6 GB usable |
+|---|---:|---:|---:|---:|
+| Clean scans: questions lost by reading | 2 of 40 | none | 2 of 40 | none |
+| Phone photos: questions lost | 8 of 40 | 1 | 8 of 40 | 1 |
+| Peak memory | 400 MB | 350 MB | 400 MB | 360 MB |
+| Seconds per page, middle | | 12.4 | | 10.0 |
+| **Seconds per page, 95% of the pages** | 20 | **28.6** | 15 | **20.9** |
+| **Slowest page** | 30 s | **37.8 s** | 30 s | **30.1 s** |
+| Pages finished, three passes | 40 | 40 | 40 | 40 |
+
+- **Finding out which way up the page is takes the most time:** 8.2 of 14.2 s per page on the 3 GB phone and 6.8 of 11.3 s on the 4 GB phone. At least twelve lines are read four times:
+  both ways, with both readers.
+- **The slowest page is a full newspaper page.** On it, reading the many lines takes the time.
+- **Heat is not the reason.** The battery stayed below 30 °C, and all passes took the same time.
 
 ## Fourth run, after the fix for pages turned the wrong way
 

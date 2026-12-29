@@ -476,7 +476,8 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 2. **Pages upside down, done:** 56 of 56 new photos right, and all 112 of the earlier tests. The app should still let people turn a page by hand.
 3. **Hindi questions, done:** keywords first, in the app too.
 4. **Speed, done:** a line for each core, and one reader per page where its script is clear. The text on 56 unseen photos stayed the same within 0.1 points.
-5. **The 3 GB and 4 GB phones,** open.
+5. **The 3 GB and 4 GB phones, not passed:** quality and memory hold, but 95% of the pages take up to 28.6 s (20 allowed) and 20.9 s (15 allowed). Finding out which way up
+   a page is takes more than half of the time, so that comes first.
 6. **Building the reader into the app,** open: the isolated parser process, the pack, the warning on pages that were read this way.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.
@@ -489,7 +490,7 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 | Class | Phone | How | Open |
 |---|---|---|---|
 | 3 GB | Moto G Play 2021 | Firebase Test Lab | |
-| 4 GB | To be chosen, only for experiment J | Firebase Test Lab | Check which models are offered |
+| 4 GB | Moto G Play (2024), only for experiment J | Firebase Test Lab | Speed |
 | 6 GB | Galaxy A35 | Firebase Test Lab | |
 | 8 GB | Galaxy S24 FE | USB | |
 
