@@ -27,7 +27,7 @@
       "license": "PP-OCRv5: Apache-2.0",
       "engine": "ncnn 20261020",
       "minAppVersion": 1,
-      "minRamMb": 5000,
+      "minRamMb": 2500,
       "files": [
         {"role": "lines", "source": "models/readers/ncnn/det.ncnn.param"},
         {"role": "lines-weights", "source": "models/readers/ncnn/det.ncnn.bin"},

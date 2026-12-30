@@ -1,6 +1,6 @@
 # Experiment J: reading scanned pages on a Galaxy S24 FE
 
-**State: all limits hold on this phone since the third run, and pages are turned the right way since the fourth.** **On phones with 3 and 4 GB it is too slow.** The reader is not in the app yet.
+**State: all limits hold on this phone since the third run, and pages are turned the right way since the fourth.** **They also hold on phones with 3 and 4 GB, since the third run there.** The reader is in the app since 2026-12-29, where its speed on a real phone is not measured yet.
 
 Run on 2026-12-28 with PP-OCRv5 mobile and ncnn (20261020, half precision). Rules: [0009](../../docs/adr/0009-reading-pdfs.md). Limits, accepted
 and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase-3.md#experiment-j-scanned-pdfs). Raw numbers: [samsung-sm-s721b.json](samsung-sm-s721b.json).
@@ -18,7 +18,7 @@ and pushed before the first page was read: [phase 3 plan](../../docs/plans/phase
 
 ## Phones with 3 and 4 GB
 
-**Not passed: too slow on both.** Quality and memory hold. Run on 2026-12-29 in Firebase Test Lab with the program of the fourth run, three passes, started by
+**Passed in the [third run](#third-run-on-these-phones-with-the-new-stop-rule).** The first run was too slow on both. Quality and memory hold. Run on 2026-12-29 in Firebase Test Lab with the program of the fourth run, three passes, started by
 [read_firebase.py](../../scripts/read_firebase.py). Raw numbers: [3 GB](motorola-moto-g-play-2021.json), [4 GB](motorola-moto-g-play-2024.json).
 
 | | Allowed | Moto G Play (2021), 2.7 GB usable | Allowed | Moto G Play (2024), 3.6 GB usable |
@@ -51,9 +51,24 @@ Raw numbers: [3 GB](motorola-moto-g-play-2021-second.json), [4 GB](motorola-moto
 
 - **What went wrong:** the check stopped only when one way up scored three times the other. English upside down often reads as letters too, so on some pages
   it never stopped, read all 48 lines and tried the page on its side as well.
-- **Changed since, not yet run on these phones:** it now stops at a lead of 25 points. That rule was chosen on the 168 photos of the earlier tests, where it turns every page
+- **Changed since:** it now stops at a lead of 25 points. That rule was chosen on the 168 photos of the earlier tests, where it turns every page
   the right way.
 - **A shortcut that was dropped:** asking only one reader on pages without a clear script lost the Hindi words inside English lines on a practice page.
+
+### Third run on these phones, with the new stop rule
+
+**Passed.** Run on 2026-12-30, three passes. Raw numbers: [3 GB](motorola-moto-g-play-2021-third.json), [4 GB](motorola-moto-g-play-2024-third.json).
+
+| | Allowed | 3 GB phone | Allowed | 4 GB phone |
+|---|---:|---:|---:|---:|
+| Clean scans and photos: questions lost | 2 and 8 of 40 | none and 1 | 2 and 8 of 40 | none and 1 |
+| Peak memory | 400 MB | 196 MB | 400 MB | 220 MB |
+| Seconds per page, middle | | 4.6 | | 3.7 |
+| Seconds per page, 95% of the pages | 20 | 12.7 | 15 | 10.3 |
+| Slowest page | 30 s | 20.3 s | 30 s | 17.0 s |
+
+- **Where the time goes now:** on the 3 GB phone 1.8 of 5.9 s per page go into finding out which way up it is, before the first change 8.2 of 14.2 s.
+- **Not included:** drawing the PDF page, and the rest of the app.
 
 ## Fourth run, after the fix for pages turned the wrong way
 

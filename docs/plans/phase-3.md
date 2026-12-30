@@ -476,8 +476,8 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 2. **Pages upside down, done:** 56 of 56 new photos right, and all 112 of the earlier tests. The app should still let people turn a page by hand.
 3. **Hindi questions, done:** keywords first, in the app too.
 4. **Speed, done:** a line for each core, and one reader per page where its script is clear. The text on 56 unseen photos stayed the same within 0.1 points.
-5. **The 3 GB and 4 GB phones, not passed:** quality and memory hold, but 95% of the pages take up to 28.6 s (20 allowed) and 20.9 s (15 allowed). Finding out which way up
-   a page is takes more than half of the time, so that comes first.
+5. **The 3 GB and 4 GB phones, passed in the third run, 2026-12-30:** 95% of the pages take up to 12.7 s (20 allowed) and 10.3 s (15 allowed), with 196 and 220 MB. In the
+   first run it was 28.6 s and 20.9 s, because finding out which way up a page is took more than half of the time.
 6. **Building the reader into the app, built 2026-12-29, tested on an emulator only:**
    - **Where it runs:** in the isolated parser process, with the code of the test program (`reader.h`). Android draws the page 2246 pixels long, like the test pages. The text on 13
      pictures is the same as before the code was moved.
@@ -485,7 +485,7 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
      tested with a normal font under the name of an old Hindi one: read as a picture if the font is in the file, left unread if not. A real old Hindi PDF is not tested yet.
    - **If a page goes wrong:** after 24 seconds the reader gives up, after 30 the process is stopped. If it crashes, the page is shown as an unread picture and the document
      is still imported. Tested with a model that crashes on every page.
-   - **The pack:** 10.3 MB, separate from Core. Before it is used it reads two pages on the phone. Phones with less than 5 GB of memory get a warning until item 5 is passed.
+   - **The pack:** 10.3 MB, separate from Core. Before it is used it reads two pages on the phone. Phones with less than 2.5 GB of usable memory get a warning, as for Core. Before item 5 was passed it was 5 GB.
    - **The warning:** each page read this way says that words and numbers can be wrong.
    - **Tried in the app:** pack downloaded from a local server, then a PDF of three practice pictures added: a photographed receipt, a page upside down with two columns, and a Hindi notice.
      All three were turned right and read.
