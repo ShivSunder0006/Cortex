@@ -481,8 +481,8 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 6. **Building the reader into the app, built 2026-12-29, tested on an emulator only:**
    - **Where it runs:** in the isolated parser process, with the code of the test program (`reader.h`). Android draws the page 2246 pixels long, like the test pages. The text on 13
      pictures is the same as before the code was moved.
-   - **Which pages:** pictures without text, and pages whose font does not say which letters it shows, as in old Hindi PDFs, if the file contains that font. That second kind is not
-     tested yet.
+   - **Which pages:** pictures without text, and pages whose font does not say which letters it shows, as in old Hindi PDFs, if the file contains that font. That second kind is
+     tested with a normal font under the name of an old Hindi one: read as a picture if the font is in the file, left unread if not. A real old Hindi PDF is not tested yet.
    - **If a page goes wrong:** after 24 seconds the reader gives up, after 30 the process is stopped. If it crashes, the page is shown as an unread picture and the document
      is still imported. Tested with a model that crashes on every page.
    - **The pack:** 10.3 MB, separate from Core. Before it is used it reads two pages on the phone. Phones with less than 5 GB of memory get a warning until item 5 is passed.
@@ -490,7 +490,7 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
    - **Tried in the app:** pack downloaded from a local server, then a PDF of three practice pictures added: a photographed receipt, a page upside down with two columns, and a Hindi notice.
      All three were turned right and read.
    - **Size:** the APK grows from 10.29 to 12.75 MB.
-   - **Open:** time and memory in the app on real phones, including drawing the page. Turning a page by hand. A test with an old Hindi font inside the file.
+   - **Open:** time and memory in the app on real phones, including drawing the page. Turning a page by hand. A test with a real old Hindi PDF.
    - **Documents from before the pack, done:** installing the reader puts every PDF with unread pages into the queue again. The old version stays in use until the new one is
      complete, and if reading fails it simply stays. Tried in the app with a shared scan: three unread pages, all found by search after the pack was installed.
    - **Search results and answers** say "read from a picture" next to the page number, done.

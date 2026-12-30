@@ -10,6 +10,13 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.font.PDTrueTypeFont
+import com.tom_roush.pdfbox.pdmodel.font.encoding.WinAnsiEncoding
 import dev.cortex.parser.Pdfs.line
 import dev.cortex.parser.Pdfs.stream
 import kotlinx.coroutines.runBlocking
@@ -100,6 +107,38 @@ class PictureTest {
         assertEquals("Not the first one", listOf(PageState.SCAN, PageState.TEXT, PageState.RECOGNIZED, PageState.RECOGNIZED), states(models, 1))
         val junk = File(folder, "junk").apply { writeText("no model") }
         assertEquals("Not a model", pictures, states(models + ("lines" to junk)))
+    }
+
+    /** The name alone says that its letters are not what the file claims. Here it is a normal font, so that the result can be compared. */
+    @Test
+    fun aPageWithAnOldHindiFontInsideIsReadAsAPicture() = runBlocking {
+        PDFBoxResourceLoader.init(context)
+        val file = File(folder, "font.pdf")
+        PDDocument().use { document ->
+            val stream = PDFBoxResourceLoader.getStream("com/tom_roush/pdfbox/resources/ttf/LiberationSans-Regular.ttf")
+            val font = PDTrueTypeFont.load(document, stream, WinAnsiEncoding.INSTANCE)
+            font.cosObject.setName(COSName.BASE_FONT, "ABCDEF+KrutiDev010")
+            val page = PDPage().also(document::addPage)
+            PDPageContentStream(document, page).use { content ->
+                sentences.forEachIndexed { i, text ->
+                    content.beginText()
+                    content.setFont(font, 16f)
+                    content.newLineAtOffset(80f, 680f - 40 * i)
+                    content.showText(text)
+                    content.endText()
+                }
+            }
+            document.save(file)
+        }
+        val without = (DocumentParser(context).parse(file, FileKind.PDF) as ParseResult.Success).pages.single()
+        assertEquals(ParsedPage("", PageState.UNREADABLE), without)
+        val page = (DocumentParser(context) { models }.parse(file, FileKind.PDF) as ParseResult.Success).pages.single()
+        assertEquals(PageState.RECOGNIZED, page.state)
+        assertEquals(sentences.joinToString(" "), page.text.trim().replace(Regex("\\s+"), " "))
+
+        // Without the font in the file nobody can see the right letters, so there is nothing to read.
+        val pages = (DocumentParser(context) { models }.parse(File(folder, "six").apply { writeBytes(Pdfs.sixPages()) }, FileKind.PDF) as ParseResult.Success).pages
+        assertEquals(PageState.UNREADABLE, pages[3].state)
     }
 
     /** In the process of the test, because the time is set inside. */
