@@ -101,6 +101,18 @@
     <string name="page_recognized">Read from a picture. Words and numbers can be wrong, so check the original.</string>
     <string name="page_unreadable">The letters on this page are stored in a way that Cortex cannot read, so search does not find it.</string>
     <string name="page_damaged">This page is damaged and could not be read.</string>
+    <string name="turn_page">Wrong way up? Turn this page</string>
+    <string name="turn_title">Where is the top of page %d?</string>
+    <string name="turn_text">Open the original file to see how the page lies there. Cortex then reads this page again.</string>
+    <string name="turn_automatic">Let Cortex find out</string>
+    <string name="turn_up">At the top</string>
+    <string name="turn_left">On the left</string>
+    <string name="turn_right">On the right</string>
+    <string name="turn_down">At the bottom</string>
+    <string name="turn_confirm">Read again</string>
+    <string name="turn_waiting">Cortex reads this page again.</string>
+    <string name="turn_done">The page was read again</string>
+    <string name="turn_failed">A page could not be read that way. It keeps its old text.</string>
     <string name="document_incomplete">Some letters are missing in this file itself. Search may miss words.</string>
 
     <string name="note_title">New note</string>

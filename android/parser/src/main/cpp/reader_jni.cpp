@@ -16,7 +16,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_dev_cortex_parser_PictureReader_load(
 }
 
 // UTF-8, because the strings of JNI use another form for some letters. Null if there was not enough time.
-extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_cortex_parser_PictureReader_read(JNIEnv* env, jobject, jobject bitmap, jlong millis) {
+extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_cortex_parser_PictureReader_read(JNIEnv* env, jobject, jobject bitmap, jlong millis, jint turn) {
     stop_at = now() + millis / 1000.; AndroidBitmapInfo info; void* pixels;
     if (AndroidBitmap_getInfo(env, bitmap, &info) || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 || AndroidBitmap_lockPixels(env, bitmap, &pixels)) return nullptr;
     Picture p; p.w = info.width; p.h = info.height; p.px.resize((size_t)p.w * p.h * 3);
@@ -25,7 +25,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_dev_cortex_parser_PictureReader_rea
         for (int x = 0; x < p.w; x++) copy_n(from + x * 4, 3, to + x * 3);
     }
     AndroidBitmap_unlockPixels(env, bitmap);
-    Page page; if (!read_page(det, readers, p, page)) return nullptr;
+    Page page; if (!read_page(det, readers, p, page, turn)) return nullptr;
     string s = layout::text(page.lines, page.order);
     jbyteArray out = env->NewByteArray(s.size()); if (out) env->SetByteArrayRegion(out, 0, s.size(), (const jbyte*)s.data());
     return out;

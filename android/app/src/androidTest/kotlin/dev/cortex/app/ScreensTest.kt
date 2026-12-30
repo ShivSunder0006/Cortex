@@ -58,7 +58,7 @@ class ScreensTest {
     )
     private val pages = listOf(Page("Glaze firing\n\nLoad the kiln only when all glazes are dry.\n\n$passage\n\n"), Page("", state = "SCAN"), Page("Cone 6 is 1222 degrees.\n\n", "ppocrv5-mobile", "RECOGNIZED"), Page("Keep the lid closed.\n\n".repeat(30)))
     private val sentence = pages[0].text.indexOf("For stoneware").let { it until pages[0].text.indexOf(" Earthenware") }
-    private val document = DocumentState(documents[0].copy(pages = 4), partsOf(pages), listOf(sentence, sentence), 0, incomplete = true)
+    private val document = DocumentState(documents[0].copy(pages = 4), partsOf(pages), listOf(sentence, sentence), 0, incomplete = true, turns = mapOf(3 to PageTurn(2, waiting = true)))
 
     private val home: @Composable (Load<HomeState>, IndexerState) -> Unit = { state, indexer -> HomeScreen(state, indexer, {}, {}, {}, {}) }
     private val library: @Composable (Load<LibraryState>, IndexerState, KindFilter) -> Unit =
@@ -205,6 +205,22 @@ class ScreensTest {
         rule.onNodeWithText("Match 2 of 2").assertIsDisplayed()
         rule.onNodeWithContentDescription("Next match").performClick()
         rule.onNodeWithText("Page 1 of 4").assertIsDisplayed()
+    }
+
+    @Test
+    fun aPageIsTurned() {
+        val turned = mutableListOf<Pair<Int, Int>>()
+        val scans = document.copy(parts = partsOf(pages.subList(1, 3)), matches = emptyList(), turns = emptyMap())
+        rule.setContent { CortexTheme { DocumentScreen(Load.Ready(scans), {}, {}) { page, quarters -> turned += page to quarters } } }
+        val buttons = rule.onAllNodesWithText("Wrong way up? Turn this page")
+        buttons.assertCountEquals(2)
+        buttons[1].performClick()
+        rule.onNodeWithText("Where is the top of page 2?").assertIsDisplayed()
+        rule.onNodeWithText("Let Cortex find out").assertIsSelected()
+        rule.onNodeWithText("On the left").performClick()
+        rule.onNodeWithText("Read again").performClick()
+        assertEquals(listOf(2 to 1), turned)
+        rule.onNodeWithText("Read again").assertDoesNotExist()
     }
 
     @Test fun light() = checkAll(dark = false, scale = 1f)

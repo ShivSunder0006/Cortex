@@ -23,9 +23,10 @@ internal class PictureReader(private val pdf: FileDescriptor, private val models
     /**
      * @param index starts at 0
      * @param millis the time for the whole page
+     * @param turn quarters clockwise that bring the top of the page up, or -1 to find that out
      * @return null if the page could not be read
      */
-    fun read(index: Int, millis: Long): String? {
+    fun read(index: Int, millis: Long, turn: Int): String? {
         val end = SystemClock.elapsedRealtime() + millis
         val renderer = renderer ?: start() ?: return null
         val bitmap = try {
@@ -35,7 +36,7 @@ internal class PictureReader(private val pdf: FileDescriptor, private val models
             null
         } ?: return null
         try {
-            return read(bitmap, end - SystemClock.elapsedRealtime())?.decodeToString()?.takeIf { it.isNotBlank() }
+            return read(bitmap, end - SystemClock.elapsedRealtime(), turn)?.decodeToString()?.takeIf { it.isNotBlank() }
         } finally {
             bitmap.recycle()
         }
@@ -78,7 +79,7 @@ internal class PictureReader(private val pdf: FileDescriptor, private val models
     }
 
     private external fun load(descriptors: IntArray): Boolean
-    private external fun read(bitmap: Bitmap, millis: Long): ByteArray?
+    private external fun read(bitmap: Bitmap, millis: Long, turn: Int): ByteArray?
 
     companion object {
         /** The files of the reader pack, in the order in which the parser process gets them. */

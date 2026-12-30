@@ -38,7 +38,7 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
 
     internal suspend fun parse(file: File, kind: FileKind, pageMillis: Long): ParseResult {
         val pages = mutableListOf<ParsedPage>()
-        val failure = read(file, kind, 0, 0, pageMillis, pages::add)
+        val failure = read(file, kind, 0, 0, emptyMap(), pageMillis, pages::add)
         return if (failure == null) ParseResult.Success(cleanPages(pages, kind)) else ParseResult.Failure(failure)
     }
 
@@ -49,10 +49,11 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
      * @param skip how many pages at the beginning are already known
      * @param onPage may throw, which ends the reading
      * @param readFrom pages before this one are not read as pictures, counted from 0
+     * @param turns pages that a person has turned, counted from 0: how many quarters clockwise bring the top up, or -1 to find that out
      * @return null if everything was read
      */
-    suspend fun read(file: File, kind: FileKind, skip: Int, readFrom: Int = 0, onPage: (ParsedPage) -> Unit): ParseFailure? =
-        read(file, kind, skip, readFrom, Limits.PAGE_MILLIS, onPage)
+    suspend fun read(file: File, kind: FileKind, skip: Int, readFrom: Int = 0, turns: Map<Int, Int> = emptyMap(), onPage: (ParsedPage) -> Unit): ParseFailure? =
+        read(file, kind, skip, readFrom, turns, Limits.PAGE_MILLIS, onPage)
 
     /** If this phone can read pages that are pictures now. */
     val readsPictures get() = models()?.keys?.containsAll(PictureReader.ROLES) == true
@@ -62,6 +63,7 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
         kind: FileKind,
         skip: Int,
         readFrom: Int,
+        turns: Map<Int, Int>,
         pageMillis: Long,
         onPage: (ParsedPage) -> Unit,
     ): ParseFailure? = withContext(Dispatchers.IO) {
@@ -69,7 +71,7 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
         when {
             file.length() > limit -> ParseFailure.TOO_LARGE
             file.length() == 0L -> ParseFailure.NOT_TEXT
-            else -> oneAtATime.withLock { inOwnProcess(file, kind, skip, readFrom, pageMillis, onPage) }
+            else -> oneAtATime.withLock { inOwnProcess(file, kind, skip, readFrom, turns, pageMillis, onPage) }
         }
     }
 
@@ -78,6 +80,7 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
         kind: FileKind,
         skip: Int,
         readFrom: Int,
+        turns: Map<Int, Int>,
         pageMillis: Long,
         onPage: (ParsedPage) -> Unit,
     ): ParseFailure? {
@@ -93,9 +96,10 @@ class DocumentParser(context: Context, private val models: () -> Map<String, Fil
                 // Closing our copies right away matters: the pipe only ends when nobody can write to it anymore.
                 toApp.use {
                     ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { input ->
+                        val numbers = turns.flatMap { (page, quarters) -> listOf(page, quarters) }.toIntArray()
                         val opened = if (kind == FileKind.PDF) openModels() else emptyArray()
                         try {
-                            deletedFile().use { overflow -> parser.parse(input, kind.name, overflow, toApp, skip, pageMillis, opened, readFrom) }
+                            deletedFile().use { overflow -> parser.parse(input, kind.name, overflow, toApp, skip, pageMillis, opened, readFrom, numbers) }
                         } finally {
                             opened.forEach { it.close() }
                         }

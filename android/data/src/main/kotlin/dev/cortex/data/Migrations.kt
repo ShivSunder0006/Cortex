@@ -8,7 +8,7 @@ import androidx.sqlite.execSQL
  * followed by a new one, and each has a test that starts from the version before.
  */
 internal object Migrations {
-    val ALL: List<List<String>> = listOf(FIRST_VERSION, IMPORT_QUEUE, MODEL_PACKS)
+    val ALL: List<List<String>> = listOf(FIRST_VERSION, IMPORT_QUEUE, MODEL_PACKS, PAGE_TURNS)
 
     /** Runs the missing steps. Each is one transaction together with its version number, so a kill leaves no half step. */
     fun run(db: SQLiteConnection, steps: List<List<String>> = ALL) {
@@ -145,4 +145,22 @@ private val MODEL_PACKS = listOf(
     ) STRICT
     """,
     "ALTER TABLE vector_space ADD COLUMN done_until INTEGER NOT NULL DEFAULT 0",
+).map(String::trimIndent)
+
+/**
+ * - `page_turn`: which way up a person says that a page is, in quarters clockwise, -1 for "find out". It belongs to the file, so
+ *   it is still known when the document is read again. `waiting` until the page was read that way.
+ * - `index_job.only_turned`: only such pages are read again. The others are already in `job_page`.
+ */
+private val PAGE_TURNS = listOf(
+    """
+    CREATE TABLE page_turn(
+        content_hash TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        quarters INTEGER NOT NULL,
+        waiting INTEGER NOT NULL,
+        PRIMARY KEY(content_hash, number)
+    ) STRICT
+    """,
+    "ALTER TABLE index_job ADD COLUMN only_turned INTEGER NOT NULL DEFAULT 0",
 ).map(String::trimIndent)

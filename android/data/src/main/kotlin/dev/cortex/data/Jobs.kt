@@ -4,7 +4,10 @@ import androidx.sqlite.SQLiteConnection
 import dev.cortex.retrieval.Chunk
 import java.io.File
 
-/** @param failure why it was given up, a name of `ParseFailure` in the parser. Null while it waits. */
+/**
+ * @param failure why it was given up, a name of `ParseFailure` in the parser. Null while it waits.
+ * @param onlyTurned if only the pages that a person has turned are read again
+ */
 data class IndexJob(
     val id: Long,
     val title: String,
@@ -13,7 +16,11 @@ data class IndexJob(
     val contentHash: String,
     val attempts: Int,
     val failure: String?,
+    val onlyTurned: Boolean = false,
 )
+
+/** @param quarters clockwise that bring the top of the page up, or -1 to find that out. @param waiting if it was not read that way yet */
+data class PageTurn(val quarters: Int, val waiting: Boolean)
 
 sealed interface Enqueued {
     data class New(val jobId: Long) : Enqueued
@@ -62,10 +69,10 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
     fun next(): IndexJob? = select("WHERE failure IS NULL ORDER BY id LIMIT 1").firstOrNull()
 
     private fun select(rest: String): List<IndexJob> = database.read { db ->
-        db.query("SELECT id, title, kind, captured_at, content_hash, attempts, failure FROM index_job $rest") {
+        db.query("SELECT id, title, kind, captured_at, content_hash, attempts, failure, only_turned FROM index_job $rest") {
             IndexJob(
                 it.getLong(0), it.getText(1), DocumentKind.of(it.getText(2)), it.getLong(3), it.getText(4),
-                it.getLong(5).toInt(), if (it.isNull(6)) null else it.getText(6),
+                it.getLong(5).toInt(), if (it.isNull(6)) null else it.getText(6), it.getLong(7) == 1L,
             )
         }
     }
@@ -97,6 +104,13 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
      * replaces it.
      */
     fun readPicturesAgain() = database.write { db ->
+        // These read all pages, also the turned ones, so they take the place of jobs for single pages.
+        val single = """
+            SELECT id FROM index_job WHERE only_turned = 1 AND content_hash IN
+            (SELECT content_hash FROM document WHERE id IN (SELECT document_id FROM page WHERE state IN ('SCAN', 'UNREADABLE')))
+        """
+        db.run("DELETE FROM job_page WHERE job_id IN ($single)")
+        db.run("DELETE FROM index_job WHERE id IN ($single)")
         db.run(
             """
             INSERT OR IGNORE INTO index_job(title, kind, captured_at, content_hash)
@@ -105,6 +119,42 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
             """,
         )
     }
+
+    /** Reads one page of a PDF in the library again. As with [readPicturesAgain], the document stays as it is until then. @param number starts at 1 */
+    fun turn(documentId: Long, number: Int, quarters: Int) = database.write { db ->
+        val hash = db.query("SELECT content_hash FROM document WHERE id = ?", documentId) { it.getText(0) }.singleOrNull() ?: return@write
+        db.run("INSERT OR REPLACE INTO page_turn(content_hash, number, quarters, waiting) VALUES (?, ?, ?, 1)", hash, number, quarters)
+        // A job that is already running may be past this page, so a new one takes its place.
+        val wasWhole = db.long("SELECT count(*) FROM index_job WHERE content_hash = ? AND only_turned = 0", hash) > 0
+        db.run("DELETE FROM job_page WHERE job_id IN (SELECT id FROM index_job WHERE content_hash = ?)", hash)
+        db.run("DELETE FROM index_job WHERE content_hash = ?", hash)
+        val job = db.long(
+            """
+            INSERT INTO index_job(title, kind, captured_at, content_hash, only_turned)
+            SELECT title, kind, captured_at, content_hash, ? FROM document WHERE id = ? RETURNING id
+            """,
+            if (wasWhole) 0 else 1, documentId,
+        )
+        if (!wasWhole) db.run("INSERT INTO job_page(job_id, number, text, state) SELECT ?, number, text, state FROM page WHERE document_id = ?", job, documentId)
+    }
+
+    /** By page number, which starts at 1. */
+    fun turns(contentHash: String): Map<Int, PageTurn> = database.read { db ->
+        db.query("SELECT number, quarters, waiting FROM page_turn WHERE content_hash = ? ORDER BY number", contentHash) {
+            it.getLong(0).toInt() to PageTurn(it.getLong(1).toInt(), it.getLong(2) == 1L)
+        }.toMap()
+    }
+
+    /** @param page text and state, or null if it could not be read that way. @return false if somebody removed the job in the meantime */
+    fun turned(jobId: Long, number: Int, page: Pair<String, String>?): Boolean = database.write { db ->
+        if (db.long("SELECT count(*) FROM index_job WHERE id = ?", jobId) == 0L) return@write false
+        if (page != null) db.run("UPDATE job_page SET text = ?, state = ? WHERE job_id = ? AND number = ?", page.first, page.second, jobId, number)
+        else db.run("DELETE FROM page_turn WHERE number = ? AND content_hash = (SELECT content_hash FROM index_job WHERE id = ?)", number, jobId)
+        true
+    }
+
+    private fun forgetWaitingTurns(db: SQLiteConnection, jobId: Long) =
+        db.run("DELETE FROM page_turn WHERE waiting = 1 AND content_hash = (SELECT content_hash FROM index_job WHERE id = ?)", jobId)
 
     private fun isInLibrary(db: SQLiteConnection, jobId: Long) = db.long(
         "SELECT count(*) FROM document WHERE content_hash = (SELECT content_hash FROM index_job WHERE id = ?)", jobId,
@@ -115,6 +165,7 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
         if (db.long("SELECT count(*) FROM index_job WHERE id = ?", jobId) == 0L) return@write null
         db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
         db.run("DELETE FROM index_job WHERE id = ?", jobId)
+        db.run("UPDATE page_turn SET waiting = 0 WHERE content_hash = ?", document.contentHash)
         val old = db.query("SELECT id FROM document WHERE content_hash = ?", document.contentHash) { it.getLong(0) }.singleOrNull()
         old?.let { database.library.deleteRows(db, it) }
         database.library.insert(db, document, chunks, old)
@@ -122,6 +173,7 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
 
     /** A document that could not be read again stays as it is, so there is nothing to tell. */
     fun failed(jobId: Long, reason: String) = database.write { db ->
+        forgetWaitingTurns(db, jobId)
         db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
         if (isInLibrary(db, jobId)) db.run("DELETE FROM index_job WHERE id = ?", jobId)
         else db.run("UPDATE index_job SET failure = ? WHERE id = ?", reason, jobId)
@@ -134,6 +186,7 @@ class Jobs internal constructor(private val database: CortexDatabase, private va
         val hash = database.write { db ->
             val hash = if (isInLibrary(db, jobId)) null
             else db.query("SELECT content_hash FROM index_job WHERE id = ?", jobId) { it.getText(0) }.singleOrNull()
+            forgetWaitingTurns(db, jobId)
             db.run("DELETE FROM job_page WHERE job_id = ?", jobId)
             db.run("DELETE FROM index_job WHERE id = ?", jobId)
             hash

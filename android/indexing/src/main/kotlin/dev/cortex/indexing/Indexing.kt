@@ -30,6 +30,9 @@ import java.io.File
 sealed interface IndexingEvent {
     data class Imported(val results: List<ImportResult>) : IndexingEvent
     data class Deleted(val complete: Boolean) : IndexingEvent
+
+    /** @param complete false if a page could not be read that way and keeps its old text */
+    data class Turned(val complete: Boolean) : IndexingEvent
 }
 
 /** The library of this app and the work on it. There is one per process, get it with [Indexing.get]. */
@@ -46,7 +49,11 @@ class Indexing internal constructor(
     val models = CoreModels(context, database, core)
     val answers = Answers(database, models)
     private val vectors = PassageVectors(database, models)
-    val indexer = Indexer(database, DocumentParser(context) { reader()?.files }, words::count, phone, vectors)
+    private val parser = DocumentParser(context) { reader()?.files }
+    val indexer = Indexer(database, parser, words::count, phone, vectors) { mutableEvents.tryEmit(IndexingEvent.Turned(it)) }
+
+    /** If pages that are pictures can be read now. */
+    val readsPictures get() = parser.readsPictures
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var running: Job? = null
@@ -69,6 +76,14 @@ class Indexing internal constructor(
                 false
             }
             mutableEvents.emit(IndexingEvent.Deleted(complete))
+        }
+    }
+
+    /** Reads a page again, turned the way a person says, see `Jobs.turn`. */
+    fun turnPage(documentId: Long, number: Int, quarters: Int) {
+        scope.launch(Dispatchers.IO) {
+            database.jobs.turn(documentId, number, quarters)
+            start()
         }
     }
 

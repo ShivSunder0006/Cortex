@@ -31,6 +31,7 @@ fun List<ImportResult>.message(context: Context): String {
 fun IndexingEvent.message(context: Context): String = when (this) {
     is IndexingEvent.Imported -> results.message(context)
     is IndexingEvent.Deleted -> context.getString(if (complete) R.string.document_deleted else R.string.document_delete_failed)
+    is IndexingEvent.Turned -> context.getString(if (complete) R.string.turn_done else R.string.turn_failed)
 }
 
 fun PauseReason.message(): Int = when (this) {

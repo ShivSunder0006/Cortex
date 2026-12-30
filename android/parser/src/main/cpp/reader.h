@@ -130,14 +130,14 @@ struct Look {
     float mean() const { return max(up, down) / max<size_t>(1, up_text.size()); }
 };
 static float weight(const Text& t) { return t.sure * t.sure * t.n; }
-static Look look(Reader* r, const Picture& p, vector<Line>& b) {
+static Look look(Reader* r, const Picture& p, vector<Line>& b, int ways = 2) {  // 1: only as they are, to choose the reader
     sort(b.begin(), b.end(), [](auto& x, auto& y) { return x.w * y.h > y.w * x.h; }); Look a;
     int all = min<size_t>(48, b.size());
     for (int from = 0; from < all && !a.clear() && !late(); from += 2) {
         int to = min(from + 2, all); a.up_text.resize(to); a.down_text.resize(to);
-        each_core(2 * (to - from), [&](int k) {
-            int i = from + k / 2; Line l = b[i]; if (k % 2) l.ux = -l.ux, l.uy = -l.uy;
-            (k % 2 ? a.down_text : a.up_text)[i] = surer(r, p, l);
+        each_core(ways * (to - from), [&](int k) {
+            int i = from + k / ways; Line l = b[i]; if (k % ways) l.ux = -l.ux, l.uy = -l.uy;
+            (k % ways ? a.down_text : a.up_text)[i] = surer(r, p, l);
         });
         for (int i = from; i < to; i++) a.up += weight(a.up_text[i]), a.down += weight(a.down_text[i]);
     }
@@ -161,10 +161,12 @@ static int upright(ncnn::Net& det, Reader* r, Picture& p, vector<Line>& b, int& 
     reader = a.reader; return quarters;
 }
 struct Page { vector<Line> lines; vector<vector<layout::Ids>> order; int quarters = 0; double find = 0, upright = 0, read = 0; };
-// Turns the picture if it has to. Returns false if there was not enough time.
-static bool read_page(ncnn::Net& det, Reader* r, Picture& p, Page& page) {
-    double t = now(); auto& b = page.lines; b = lines(det, p.px.data(), p.w, p.h); double t1 = now();
-    int reader; page.quarters = upright(det, r, p, b, reader); double t2 = now();
+// Turns the picture if it has to, or by `turn` quarters if somebody has said so (-1: nobody has). Returns false if there was not enough time.
+static bool read_page(ncnn::Net& det, Reader* r, Picture& p, Page& page, int turn = -1) {
+    double t = now(); if (turn > 0) p = turned(p, turn); auto& b = page.lines; b = lines(det, p.px.data(), p.w, p.h); double t1 = now();
+    int reader; if (turn < 0) page.quarters = upright(det, r, p, b, reader);
+    else { Look a = look(r, p, b, 1); for (size_t i = 0; i < a.up_text.size(); i++) b[i].text = a.up_text[i].s; reader = a.reader; page.quarters = turn; }
+    double t2 = now();
     each_core(b.size(), [&](int i) { auto& l = b[i]; if (l.text.empty()) l.text = one(r, p, l, reader); });
     page.find = t1 - t; page.upright = t2 - t1; page.read = now() - t2; empty_pools();
     if (late()) return false;

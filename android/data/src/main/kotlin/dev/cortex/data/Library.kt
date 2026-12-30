@@ -166,6 +166,7 @@ class Library internal constructor(private val database: CortexDatabase, private
             val job = "SELECT id FROM index_job WHERE content_hash = (SELECT content_hash FROM document WHERE id = ?)"
             db.run("DELETE FROM job_page WHERE job_id IN ($job)", documentId)
             db.run("DELETE FROM index_job WHERE id IN ($job)", documentId)
+            db.run("DELETE FROM page_turn WHERE content_hash = (SELECT content_hash FROM document WHERE id = ?)", documentId)
             deleteRows(db, documentId)
         }
         afterStep("rows")

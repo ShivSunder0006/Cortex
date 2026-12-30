@@ -21,9 +21,10 @@ class ParserService : Service() {
             pageMillis: Long,
             models: Array<ParcelFileDescriptor>,
             readFrom: Int,
+            turns: IntArray,
         ) {
             // Deeply nested PDFs need a large stack. An endless one still ends in an error that is caught.
-            Thread(null, { work(input, FileKind.valueOf(kind), overflow, output, skip, pageMillis, models, readFrom) }, "parser", STACK_BYTES).start()
+            Thread(null, { work(input, FileKind.valueOf(kind), overflow, output, skip, pageMillis, models, readFrom, turns.toList().chunked(2).associate { (page, quarters) -> page to quarters }) }, "parser", STACK_BYTES).start()
         }
 
         override fun exit() = endProcess()
@@ -55,6 +56,7 @@ class ParserService : Service() {
         pageMillis: Long,
         models: Array<ParcelFileDescriptor>,
         readFrom: Int,
+        turns: Map<Int, Int>,
     ) = ParcelFileDescriptor.AutoCloseOutputStream(output).use { stream ->
         val frames = FrameWriter(stream)
         millisLeft = pageMillis * Limits.OPEN_FACTOR
@@ -75,7 +77,7 @@ class ParserService : Service() {
                         overflow.fileDescriptor,
                         skip,
                         progress = { millisLeft = pageMillis },
-                        picture = { i -> if (models.isEmpty() || i < readFrom) null else pictures.read(i, pageMillis * 4 / 5) },
+                        picture = { i -> if (models.isEmpty() || i < readFrom) null else pictures.read(i, pageMillis * 4 / 5, turns[i] ?: -1) },
                         page = frames::page,
                     )
                 }

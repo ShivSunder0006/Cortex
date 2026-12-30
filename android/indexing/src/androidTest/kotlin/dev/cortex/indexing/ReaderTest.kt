@@ -8,7 +8,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.cortex.data.DocumentKind
 import dev.cortex.packs.InstalledPack
 import dev.cortex.packs.Pack
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -83,6 +88,41 @@ class ReaderTest {
         assertTrue(indexing.indexer.run())
         assertEquals(before.copy(pagesWithoutText = 0), database.library.documents().single())
         assertEquals(before.id, database.search.find("kiln").first().documentId)
+        database.close()
+    }
+
+    @Test
+    fun onlyTheTurnedPageIsReadAgain() = runBlocking {
+        val file = File(context.cacheDir, "reader.db")
+        SQLiteDatabase.deleteDatabase(file)
+        File("${file.path}-files").deleteRecursively()
+        var installed: InstalledPack? = InstalledPack(pack, files, 0)
+        val turned = mutableListOf<Boolean>()
+        val indexing = Indexing(context, file, { null }, { null }) { installed }
+        val watching = launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { indexing.events.collect { if (it is IndexingEvent.Turned) turned += it.complete } }
+        val database = indexing.database
+        val library = database.library
+        database.jobs.enqueue("scan", DocumentKind.PDF, 5, "scan", database.jobs.newFile().apply { writeScan(this, 3) })
+        assertTrue(indexing.indexer.run())
+        val id = library.documents().single().id
+        val good = library.pages(id)
+        suspend fun turn(quarters: Int) {
+            database.jobs.turn(id, 2, quarters)
+            assertTrue(indexing.indexer.run())
+            assertEquals(emptyList<Any>(), database.jobs.list())
+        }
+        turn(2)
+        val wrong = library.pages(id)
+        assertEquals("The others did not change", listOf(good[0], good[2]), listOf(wrong[0], wrong[2]))
+        assertTrue("Upside down it is nonsense", "kiln" !in wrong[1].text)
+        turn(-1)
+        assertEquals(good, library.pages(id))
+        installed = null
+        turn(2)
+        assertEquals("Without a reader the old text stays", good, library.pages(id))
+        withTimeout(5_000) { while (turned.size < 3) delay(50) }
+        watching.cancel()
+        assertEquals(listOf(true, true, false), turned)
         database.close()
     }
 

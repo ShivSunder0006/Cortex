@@ -99,6 +99,18 @@ class PictureTest {
     }
 
     @Test
+    fun aPageIsReadTheWayAPersonTurnsIt() = runBlocking {
+        fun read(turns: Map<Int, Int>) = runBlocking {
+            buildList { assertNull(DocumentParser(context) { models }.read(document(), FileKind.PDF, 0, turns = turns) { add(it.text.trim().replace(Regex("\\s+"), " ")) }) }
+        }
+        val right = sentences.joinToString(" ")
+        assertEquals(listOf(right, "This page has real text on it.", right, right), read(mapOf(0 to 0, 1 to 2, 2 to 2, 3 to 3)))
+        val wrong = read(mapOf(0 to 2, 2 to 0, 3 to -1))
+        assertEquals("Nobody has turned the last one", right, wrong[3])
+        for (i in listOf(0, 2)) assertTrue("Upside down it is nonsense: ${wrong[i]}", "kiln" !in wrong[i])
+    }
+
+    @Test
     fun withoutModelsAPictureStaysAPicture() {
         val pictures = listOf(PageState.SCAN, PageState.TEXT, PageState.SCAN, PageState.SCAN)
         assertEquals(pictures, states(null))
@@ -147,9 +159,9 @@ class PictureTest {
         val opened = PictureReader.ROLES.map { ParcelFileDescriptor.open(models.getValue(it), ParcelFileDescriptor.MODE_READ_ONLY) }.toTypedArray()
         ParcelFileDescriptor.open(document(), ParcelFileDescriptor.MODE_READ_ONLY).use { pdf ->
             PictureReader(pdf.fileDescriptor, opened).use { reader ->
-                assertNull(reader.read(0, 1))
-                assertTrue("The next page gets its own time", reader.read(0, 30_000)!!.contains("kiln"))
-                assertNull("There is no such page", reader.read(4, 30_000))
+                assertNull(reader.read(0, 1, -1))
+                assertTrue("The next page gets its own time", reader.read(0, 30_000, -1)!!.contains("kiln"))
+                assertNull("There is no such page", reader.read(4, 30_000, -1))
             }
         }
     }

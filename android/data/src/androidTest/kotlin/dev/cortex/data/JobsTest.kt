@@ -88,6 +88,49 @@ class JobsTest {
     }
 
     @Test
+    fun aTurnedPageIsReadAgain() = CortexDatabase.open(emptyFile()).use { database ->
+        val jobs = database.jobs
+        val id = scan(database)
+        val old = database.library.pages(id)
+        jobs.turn(id, 2, 1)
+        val first = jobs.next()!!
+        assertTrue(first.onlyTurned)
+        assertEquals("The other pages are known", old.map { it.text to it.state }, jobs.pages(first.id))
+        jobs.turn(id, 2, 3)
+        val job = jobs.next()!!.id
+        assertFalse("The first one was replaced", jobs.turned(first.id, 2, null))
+        assertEquals(mapOf(2 to PageTurn(3, true)), jobs.turns("scan"))
+        assertTrue(jobs.turned(job, 2, "kiln" to "RECOGNIZED"))
+        assertEquals(listOf("glaze " to "TEXT", "kiln" to "RECOGNIZED"), jobs.pages(job))
+        val better = listOf(Page("glaze ", "pdf"), Page("kiln", "ppocrv5-mobile", "RECOGNIZED"))
+        assertEquals(id, jobs.finish(job, NewDocument("scan", DocumentKind.PDF, 5, "scan", better), whole("glaze kiln")))
+        assertEquals("Kept for the next time", mapOf(2 to PageTurn(3, false)), jobs.turns("scan"))
+
+        jobs.turn(id, 2, 0)
+        jobs.failed(jobs.next()!!.id, "DAMAGED")
+        assertEquals(better, database.library.pages(id))
+        assertEquals("Nothing waits", emptyMap<Int, PageTurn>(), jobs.turns("scan"))
+
+        jobs.turn(id, 2, 0)
+        database.library.delete(id)
+        assertEquals(emptyMap<Int, PageTurn>(), jobs.turns("scan"))
+        assertEquals(emptyList<IndexJob>(), jobs.list())
+    }
+
+    @Test
+    fun aNewReaderReadsAllPagesAndNotOnlyTheTurnedOnes() = CortexDatabase.open(emptyFile()).use { database ->
+        val jobs = database.jobs
+        val id = scan(database)
+        jobs.turn(id, 2, 1)
+        jobs.readPicturesAgain()
+        assertFalse(jobs.list().single().onlyTurned)
+        assertEquals(0, jobs.pageCount(jobs.next()!!.id))
+        jobs.turn(id, 2, 2)
+        assertFalse("It still reads all", jobs.list().single().onlyTurned)
+        assertEquals(mapOf(2 to PageTurn(2, true)), jobs.turns("scan"))
+    }
+
+    @Test
     fun pagesAndAttemptsSurviveARestart() {
         val file = emptyFile()
         val pages = List(3) { "page $it" to "TEXT" }

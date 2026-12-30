@@ -70,6 +70,19 @@ class MigrationsTest {
     }
 
     @Test
+    fun step4KeepsWaitingImports() {
+        val file = emptyFile()
+        CortexDatabase.connect(file).use { db ->
+            Migrations.run(db, Migrations.ALL.take(3))
+            db.execSQL("INSERT INTO index_job(title, kind, captured_at, content_hash) VALUES ('Log', 'pdf', 5, 'hash')")
+        }
+        CortexDatabase.open(file).use { database ->
+            assertEquals(listOf("Log" to false), database.jobs.list().map { it.title to it.onlyTurned })
+            assertEquals(emptyMap<Int, PageTurn>(), database.jobs.turns("hash"))
+        }
+    }
+
+    @Test
     fun contentsSurviveClosing() {
         val file = emptyFile()
         CortexDatabase.open(file).use { it.library.add(document("glaze"), whole("glaze")) }

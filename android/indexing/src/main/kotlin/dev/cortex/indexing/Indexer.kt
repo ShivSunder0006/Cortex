@@ -38,6 +38,8 @@ sealed interface IndexerState {
 /**
  * Turns waiting imports into documents, one after the other. It can be stopped at any moment: pages are saved in small
  * batches, and the document appears in one step.
+ *
+ * @param onTurned called after pages that a person has turned were read again, with false if one of them could not be read
  */
 class Indexer internal constructor(
     private val database: CortexDatabase,
@@ -45,6 +47,7 @@ class Indexer internal constructor(
     private val count: (String) -> Int,
     private val phone: PhoneState,
     private val vectors: PassageVectors,
+    private val onTurned: (Boolean) -> Unit = {},
 ) {
     private val jobs = database.jobs
     private val oneAtATime = Mutex()
@@ -53,6 +56,7 @@ class Indexer internal constructor(
 
     private class PauseException(val reason: PauseReason) : Exception()
     private class RemovedException : Exception()
+    private class EnoughException : Exception()
 
     /** @return true if nothing is waiting anymore, false if the phone needs a break */
     suspend fun run(): Boolean = oneAtATime.withLock {
@@ -83,7 +87,7 @@ class Indexer internal constructor(
                     } catch (e: Exception) {
                         // One document must not block the queue. Only the type is logged, a message could quote the text.
                         Log.w("CortexIndexer", "Import ${job.id} failed: ${e.javaClass.name}")
-                        jobs.failed(job.id, ParseFailure.CRASHED.name)
+                        fail(job, ParseFailure.CRASHED)
                     }
                 }
                 mutableState.value = IndexerState.Idle
@@ -100,13 +104,24 @@ class Indexer internal constructor(
         }
     }
 
+    private fun fail(job: IndexJob, reason: ParseFailure) {
+        jobs.failed(job.id, reason.name)
+        if (job.onlyTurned) onTurned(false)
+    }
+
     private suspend fun work(job: IndexJob) {
         // The app itself died again and again at the same place, so this document must not get another chance.
-        if (job.attempts >= MAX_ATTEMPTS) return jobs.failed(job.id, ParseFailure.CRASHED.name)
+        if (job.attempts >= MAX_ATTEMPTS) return fail(job, ParseFailure.CRASHED)
         jobs.started(job.id)
         val kind = if (job.kind == DocumentKind.PDF) FileKind.PDF else FileKind.TEXT
-        val failure = readPages(job, kind)
-        if (failure != null) return jobs.failed(job.id, failure.name)
+        var unread = 0
+        if (job.onlyTurned) {
+            val waiting = jobs.turns(job.contentHash).filterValues { it.waiting }
+            unread = waiting.count { (number, turn) -> !readTurned(job, number, turn.quarters) }
+            if (unread == waiting.size) return fail(job, ParseFailure.DAMAGED)
+        } else {
+            readPages(job, kind)?.let { return fail(job, it) }
+        }
 
         val pages = cleanPages(jobs.pages(job.id).map { (text, state) -> ParsedPage(text, PageState.valueOf(state)) }, kind)
         val coroutine = currentCoroutineContext()
@@ -118,12 +133,30 @@ class Indexer internal constructor(
             job.title, job.kind, job.capturedAt, job.contentHash,
             pages.map { Page(it.text, if (it.state == PageState.RECOGNIZED) PICTURE_READER else kind.name.lowercase(), it.state.name) },
         )
-        jobs.finish(job.id, document, chunks)
+        if (jobs.finish(job.id, document, chunks) != null && job.onlyTurned) onTurned(unread == 0)
+    }
+
+    /** @param number starts at 1. @return false if the page could not be read that way. It then keeps its old text */
+    private suspend fun readTurned(job: IndexJob, number: Int, quarters: Int): Boolean {
+        mutableState.value = IndexerState.Working(job.id, job.title, number - 1)
+        var page: ParsedPage? = null
+        try {
+            parser.read(jobs.file(job.contentHash), FileKind.PDF, number - 1, turns = mapOf(number - 1 to quarters)) {
+                page = it
+                throw EnoughException()
+            }
+        } catch (e: EnoughException) {
+            // The other pages are already known.
+        }
+        val read = page?.takeIf { it.state == PageState.RECOGNIZED }
+        if (!jobs.turned(job.id, number, read?.let { it.text to it.state.name })) throw RemovedException()
+        return read != null
     }
 
     /** Goes on after the pages that are already saved. */
     private suspend fun readPages(job: IndexJob, kind: FileKind): ParseFailure? {
         val file = jobs.file(job.contentHash)
+        val turns = jobs.turns(job.contentHash).entries.associate { (number, turn) -> number - 1 to turn.quarters }
         var saved = jobs.pageCount(job.id)
         if (kind == FileKind.TEXT && saved > 0) return null
         var lost = 0
@@ -141,7 +174,7 @@ class Indexer internal constructor(
                 mutableState.value = IndexerState.Working(job.id, job.title, saved)
             }
             mutableState.value = IndexerState.Working(job.id, job.title, saved)
-            val failure = parser.read(file, kind, saved, readFrom) { page ->
+            val failure = parser.read(file, kind, saved, readFrom, turns) { page ->
                 waiting += page.text to page.state.name
                 if (waiting.size >= BATCH_PAGES || SystemClock.elapsedRealtime() - lastSave > BATCH_MILLIS) {
                     save()

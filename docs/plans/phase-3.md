@@ -473,7 +473,7 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 **The third run holds all limits: 223 MB, and 95% of the pages within 3.3 s.**
 
 1. **Memory, done:** a pool of our own instead of the engine's.
-2. **Pages upside down, done:** 56 of 56 new photos right, and all 112 of the earlier tests. The app should still let people turn a page by hand.
+2. **Pages upside down, done:** 56 of 56 new photos right, and all 112 of the earlier tests. The app also lets people turn a page by hand, see item 6.
 3. **Hindi questions, done:** keywords first, in the app too.
 4. **Speed, done:** a line for each core, and one reader per page where its script is clear. The text on 56 unseen photos stayed the same within 0.1 points.
 5. **The 3 GB and 4 GB phones, passed in the third run, 2026-12-30:** 95% of the pages take up to 12.7 s (20 allowed) and 10.3 s (15 allowed), with 196 and 220 MB. In the
@@ -490,9 +490,13 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
    - **Tried in the app:** pack downloaded from a local server, then a PDF of three practice pictures added: a photographed receipt, a page upside down with two columns, and a Hindi notice.
      All three were turned right and read.
    - **Size:** the APK grows from 10.29 to 12.75 MB.
-   - **Open:** time and memory in the app on real phones, including drawing the page. Turning a page by hand. A test with a real old Hindi PDF.
+   - **Open:** time and memory in the app on real phones, including drawing the page. A test with a real old Hindi PDF.
    - **Documents from before the pack, done:** installing the reader puts every PDF with unread pages into the queue again. The old version stays in use until the new one is
      complete, and if reading fails it simply stays. Tried in the app with a shared scan: three unread pages, all found by search after the pack was installed.
+   - **Turning a page by hand, done 2026-12-30, tested on an emulator only:** a page that is a picture has a button that asks where its top is in the original file. Only that page
+     is read again. If that fails, the old text stays. The choice is kept when a new reader reads the document again, and it can be given back to Cortex.
+     The app cannot show the page itself, because only the parser process may open files, so the person has to look at the original in another app.
+     The passages of the whole document are made again, so search by meaning needs a moment to know them.
    - **Search results and answers** say "read from a picture" next to the page number, done.
 
 - **A second engine conflicts with [decision 0002](../adr/0002-one-inference-engine.md)** and needs its own record, even if it is small.

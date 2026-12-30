@@ -105,9 +105,10 @@ private fun Screens(indexing: Indexing, models: Models) {
                     Screen.SEARCH -> Search(indexing, ::back, ::open)
                     Screen.NOTE -> NoteScreen({ indexing.saveNote(it); back() }, ::back)
                     Screen.DOCUMENT -> DocumentScreen(
-                        load(current) { document(indexing, current) },
+                        load(current, changes = indexing.database.changes) { document(indexing, current) },
                         ::back,
                         onDelete = { indexing.delete(current.documentId); back() },
+                        onTurn = { page, quarters -> indexing.turnPage(current.documentId, page, quarters) },
                     )
                 }
             }
@@ -269,6 +270,7 @@ private fun document(indexing: Indexing, route: Route): DocumentState? {
         info, partsOf(shown), sentences,
         firstMatch = hits.indexOfFirst { it.chunkId == route.chunkId }.coerceAtLeast(0),
         incomplete = pages.any { it.state == "INCOMPLETE" },
+        turns = if (info.kind == DocumentKind.PDF && indexing.readsPictures) database.jobs.turns(database.library.originalFile(info.id).name) else null,
     )
 }
 

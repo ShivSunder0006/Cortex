@@ -5,7 +5,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,25 +17,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cortex.data.DocumentInfo
+import dev.cortex.data.PageTurn
 
 /**
  * @param matches the sentences or the answer that are marked, as places in the whole document, in the order of the document
  * @param incomplete true if letters are missing in the file
+ * @param turns pages that were turned by hand, or null if pages cannot be read again
  */
-data class DocumentState(val info: DocumentInfo, val parts: List<Part>, val matches: List<IntRange>, val firstMatch: Int, val incomplete: Boolean)
+data class DocumentState(val info: DocumentInfo, val parts: List<Part>, val matches: List<IntRange>, val firstMatch: Int, val incomplete: Boolean, val turns: Map<Int, PageTurn>? = null)
 
-/** @param state null inside means that the document was deleted */
+/**
+ * @param state null inside means that the document was deleted
+ * @param onTurn page number, and the quarters clockwise that bring its top up, or -1 to find that out
+ */
 @Composable
-fun DocumentScreen(state: Load<DocumentState?>, onBack: () -> Unit, onDelete: () -> Unit) {
+fun DocumentScreen(state: Load<DocumentState?>, onBack: () -> Unit, onDelete: () -> Unit, onTurn: (Int, Int) -> Unit = { _, _ -> }) {
     val document = (state as? Load.Ready)?.value
     val list = rememberLazyListState()
     var match by rememberSaveable { mutableIntStateOf(-1) }
     if (match == -1 && document != null) match = document.firstMatch
+    // There can be fewer after a page was read again.
+    if (document != null) match = match.coerceIn(0, maxOf(0, document.matches.lastIndex))
+    var turning by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         TopBar(document, list, onBack, onDelete)
         Box(Modifier.weight(1f)) {
@@ -41,7 +54,7 @@ fun DocumentScreen(state: Load<DocumentState?>, onBack: () -> Unit, onDelete: ()
                 is Load.Ready -> when {
                     document == null -> Notice(null, stringResource(R.string.document_gone))
                     document.parts.isEmpty() -> Notice(null, stringResource(R.string.document_empty))
-                    else -> Pages(document, document.matches.getOrNull(match), list)
+                    else -> Pages(document, document.matches.getOrNull(match), list) { turning = it }
                 }
             }
         }
@@ -50,6 +63,41 @@ fun DocumentScreen(state: Load<DocumentState?>, onBack: () -> Unit, onDelete: ()
             MatchBar(match + 1, count, { match = (match + count - 1) % count }, { match = (match + 1) % count })
         }
     }
+    if (turning > 0 && document != null) {
+        TurnDialog(turning, document.turns?.get(turning)?.quarters ?: AUTOMATIC, { turning = 0 }) { onTurn(turning, it); turning = 0 }
+    }
+}
+
+private const val AUTOMATIC = -1
+
+/** Asks for what a person sees in the original. The page itself cannot be shown here: only the parser process opens files. */
+@Composable
+private fun TurnDialog(page: Int, now: Int, onDismiss: () -> Unit, onTurn: (Int) -> Unit) {
+    var chosen by rememberSaveable { mutableIntStateOf(now) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.turn_title, page)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.turn_text), Modifier.padding(bottom = 12.dp))
+                Column(Modifier.selectableGroup()) {
+                    // With the top on the left, a quarter clockwise brings it up.
+                    listOf(AUTOMATIC to R.string.turn_automatic, 0 to R.string.turn_up, 1 to R.string.turn_left, 3 to R.string.turn_right, 2 to R.string.turn_down).forEach { (quarters, label) ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(chosen == quarters, role = Role.RadioButton) { chosen = quarters }.heightIn(min = 48.dp),
+                            Arrangement.spacedBy(12.dp),
+                            Alignment.CenterVertically,
+                        ) {
+                            RadioButton(chosen == quarters, null)
+                            Text(stringResource(label))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ onTurn(chosen) }) { Text(stringResource(R.string.turn_confirm)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -107,7 +155,7 @@ private fun TopBar(document: DocumentState?, list: LazyListState, onBack: () -> 
 }
 
 @Composable
-private fun Pages(document: DocumentState, match: IntRange?, list: LazyListState) {
+private fun Pages(document: DocumentState, match: IntRange?, list: LazyListState, onTurn: (Int) -> Unit) {
     val target = remember(document.parts, match) {
         if (match == null) -1 else document.parts.indexOfLast { it is Part.Block && it.start <= match.first }
     }
@@ -133,7 +181,13 @@ private fun Pages(document: DocumentState, match: IntRange?, list: LazyListState
             itemsIndexed(document.parts) { i, part ->
                 when (part) {
                     is Part.PageNumber -> Quiet(stringResource(R.string.document_page, part.page), Modifier.padding(top = 12.dp, bottom = 8.dp).semantics { heading() })
-                    is Part.PageNote -> Quiet(stringResource(pageNote(part.state)), Modifier.padding(bottom = 18.dp))
+                    is Part.PageNote -> Column(Modifier.padding(bottom = 18.dp)) {
+                        Quiet(stringResource(pageNote(part.state)))
+                        if (document.turns != null && part.state in setOf("SCAN", "RECOGNIZED")) {
+                            if (document.turns[part.page]?.waiting == true) Quiet(stringResource(R.string.turn_waiting), Modifier.padding(top = 8.dp))
+                            else TextButton({ onTurn(part.page) }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.turn_page)) }
+                        }
+                    }
                     is Part.Block -> {
                         val end = part.start + part.text.length
                         val mark = match?.let { maxOf(it.first, part.start) - part.start..minOf(it.last, end - 1) - part.start }
