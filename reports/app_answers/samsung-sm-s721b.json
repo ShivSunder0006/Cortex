@@ -1,6 +1,6 @@
 {
-  "finished_at": "2026-12-28T10:57:49+00:00",
-  "git_commit": "29397e346802fe0d5e6efd49c355a0ba40e6755f",
+  "finished_at": "2026-12-31T08:35:26+00:00",
+  "git_commit": "cd599a398581940943aca241182132fb034c7052",
   "config": {
     "bench": "runs/bench/dev",
     "tokenizer": "runs/answer2/answer2/17m-taught/model/tokenizer.json",
@@ -48,15 +48,15 @@
     }
   },
   "passed": true,
-  "import_ms": 79575.819727,
-  "vectors_ms": 38680.754375000004,
-  "search_ms": 16.353707210526306,
-  "answer_ms": 159.5034316842105,
+  "import_ms": 88058.64039,
+  "vectors_ms": 39428.725743,
+  "search_ms": 15.602792502392342,
+  "answer_ms": 146.68765156459332,
   "memory_end": {
-    "peak_rss_mb": 287,
-    "rss_mb": 187,
-    "rss_anon_mb": 99,
-    "rss_file_mb": 72,
-    "pss_mb": 132
+    "peak_rss_mb": 309,
+    "rss_mb": 252,
+    "rss_anon_mb": 130,
+    "rss_file_mb": 105,
+    "pss_mb": 185
   }
 }

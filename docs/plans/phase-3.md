@@ -522,7 +522,11 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
 
 - **Android 17 no longer counts `ʕ` (U+0295) as lowercase,** the Python reference does. The app now has its own rule for it.
 - **The answer tests had been wired wrongly since the scan reader was added:** their Core pack went to the reader, and one test waited forever.
-  The measuring screen of debug builds had the same mistake. The app that people use did not. The 210 questions were not measured again.
+  The measuring screen of debug builds had the same mistake. The app that people use did not.
+- **The 210 questions, measured again with today's code: passed.** All answers, passages and scores equal those of 2026-12-28: 57.6% correct,
+  +0.5 points against Python (-1.0 to +1.9). Search takes 16 ms and the answer 147 ms on average. The import time of this run does not count,
+  because another app was in front for its first 40 seconds. The peak was 309 MB, against 287 MB before the scan reader. One run each, so the
+  cause is open.
 - **Not tested:** real scans in the app on this phone, and the Models screen by hand.
 
 **3 GB and 6 GB phones in Firebase, 2026-12-31: all 194 tests that ran passed.** One was skipped, because it needs sample PDFs on the phone.
