@@ -369,8 +369,9 @@ class PackManagerTest {
         val part = File(folder(VICTIM), "${sha256(bytes)}.part")
         val intent = Intent(context, VictimService::class.java).putExtra("key", key).putExtra("url", server.url)
         val random = Random(7)
-        // Slow enough that twenty stops fit into one download, and stops late enough for a phone that needs half a second for a new process.
-        server.bytesPerSecond = 150_000
+        // Slow enough that twenty stops fit into one download, also on a fast phone, and stops late enough for a phone that needs half a second
+        // for a new process.
+        server.bytesPerSecond = 100_000
         val sizes = mutableListOf<Long>()
         repeat(20) {
             val connected = CountDownLatch(1)
@@ -388,6 +389,7 @@ class PackManagerTest {
             sizes += part.length()
         }
         Log.i("CortexPacksTest", "Sizes after each kill: $sizes")
+        assertTrue("The download was over before the last kill", !File(folder(VICTIM), sha256(bytes)).exists())
         assertEquals("No kill loses what was loaded", sizes.sorted(), sizes)
         assertTrue("$sizes", sizes.toSet().size >= 8 && sizes.last() < bytes.size)
         assertTrue(server.requests.count { it.second > 0 } >= 8)

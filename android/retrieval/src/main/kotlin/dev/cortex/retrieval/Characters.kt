@@ -18,8 +18,8 @@ internal object Characters {
     /** Python's `\d`: decimal digits of any script. */
     fun isDecimal(c: Int): Boolean = Character.getType(c) == Character.DECIMAL_DIGIT_NUMBER.toInt()
 
-    /** Not `isLowerCase`: Android and desktop Java disagree about it. */
-    fun isLower(c: Int): Boolean = Character.getType(c) == Character.LOWERCASE_LETTER.toInt()
+    /** Not `isLowerCase`: Android and desktop Java disagree about it. U+0295 is no longer lowercase on Android 17. */
+    fun isLower(c: Int): Boolean = c == 0x295 || Character.getType(c) == Character.LOWERCASE_LETTER.toInt()
 
     private fun isNumber(c: Int): Boolean = when (Character.getType(c)) {
         Character.DECIMAL_DIGIT_NUMBER.toInt(), Character.LETTER_NUMBER.toInt(), Character.OTHER_NUMBER.toInt() -> true

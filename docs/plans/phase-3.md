@@ -504,6 +504,27 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
   mostly by keywords. The run on verified text shows how much is lost there. Otherwise the readers would be blamed for it.
 - **If no reader qualifies,** scanned pages are imported as pictures with a clear "text not readable" note. The phase can still pass.
 
+## Gate run
+
+**Galaxy S24 FE (Android 17), 2026-12-31: all device tests passed.** The 3 GB and 6 GB phones are open.
+
+| Suite | Result |
+|---|---|
+| Database and deletion | 32 of 32 |
+| Character rules and tokens | 9 of 9, after a fix |
+| Packs | 11 of 11, after a fix of the test |
+| Import, answers, scan reader | 20 of 20, after a fix of the test. All 20 kills hit unfinished work |
+| Parser | 16 of 16. One more was skipped, because it needs sample PDFs on the phone |
+| Whole app | 8 of 8 |
+| Search by words and meaning, median | 5 ms with 1,000 passages, 37 ms with 10,000, 154 ms with 50,000 |
+| Offline | A build without `INTERNET`, in airplane mode: note saved, found and opened at the sentence. Scan and answer tests also passed in airplane mode |
+| Scan reader in the app | 1.4 s for a page of the pack check, about 255 MB in its process (sampled twice a second, so the peak can be higher) |
+
+- **Android 17 no longer counts `ʕ` (U+0295) as lowercase,** the Python reference does. The app now has its own rule for it.
+- **The answer tests had been wired wrongly since the scan reader was added:** their Core pack went to the reader, and one test waited forever.
+  The measuring screen of debug builds had the same mistake. The app that people use did not. The 210 questions were not measured again.
+- **Not tested:** real scans in the app on this phone, and the Models screen by hand.
+
 ## Phones
 
 | Class | Phone | How | Open |

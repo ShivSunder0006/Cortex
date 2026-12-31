@@ -39,7 +39,7 @@ class CoreTest {
         val file = File(context.cacheDir, "core.db")
         SQLiteDatabase.deleteDatabase(file)
         File("${file.path}-files").deleteRecursively()
-        indexing = Indexing(context, file, { null }) { core }
+        indexing = Indexing(context, file, { null }, core = { core })
     }
 
     @After

@@ -136,7 +136,7 @@ class Indexing internal constructor(
         private var instance: Indexing? = null
 
         /** A library of its own, for measurements. */
-        fun open(context: Context, file: File, core: InstalledPack) = Indexing(context.applicationContext, file, { null }) { core }
+        fun open(context: Context, file: File, core: InstalledPack) = Indexing(context.applicationContext, file, { null }, core = { core })
 
         /** Opens the database the first time, so not on the main thread. */
         fun get(context: Context): Indexing = instance ?: synchronized(this) {
