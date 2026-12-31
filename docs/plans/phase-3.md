@@ -525,15 +525,18 @@ the same day. **The second run needs 218 MB, but 95% of the pages take up to 8.1
   The measuring screen of debug builds had the same mistake. The app that people use did not. The 210 questions were not measured again.
 - **Not tested:** real scans in the app on this phone, and the Models screen by hand.
 
-**3 GB and 6 GB phones in Firebase, 2026-12-31: all 67 tests that ran passed, none was skipped.**
+**3 GB and 6 GB phones in Firebase, 2026-12-31: all 145 tests that ran passed, none was skipped.**
 
 | Suite | Moto G Play 2021, Android 11 | Galaxy A35, Android 14 |
 |---|---|---|
 | Import, answers, scan reader | 20 of 20 | 20 of 20 |
 | Whole app | 8 of 8 | 8 of 8 |
-| Packs | 11 of 11, also the 20 kills that failed on 2026-12-28 | Open |
-| Database, character rules and tokens, parser, with today's code | Open | Open |
-| Whole app in a build without `INTERNET` | Open | Open |
+| Packs | 11 of 11, also the 20 kills that failed on 2026-12-28 | 11 of 11 |
+| Character rules and tokens | 9 of 9 | 9 of 9 |
+| Database, deletion and search speed | 33 of 33 | Open |
+| Parser, with today's code | Open | Open |
+| Whole app in a build without `INTERNET` | 8 of 8 | 8 of 8 |
+| Search by words and meaning, median with 1,000, 10,000 and 50,000 passages | 12, 80 and 383 ms | Open |
 | A page of the reader's pack check | 5.7 s | 1.4 s |
 | Import of 200,000 words | 18.8 s | 7.9 s |
 
